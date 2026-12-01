@@ -5,12 +5,14 @@
 ### Added
 
 - Optional EasyMesh client collection (`support_mesh_clients`): poll `get_mesh_clients()` and merge `ap_name` / `signal` onto tracked clients by MAC. Off by default because it costs an extra HTTP request per mesh AP each scan interval ([#468](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/468), [TP-Link-Archer-C6U#286](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/286), [TP-Link-Archer-C6U#270](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/270))
+- Diagnostic `Internet status` sensor from `Status.internet_status` when the router reports it (C6U / SG / AX72 / V1_11 Network Map, C80/MR515 DNS detect, …); created only if non-`None` at setup ([#470](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/470), [TP-Link-Archer-C6U#287](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/287), [TP-Link-Archer-C6U#288](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/288))
 
 ### Fixed
 
 - Options flow no longer crashes when opening Configure (`support_mesh_clients` default used missing `data_initial`)
 - Mesh client polling is independent of mesh node polling; uses `MeshApClients` and the same None/list + safe-fetch contract as other optional payloads
 - Setup enriches `status.devices` from the first `get_mesh_clients()` probe so `ap_name`/`signal` appear before the first interval
+- Status sensor tests cover `internet_status` (helper field + include-when-present) so `_status_sensor_types` no longer AttributeErrors after [#470](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/470)
 
 ## [2.49.0] - 2026-11-26
 

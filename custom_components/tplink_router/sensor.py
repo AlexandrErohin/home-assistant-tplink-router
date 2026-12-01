@@ -221,6 +221,7 @@ SENSOR_TYPES = (
             key="internet_status",
             name="Internet status",
             icon="mdi:web",
+            entity_category=EntityCategory.DIAGNOSTIC,
         ),
     ),
 )

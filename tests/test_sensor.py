@@ -1,5 +1,6 @@
 from types import SimpleNamespace
 
+from homeassistant.const import EntityCategory
 from tplinkrouterc6u import PortStatus, RouterPortStatus
 
 from custom_components.tplink_router.sensor import TPLinkRouterPortLinkSpeedSensor, _status_sensor_types
@@ -20,6 +21,7 @@ def _status(**overrides):
         "lan_ipv4_addr": None,
         "wan_ipv6_enabled": None,
         "wan_ipv6_addr": None,
+        "internet_status": None,
     }
     fields.update(overrides)
     return SimpleNamespace(**fields)
@@ -54,6 +56,14 @@ def test_status_sensors_include_wan_ipv4_uptime():
     sensors = _status_sensor_types(status)
     assert [sensor.description.key for sensor in sensors] == ["wan_ipv4_uptime"]
     assert sensors[0].value(status) == 3600
+
+
+def test_status_sensors_include_internet_status():
+    status = _status(internet_status="connected")
+    sensors = _status_sensor_types(status)
+    assert [sensor.description.key for sensor in sensors] == ["internet_status"]
+    assert sensors[0].value(status) == "connected"
+    assert sensors[0].description.entity_category is EntityCategory.DIAGNOSTIC
 
 
 def test_status_sensors_empty_when_all_none():
