@@ -149,8 +149,8 @@ def test_collect_status_polls_access_control_when_supported():
         router, None, None, None, None, None, None, logging.getLogger("test"),
         access_control=SimpleNamespace(enable=False, mode="blacklist"), blocked_devices=[],
     )
-    assert result[10].enable is True
-    assert [d.macaddr for d in result[11]] == [PHONE]
+    assert result[11].enable is True
+    assert [d.macaddr for d in result[12]] == [PHONE]
 
 
 def test_collect_status_can_skip_access_control_status_poll():
@@ -163,8 +163,8 @@ def test_collect_status_can_skip_access_control_status_poll():
         access_control=last_access, blocked_devices=[],
         poll_access_control_status=False,
     )
-    assert result[10] is last_access
-    assert [d.macaddr for d in result[11]] == [PHONE]
+    assert result[11] is last_access
+    assert [d.macaddr for d in result[12]] == [PHONE]
     router.get_access_control.assert_not_called()
 
 
@@ -173,8 +173,8 @@ def test_collect_status_skips_access_control_when_unsupported():
     router.get_blocked_devices = Mock()
     router.get_access_control = Mock()
     result = collect_status(router, None, None, None, None, None, None, logging.getLogger("test"))
-    assert result[10] is None
     assert result[11] is None
+    assert result[12] is None
     router.get_blocked_devices.assert_not_called()
     router.get_access_control.assert_not_called()
 
@@ -189,8 +189,8 @@ def test_collect_status_keeps_last_access_control_on_failure():
         router, None, None, None, None, None, None, logging.getLogger("test"),
         access_control=last_access, blocked_devices=last_blocked,
     )
-    assert result[10] is last_access
-    assert result[11] is last_blocked
+    assert result[11] is last_access
+    assert result[12] is last_blocked
 
 
 def _live_coordinator(router):

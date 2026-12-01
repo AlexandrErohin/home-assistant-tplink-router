@@ -21,6 +21,7 @@
           "support_vpn": "VPNサーバーとクライアントのサポートを含める",
           "support_tracker": "デバイストラッカーを含める（アクセスポイント以外のルーターでは重複を避けるため無効にしてください）",
           "tracker_as_device": "追跡する各クライアントをルーターデバイス配下にネストする（デフォルトはオフ。クライアントは常にMACでリンクされたデバイスを持ちます）",
+          "support_mesh_clients": "EasyMeshクライアントのap_name/signalを収集（ポール毎にAPあたり追加HTTPリクエスト）",
           "support_dhcp_reservations": "DHCP予約センサーと追加/削除サービスを含める",
           "support_serving_cells": "LTE serving cellsセンサーを含める"
         }
@@ -44,6 +45,7 @@
           "scan_pause": "データ取得が自動で再有効化されるまでの分数（0 = しない）",
           "offline_timeout": "リストから消えたデバイスが offline になるまでの秒数（0 = 即時）",
           "tracker_as_device": "追跡する各クライアントをルーターデバイス配下にネストする（デフォルトはオフ。クライアントは常にMACでリンクされたデバイスを持ちます）",
+          "support_mesh_clients": "EasyMeshクライアントのap_name/signalを収集（ポール毎にAPあたり追加HTTPリクエスト）",
           "support_dhcp_reservations": "DHCP予約センサーと追加/削除サービスを含める",
           "support_serving_cells": "LTE serving cellsセンサーを含める"
         }

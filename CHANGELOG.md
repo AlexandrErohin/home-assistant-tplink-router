@@ -1,5 +1,17 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Added
+
+- Optional EasyMesh client collection (`support_mesh_clients`): poll `get_mesh_clients()` and merge `ap_name` / `signal` onto tracked clients by MAC. Off by default because it costs an extra HTTP request per mesh AP each scan interval ([#468](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/468), [TP-Link-Archer-C6U#286](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/286), [TP-Link-Archer-C6U#270](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/270))
+
+### Fixed
+
+- Options flow no longer crashes when opening Configure (`support_mesh_clients` default used missing `data_initial`)
+- Mesh client polling is independent of mesh node polling; uses `MeshApClients` and the same None/list + safe-fetch contract as other optional payloads
+- Setup enriches `status.devices` from the first `get_mesh_clients()` probe so `ap_name`/`signal` appear before the first interval
+
 ## [2.49.0] - 2026-11-26
 
 ### Added

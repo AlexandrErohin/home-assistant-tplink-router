@@ -21,6 +21,7 @@
           "support_vpn": "Obsługa serwera i klienta VPN",
           "support_tracker": "Śledzenie urządzeń (wyłącz na routerach, które nie są punktami dostępowymi, aby uniknąć duplikatów)",
           "tracker_as_device": "Umieść każdego śledzonego klienta pod urządzeniem routera (domyślnie wyłączone; klienci i tak otrzymują urządzenie powiązane przez MAC)",
+          "support_mesh_clients": "Zbieraj EasyMesh ap_name/signal klientów (dodatkowe HTTP-zapytanie na każdy AP przy odświeżeniu)",
           "support_dhcp_reservations": "Rezerwacje DHCP (czujnik i usługi dodaj/usuń)",
           "support_serving_cells": "Czujniki komórek LTE (serving cells)"
         }
@@ -44,6 +45,7 @@
           "support_vpn": "Obsługa serwera i klienta VPN",
           "support_tracker": "Śledzenie urządzeń (wyłącz na routerach, które nie są punktami dostępowymi, aby uniknąć duplikatów)",
           "tracker_as_device": "Umieść każdego śledzonego klienta pod urządzeniem routera (domyślnie wyłączone; klienci i tak otrzymują urządzenie powiązane przez MAC)",
+          "support_mesh_clients": "Zbieraj EasyMesh ap_name/signal klientów (dodatkowe HTTP-zapytanie na każdy AP przy odświeżeniu)",
           "support_dhcp_reservations": "Rezerwacje DHCP (czujnik i usługi dodaj/usuń)",
           "support_serving_cells": "Czujniki komórek LTE (serving cells)"
         }

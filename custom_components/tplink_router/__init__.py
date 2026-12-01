@@ -34,7 +34,9 @@ from .const import (
 import logging
 from .coordinator import (
     TPLinkRouterCoordinator,
+    collect_mesh_clients,
     collect_mesh_nodes,
+    enrich_status_with_mesh_clients,
     supports_access_control,
     supports_led_control,
 )
@@ -218,12 +220,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             # Probe EasyMesh once so node trackers exist before the first poll.
             # None = unsupported (stop asking); a list (even empty) keeps polling.
             mesh_nodes = collect_mesh_nodes(client, _LOGGER)
+            # Optional: per-AP client lists for ap_name/signal (costly; user opt-in).
             mesh_ap_list = None
-            if support_mesh_clients and hasattr(client, "get_mesh_clients"):
-                try:
-                    mesh_ap_list = client.get_mesh_clients()
-                except Exception as err:
-                    mesh_ap_list = None
+            if support_mesh_clients:
+                mesh_ap_list = collect_mesh_clients(client, _LOGGER)
+                if mesh_ap_list is not None:
+                    enrich_status_with_mesh_clients(stat, mesh_ap_list)
 
             led_status = None
             if supports_led_control(client):

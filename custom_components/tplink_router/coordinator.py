@@ -25,9 +25,13 @@ from tplinkrouterc6u import (
 )
 
 try:
-    from tplinkrouterc6u import MeshNode, MeshClient, MeshApClient
+    from tplinkrouterc6u import MeshNode
 except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh
     MeshNode = Any  # type: ignore[misc, assignment]
+try:
+    from tplinkrouterc6u import MeshApClients
+except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh clients
+    MeshApClients = Any  # type: ignore[misc, assignment]
 try:
     from tplinkrouterc6u import AccessControlStatus, BlockedDevice
 except ImportError:  # pragma: no cover - older tplinkrouterc6u without Access Control
@@ -88,6 +92,44 @@ def collect_mesh_nodes(router: AbstractRouter, logger: Logger) -> list[MeshNode]
         return []
 
 
+def collect_mesh_clients(
+    router: AbstractRouter, logger: Logger
+) -> list[MeshApClients] | None:
+    """Return EasyMesh AP client lists, or None when this client can never provide them.
+
+    Same None / list contract as collect_mesh_nodes: unsupported (missing method or
+    abstract NotImplementedError) stops polling; a transient failure returns [] so
+    the next cycle retries. Each successful call may hit the router once per AP.
+    """
+    getter = getattr(router, "get_mesh_clients", None)
+    if getter is None:
+        return None
+    try:
+        return getter()
+    except NotImplementedError:
+        return None
+    except Exception:
+        logger.warning("TPLink Router failed to fetch mesh clients", exc_info=True)
+        return []
+
+
+def enrich_status_with_mesh_clients(
+    status: Status, mesh_ap_list: list[MeshApClients] | None
+) -> None:
+    """Copy EasyMesh AP name and client signal onto matching get_status() devices."""
+    if not mesh_ap_list:
+        return
+    devices_by_mac = {device.macaddr: device for device in status.devices}
+    for ap in mesh_ap_list:
+        for client in ap.clients:
+            mesh_client_device = devices_by_mac.get(client.macaddr)
+            if not mesh_client_device:
+                continue
+            mesh_client_device.ap_name = ap.name
+            if client.signal is not None:
+                mesh_client_device.signal = client.signal
+
+
 def collect_status(
         router: AbstractRouter,
         lte_status: LTEStatus | None,
@@ -98,14 +140,14 @@ def collect_status(
         reservations: list[IPv4Reservation] | None,
         logger: Logger,
         mesh_nodes: list[MeshNode] | None = None,
-        mesh_ap_list: list[MeshApClient] | None = None,
+        mesh_ap_list: list[MeshApClients] | None = None,
         led_status: bool | None = None,
         access_control: AccessControlStatus | None = None,
         blocked_devices: list[BlockedDevice] | None = None,
         poll_access_control_status: bool = True,
 ) -> tuple[Status, LTEStatus | None, list[ServingCell] | None, VPNStatus | None,
            VpnClientStatus | None, list[PortStatus | RouterPortStatus] | None, list[SMS] | None,
-           list[IPv4Reservation] | None, list[MeshNode] | None, list[MeshApClient] | None, bool | None,
+           list[IPv4Reservation] | None, list[MeshNode] | None, list[MeshApClients] | None, bool | None,
            AccessControlStatus | None, list[BlockedDevice] | None]:
     """Gather all status data from the router; a failing SMS fetch must not break the update."""
     status = router.get_status()
@@ -122,17 +164,11 @@ def collect_status(
         port_status = router.get_port_status()
     if mesh_nodes is not None:
         mesh_nodes = collect_mesh_nodes(router, logger)
-        if mesh_ap_list is not None:
-            mesh_ap_list = router.get_mesh_clients()
-            devices_by_mac = {device.macaddr: device for device in status.devices}
-            for ap in mesh_ap_list:
-                for client in ap.clients:
-                    mesh_client_device = devices_by_mac.get(client.macaddr)
-                    if not mesh_client_device:
-                        continue
-                    mesh_client_device.ap_name = ap.name
-                    if client.signal is not None:
-                        mesh_client_device.signal = client.signal
+    # Independent of mesh_nodes: tplinkrouterc6u 5.44+ no longer fills ap_name/signal
+    # in get_status(); merge from get_mesh_clients when the user opted in at setup.
+    if mesh_ap_list is not None:
+        mesh_ap_list = collect_mesh_clients(router, logger)
+        enrich_status_with_mesh_clients(status, mesh_ap_list)
     if hasattr(router, "get_sms") and lte_status is not None:
         sms_list = safe_call(router.get_sms, logger, "fetch SMS")
     if reservations is not None:
@@ -192,7 +228,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             reservations: list[IPv4Reservation] | None = None,
             support_dhcp_reservations: bool = True,
             mesh_nodes: list[MeshNode] | None = None,
-            mesh_ap_list: list[MeshApClient] | None = None,
+            mesh_ap_list: list[MeshApClients] | None = None,
             led_status: bool | None = None,
             access_control: AccessControlStatus | None = None,
             blocked_devices: list[BlockedDevice] | None = None,
@@ -213,7 +249,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         # list (incl. []) means "ask each poll"; None means the client cannot provide
         # a node list. Setup probes once so entities exist before the first interval.
         self.mesh_nodes: list[MeshNode] | None = mesh_nodes
-        self.mesh_ap_list: list[MeshApClient] | None = mesh_ap_list
+        # Same None/list contract for optional EasyMesh client enrichment (ap_name/signal).
+        self.mesh_ap_list: list[MeshApClients] | None = mesh_ap_list
         self.led_status: bool | None = led_status
         # None means the client has no Access Control support (no entities, no polling).
         self.access_control: AccessControlStatus | None = access_control

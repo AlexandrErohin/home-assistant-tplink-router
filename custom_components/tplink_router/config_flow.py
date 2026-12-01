@@ -228,7 +228,7 @@ class OptionsFlow(config_entries.OptionsFlowWithConfigEntry):
                 ): cv.boolean,
                 vol.Required(
                     CONF_SUPPORT_MESH_CLIENTS,
-                    default=self.data_initial.get(CONF_SUPPORT_MESH_CLIENTS, False),
+                    default=data.get(CONF_SUPPORT_MESH_CLIENTS, False),
                 ): cv.boolean,
                 vol.Required(
                     CONF_SUPPORT_DHCP_RESERVATIONS,

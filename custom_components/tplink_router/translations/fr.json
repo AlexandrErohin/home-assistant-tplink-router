@@ -21,6 +21,7 @@
           "support_vpn": "Inclure la prise en charge du serveur et du client VPN",
           "support_tracker": "Inclure les traceurs d'appareils (désactiver pour les routeurs qui ne sont pas des points d'accès afin d'éviter les doublons)",
           "tracker_as_device": "Imbriquer chaque client suivi sous l’appareil du routeur (désactivé par défaut ; les clients ont toujours un appareil lié par MAC)",
+          "support_mesh_clients": "Collecter ap_name/signal des clients EasyMesh (requête HTTP supplémentaire par AP à chaque poll)",
           "support_dhcp_reservations": "Inclure le capteur de réservations DHCP et les services d'ajout/suppression",
           "support_serving_cells": "Inclure les capteurs LTE serving cells"
         }
@@ -44,6 +45,7 @@
           "scan_pause": "Minutes avant la réactivation automatique de la collecte de données (0 = jamais)",
           "offline_timeout": "Secondes pendant lesquelles un appareil manquant reste « home » avant offline (0 = immédiat)",
           "tracker_as_device": "Imbriquer chaque client suivi sous l’appareil du routeur (désactivé par défaut ; les clients ont toujours un appareil lié par MAC)",
+          "support_mesh_clients": "Collecter ap_name/signal des clients EasyMesh (requête HTTP supplémentaire par AP à chaque poll)",
           "support_dhcp_reservations": "Inclure le capteur de réservations DHCP et les services d'ajout/suppression",
           "support_serving_cells": "Inclure les capteurs LTE serving cells"
         }

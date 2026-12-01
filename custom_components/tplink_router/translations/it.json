@@ -21,6 +21,7 @@
           "support_vpn": "Includi supporto per server e client VPN",
           "support_tracker": "Includi tracker di dispositivi (disabilita su router che non sono access point per evitare duplicati)",
           "tracker_as_device": "Annida ogni client tracciato sotto il dispositivo del router (disattivato di default; i client ottengono sempre un dispositivo collegato per MAC)",
+          "support_mesh_clients": "Raccogli ap_name/signal dei client EasyMesh (richiesta HTTP extra per ogni AP a ogni poll)",
           "support_dhcp_reservations": "Includi sensore prenotazioni DHCP e servizi aggiungi/elimina",
           "support_serving_cells": "Includi sensori LTE serving cells"
         }
@@ -44,6 +45,7 @@
           "scan_pause": "Minuti prima della riattivazione automatica del recupero dati (0 = mai)",
           "offline_timeout": "Secondi in cui un dispositivo assente resta 'home' prima di andare offline (0 = immediato)",
           "tracker_as_device": "Annida ogni client tracciato sotto il dispositivo del router (disattivato di default; i client ottengono sempre un dispositivo collegato per MAC)",
+          "support_mesh_clients": "Raccogli ap_name/signal dei client EasyMesh (richiesta HTTP extra per ogni AP a ogni poll)",
           "support_dhcp_reservations": "Includi sensore prenotazioni DHCP e servizi aggiungi/elimina",
           "support_serving_cells": "Includi sensori LTE serving cells"
         }

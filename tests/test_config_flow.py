@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import logging
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
@@ -6,10 +7,11 @@ from unittest.mock import AsyncMock, Mock, patch
 import pytest
 from homeassistant.data_entry_flow import AbortFlow
 
-from custom_components.tplink_router.config_flow import ConfigFlow
+from custom_components.tplink_router.config_flow import ConfigFlow, OptionsFlow
 from custom_components.tplink_router.const import (
     CONF_CLIENT_CLASS,
     CONF_SUPPORT_DHCP_RESERVATIONS,
+    CONF_SUPPORT_MESH_CLIENTS,
     CONF_SUPPORT_SERVING_CELLS,
     CONF_SUPPORT_TRACKER,
     CONF_SUPPORT_VPN,
@@ -93,6 +95,7 @@ def test_user_step_success_validates_then_shows_custom():
     }
     assert CONF_SUPPORT_VPN in schema_keys
     assert CONF_TRACKER_AS_DEVICE in schema_keys
+    assert CONF_SUPPORT_MESH_CLIENTS in schema_keys
     assert CONF_SUPPORT_DHCP_RESERVATIONS in schema_keys
     assert CONF_SUPPORT_SERVING_CELLS in schema_keys
 
@@ -147,6 +150,7 @@ def test_custom_step_creates_entry_with_merged_options():
                 CONF_SUPPORT_VPN: False,
                 CONF_SUPPORT_TRACKER: False,
                 CONF_TRACKER_AS_DEVICE: True,
+                CONF_SUPPORT_MESH_CLIENTS: True,
                 CONF_SUPPORT_DHCP_RESERVATIONS: False,
                 CONF_SUPPORT_SERVING_CELLS: False,
             }
@@ -157,6 +161,14 @@ def test_custom_step_creates_entry_with_merged_options():
     assert result["data"][CONF_SUPPORT_VPN] is False
     assert result["data"][CONF_SUPPORT_TRACKER] is False
     assert result["data"][CONF_TRACKER_AS_DEVICE] is True
+    assert result["data"][CONF_SUPPORT_MESH_CLIENTS] is True
     assert result["data"][CONF_SUPPORT_DHCP_RESERVATIONS] is False
     assert result["data"][CONF_SUPPORT_SERVING_CELLS] is False
     assert result["data"][CONF_CLIENT_CLASS] == "MockRouter"
+
+
+def test_options_flow_reads_mesh_clients_default_from_entry_data():
+    """OptionsFlow must use data.get(...), not ConfigFlow's data_initial (AttributeError)."""
+    source = inspect.getsource(OptionsFlow.async_step_init)
+    assert "data.get(CONF_SUPPORT_MESH_CLIENTS" in source
+    assert "self.data_initial.get(CONF_SUPPORT_MESH_CLIENTS" not in source

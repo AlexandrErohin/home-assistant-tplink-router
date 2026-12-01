@@ -21,6 +21,7 @@
           "support_vpn": "VPN-server- en VPN-clientondersteuning opnemen",
           "support_tracker": "Apparaattrackers opnemen (uitschakelen voor routers die geen access points zijn om duplicaten te voorkomen)",
           "tracker_as_device": "Nest elke gevolgde client onder het routerapparaat (standaard uit; clients krijgen altijd een op MAC gekoppeld apparaat)",
+          "support_mesh_clients": "EasyMesh-client ap_name/signal verzamelen (extra HTTP-verzoek per mesh-AP bij elke poll)",
           "support_dhcp_reservations": "DHCP-reserveringssensor en toevoeg-/verwijderservices opnemen",
           "support_serving_cells": "LTE serving cells-sensoren opnemen"
         }
@@ -44,6 +45,7 @@
           "scan_pause": "Minuten voordat data-ophalen automatisch weer wordt ingeschakeld (0 = nooit)",
           "offline_timeout": "Seconden dat een ontbrekend apparaat 'home' blijft vóór offline (0 = direct)",
           "tracker_as_device": "Nest elke gevolgde client onder het routerapparaat (standaard uit; clients krijgen altijd een op MAC gekoppeld apparaat)",
+          "support_mesh_clients": "EasyMesh-client ap_name/signal verzamelen (extra HTTP-verzoek per mesh-AP bij elke poll)",
           "support_dhcp_reservations": "DHCP-reserveringssensor en toevoeg-/verwijderservices opnemen",
           "support_serving_cells": "LTE serving cells-sensoren opnemen"
         }
