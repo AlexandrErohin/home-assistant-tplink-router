@@ -215,6 +215,14 @@ SENSOR_TYPES = (
             icon="mdi:wan",
         ),
     ),
+    TPLinkRouterSensorConfig(
+        value=lambda status: status.internet_status,
+        description=SensorEntityDescription(
+            key="internet_status",
+            name="Internet status",
+            icon="mdi:web",
+        ),
+    ),
 )
 
 LTE_SENSOR_TYPES = (
