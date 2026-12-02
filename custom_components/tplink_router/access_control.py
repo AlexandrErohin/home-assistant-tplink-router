@@ -67,6 +67,7 @@ class TPLinkBlockedDeviceSwitch(CoordinatorEntity[TPLinkRouterCoordinator], Swit
 
     _attr_has_entity_name = True
     _attr_name = "Blocked"
+    _attr_translation_key = "blocked"
     _attr_icon = "mdi:lan-disconnect"
     _attr_entity_category = EntityCategory.CONFIG
     # One switch per client would flood the entity list; users enable the ones they need.
