@@ -1,6 +1,6 @@
 # Changelog
 
-## [UNRELEASED]
+## [2.50.0] - 2026-12-02
 
 ### Added
 
@@ -13,6 +13,10 @@
 - Mesh client polling is independent of mesh node polling; uses `MeshApClients` and the same None/list + safe-fetch contract as other optional payloads
 - Setup enriches `status.devices` from the first `get_mesh_clients()` probe so `ap_name`/`signal` appear before the first interval
 - Status sensor tests cover `internet_status` (helper field + include-when-present) so `_status_sensor_types` no longer AttributeErrors after [#470](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/470)
+- **C6U / SG / AX72 / V1_11:** `get_status()` skips BE-series MLO secondary radio rows from `admin/wireless?form=statistics` (locally administered MAC + `UNKNOWN` type while MLO is active), so they no longer inflate `wifi_clients_total` or spawn rotating-MAC trackers; MAC keys are normalized across access-device / game_accelerator / statistics sources; `_map_wire_type` uses `elif` for the `wired` branch. ([HA #416](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/416)).
+- **C5400X:** `TplinkC5400XRouter` accepts a plain local password (RSA PKCS#1 v1.5 via `login?form=login`, like the web UI); web-encrypted values (>= 200 chars) still pass through. `get_client()` after a PKCS#1 C1200 login turns on Traffic Monitor enrich when firmware model/hardware looks like C5400X. ([#252](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/252)).
+- **Provider:** `get_client()` raises `AuthorizeError` when `username` contains `@` (TP-Link ID email), with a hint to use `admin`/`user` and the local password.
+- **C6U / C5400X / C1200:** `request()` reports plain LuCI answers with `errorcode` / `success: false` and no `data` block as `Response with error` (including the `errorcode`), instead of the misleading `Router didn't respond with JSON` ([#159](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/159)).
 
 ## [2.49.0] - 2026-11-26
 
