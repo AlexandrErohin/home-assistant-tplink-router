@@ -1,4 +1,5 @@
 from __future__ import annotations
+from collections.abc import Mapping
 from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
@@ -7,6 +8,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .coordinator import TPLinkRouterCoordinator
+from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 
 
 def setup_vpn_entities(
@@ -28,6 +30,7 @@ def setup_vpn_entities(
                 new_entities.append(entity)
             else:
                 tracked_servers[server.id].server = server
+                tracked_servers[server.id]._sync_labels()
 
         for device in coordinator.vpn_client_status.devices:
             if device.macaddr not in tracked_devices:
@@ -36,6 +39,7 @@ def setup_vpn_entities(
                 new_entities.append(entity)
             else:
                 tracked_devices[device.macaddr].device = device
+                tracked_devices[device.macaddr]._sync_labels()
 
         if new_entities:
             async_add_entities(new_entities)
@@ -44,11 +48,17 @@ def setup_vpn_entities(
     coordinator_updated()
 
 
-class TPLinkVpnServerSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity):
-    """Switch for enabling/disabling a VPN server."""
+class TPLinkVpnServerSwitch(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity
+):
+    """Switch for enabling/disabling a VPN server.
+
+    Servers share translation_key ``vpn_server``; disambiguate by placeholder name / unique_id.
+    """
 
     _attr_has_entity_name = True
     _attr_translation_key = "vpn_server"
+    _attr_icon = "mdi:server-network"
 
     def __init__(self, coordinator: TPLinkRouterCoordinator, server) -> None:
         super().__init__(coordinator)
@@ -56,14 +66,16 @@ class TPLinkVpnServerSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEn
         self.server = server
         self._attr_device_info = coordinator.device_info
         self._attr_unique_id = f"{coordinator.unique_id}_{DOMAIN}_vpn_server_{server.id}"
+        self._sync_labels()
+
+    def _sync_labels(self) -> None:
+        name = self.server.name or str(self._server_id)
+        self._attr_translation_placeholders = {"name": name}
+        self._stable_object_id = stable_object_id("vpn_server", name=name)
 
     @property
-    def name(self) -> str:
-        return f"VPN Server {self.server.name}"
-
-    @property
-    def icon(self) -> str:
-        return "mdi:server-network"
+    def translation_placeholders(self) -> Mapping[str, str]:
+        return {"name": self.server.name or str(self._server_id)}
 
     @property
     def is_on(self) -> bool:
@@ -102,14 +114,21 @@ class TPLinkVpnServerSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEn
         )
         if found is not None:
             self.server = found
+            self._sync_labels()
         self.async_write_ha_state()
 
 
-class TPLinkVpnDeviceSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity):
-    """Switch for toggling VPN routing for a specific device."""
+class TPLinkVpnDeviceSwitch(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity
+):
+    """Switch for toggling VPN routing for a specific device.
+
+    Devices share translation_key ``vpn_device``; disambiguate by placeholder name / unique_id.
+    """
 
     _attr_has_entity_name = True
     _attr_translation_key = "vpn_device"
+    _attr_icon = "mdi:lan-connect"
 
     def __init__(self, coordinator: TPLinkRouterCoordinator, device) -> None:
         super().__init__(coordinator)
@@ -117,15 +136,17 @@ class TPLinkVpnDeviceSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEn
         self.device = device
         self._attr_device_info = coordinator.device_info
         self._attr_unique_id = f"{coordinator.unique_id}_{DOMAIN}_vpn_device_{device.macaddr}"
+        self._sync_labels()
+
+    def _sync_labels(self) -> None:
+        name = self.device.name if self.device.name else self._mac
+        self._attr_translation_placeholders = {"name": name}
+        self._stable_object_id = stable_object_id("vpn_device", name=name)
 
     @property
-    def name(self) -> str:
-        label = self.device.name if self.device.name else self._mac
-        return f"VPN Routing {label}"
-
-    @property
-    def icon(self) -> str:
-        return "mdi:lan-connect"
+    def translation_placeholders(self) -> Mapping[str, str]:
+        name = self.device.name if self.device.name else self._mac
+        return {"name": name}
 
     @property
     def is_on(self) -> bool:
@@ -154,4 +175,5 @@ class TPLinkVpnDeviceSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEn
         )
         if found is not None:
             self.device = found
+            self._sync_labels()
         self.async_write_ha_state()

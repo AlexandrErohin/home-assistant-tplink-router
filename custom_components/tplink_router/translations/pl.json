@@ -143,5 +143,279 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "guest_wifi_clients_total": {
+        "name": "Łączna liczba klientów Wi‑Fi gościnnego"
+      },
+      "wifi_clients_total": {
+        "name": "Łączna liczba klientów głównego Wi‑Fi"
+      },
+      "wired_clients_total": {
+        "name": "Łączna liczba klientów przewodowych"
+      },
+      "iot_clients_total": {
+        "name": "Łączna liczba klientów IoT"
+      },
+      "clients_total": {
+        "name": "Łączna liczba klientów"
+      },
+      "cpu_used": {
+        "name": "Użycie CPU"
+      },
+      "memory_used": {
+        "name": "Użycie pamięci"
+      },
+      "conn_type": {
+        "name": "Typ połączenia"
+      },
+      "wan_ipv4_uptime": {
+        "name": "Czas działania WAN"
+      },
+      "wan_ipv4_addr": {
+        "name": "Adres IPv4 WAN"
+      },
+      "lan_ipv4_addr": {
+        "name": "Adres IPv4 LAN"
+      },
+      "wan_ipv6_enabled": {
+        "name": "IPv6 WAN włączone"
+      },
+      "wan_ipv6_addr": {
+        "name": "Adres IPv6 WAN"
+      },
+      "internet_status": {
+        "name": "Status Internetu"
+      },
+      "lte_enabled": {
+        "name": "LTE włączone"
+      },
+      "lte_connect_status": {
+        "name": "Status połączenia LTE"
+      },
+      "lte_network_type": {
+        "name": "Typ sieci LTE"
+      },
+      "lte_network_type_info": {
+        "name": "Info typu sieci LTE"
+      },
+      "lte_sim_status": {
+        "name": "Status karty SIM LTE"
+      },
+      "lte_sim_status_info": {
+        "name": "Info statusu SIM LTE"
+      },
+      "lte_total_statistics": {
+        "name": "Łączne statystyki LTE"
+      },
+      "lte_cur_rx_speed": {
+        "name": "Bieżąca prędkość RX LTE"
+      },
+      "lte_cur_tx_speed": {
+        "name": "Bieżąca prędkość TX LTE"
+      },
+      "lte_sms_unread_count": {
+        "name": "Nieprzeczytane SMS"
+      },
+      "lte_sig_level": {
+        "name": "Poziom sygnału LTE"
+      },
+      "lte_rsrp": {
+        "name": "LTE RSRP"
+      },
+      "lte_rsrq": {
+        "name": "LTE RSRQ"
+      },
+      "lte_snr": {
+        "name": "LTE SNR"
+      },
+      "lte_isp_name": {
+        "name": "Operator LTE"
+      },
+      "cell_active_bands": {
+        "name": "Aktywne pasma"
+      },
+      "cell_nr_band": {
+        "name": "Pasmo NR"
+      },
+      "cell_nr_arfcn": {
+        "name": "NR-ARFCN"
+      },
+      "cell_nr_dl_bandwidth": {
+        "name": "Szerokość pasma DL NR"
+      },
+      "cell_nr_dl_freq": {
+        "name": "Częstotliwość DL NR"
+      },
+      "cell_nr_dl_mod": {
+        "name": "Modulacja DL NR"
+      },
+      "cell_nr_ul_mod": {
+        "name": "Modulacja UL NR"
+      },
+      "cell_nr_cqi": {
+        "name": "NR CQI"
+      },
+      "cell_nr_ri": {
+        "name": "NR RI"
+      },
+      "cell_nr_num_rbs": {
+        "name": "Bloki zasobów NR"
+      },
+      "cell_lte_anchor_band": {
+        "name": "Pasmo kotwicy LTE"
+      },
+      "cell_lte_anchor_arfcn": {
+        "name": "E-ARFCN kotwicy LTE"
+      },
+      "cell_lte_anchor_dl_bandwidth": {
+        "name": "Szerokość pasma DL kotwicy LTE"
+      },
+      "cell_lte_anchor_dl_freq": {
+        "name": "Częstotliwość DL kotwicy LTE"
+      },
+      "cell_lte_anchor_rsrp": {
+        "name": "RSRP kotwicy LTE"
+      },
+      "cell_lte_anchor_rsrq": {
+        "name": "RSRQ kotwicy LTE"
+      },
+      "cell_lte_ca_band": {
+        "name": "Pasmo LTE CA"
+      },
+      "cell_lte_ca_arfcn": {
+        "name": "E-ARFCN LTE CA"
+      },
+      "cell_lte_ca_dl_bandwidth": {
+        "name": "Szerokość pasma DL LTE CA"
+      },
+      "cell_lte_ca_dl_freq": {
+        "name": "Częstotliwość DL LTE CA"
+      },
+      "cell_lte_ca_rsrp": {
+        "name": "RSRP LTE CA"
+      },
+      "cell_lte_ca_rsrq": {
+        "name": "RSRQ LTE CA"
+      },
+      "openvpn_clients_total": {
+        "name": "Łączna liczba klientów OpenVPN"
+      },
+      "pptpvpn_clients_total": {
+        "name": "Łączna liczba klientów PPTP"
+      },
+      "dhcp_reservations": {
+        "name": "Rezerwacje DHCP"
+      },
+      "mesh_signal_2g": {
+        "name": "Sygnał backhaul 2.4 GHz"
+      },
+      "mesh_signal_5g": {
+        "name": "Sygnał backhaul 5 GHz"
+      },
+      "mesh_rx_rate_2g": {
+        "name": "Prędkość RX backhaul 2.4 GHz"
+      },
+      "mesh_tx_rate_2g": {
+        "name": "Prędkość TX backhaul 2.4 GHz"
+      },
+      "mesh_rx_rate_5g": {
+        "name": "Prędkość RX backhaul 5 GHz"
+      },
+      "mesh_tx_rate_5g": {
+        "name": "Prędkość TX backhaul 5 GHz"
+      },
+      "mesh_internet_status": {
+        "name": "Status Internetu"
+      },
+      "port_link_speed": {
+        "name": "Prędkość portu {port}"
+      }
+    },
+    "binary_sensor": {
+      "port_connectivity": {
+        "name": "Łączność portu {port}"
+      }
+    },
+    "switch": {
+      "wifi_guest_24g": {
+        "name": "Wi‑Fi gościnne 2.4G"
+      },
+      "wifi_guest_5g": {
+        "name": "Wi‑Fi gościnne 5G"
+      },
+      "wifi_guest_6g": {
+        "name": "Wi‑Fi gościnne 6G"
+      },
+      "wifi_24g": {
+        "name": "Wi‑Fi 2.4G"
+      },
+      "wifi_5g": {
+        "name": "Wi‑Fi 5G"
+      },
+      "wifi_6g": {
+        "name": "Wi‑Fi 6G"
+      },
+      "wifi_mlo_24g": {
+        "name": "Wi‑Fi MLO 2.4G"
+      },
+      "wifi_mlo_5g": {
+        "name": "Wi‑Fi MLO 5G"
+      },
+      "wifi_mlo_6g": {
+        "name": "Wi‑Fi MLO 6G"
+      },
+      "iot_24g": {
+        "name": "Wi‑Fi IoT 2.4G"
+      },
+      "iot_5g": {
+        "name": "Wi‑Fi IoT 5G"
+      },
+      "iot_6g": {
+        "name": "Wi‑Fi IoT 6G"
+      },
+      "openvpn": {
+        "name": "Serwer VPN - OpenVPN"
+      },
+      "pptpvpn": {
+        "name": "Serwer VPN - PPTP"
+      },
+      "ipsec": {
+        "name": "Serwer VPN - IPSec"
+      },
+      "vpn_client": {
+        "name": "Klient VPN"
+      },
+      "lan_ipv4_dhcp_enable": {
+        "name": "Serwer DHCP IPv4 LAN"
+      },
+      "ewan_connect": {
+        "name": "Połączenie E-WAN"
+      },
+      "access_control": {
+        "name": "Kontrola dostępu"
+      },
+      "led": {
+        "name": "LED"
+      },
+      "scanning": {
+        "name": "Pobieranie danych routera"
+      },
+      "blocked": {
+        "name": "Zablokowany"
+      },
+      "vpn_server": {
+        "name": "Serwer VPN {name}"
+      },
+      "vpn_device": {
+        "name": "Routing VPN {name}"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Uruchom ponownie"
+      }
+    }
   }
 }

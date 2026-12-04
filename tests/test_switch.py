@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 from homeassistant.const import EntityCategory
+from homeassistant.helpers.entity import UNDEFINED
 from tplinkrouterc6u import Connection
 
 from custom_components.tplink_router.const import DOMAIN
@@ -25,7 +26,8 @@ def test_dhcp_server_switch_config():
     assert switch.property == "lan_ipv4_dhcp_enable"
     assert switch.coordinator_key == "status"
     assert switch.description.key == "lan_ipv4_dhcp_enable"
-    assert switch.description.name == "LAN IPv4 DHCP Server"
+    assert switch.description.translation_key == "lan_ipv4_dhcp_enable"
+    assert switch.description.name is UNDEFINED
 
 
 def test_ewan_connect_switch_config():
@@ -34,7 +36,8 @@ def test_ewan_connect_switch_config():
     assert switch.property == "ewan_connected"
     assert switch.coordinator_key == "status"
     assert switch.description.key == "ewan_connect"
-    assert switch.description.name == "E-WAN connect"
+    assert switch.description.translation_key == "ewan_connect"
+    assert switch.description.name is UNDEFINED
     assert switch.description.icon == "mdi:ethernet"
 
 
@@ -44,7 +47,8 @@ def test_led_switch_config():
     assert switch.property == ""
     assert switch.coordinator_key == "led_status"
     assert switch.description.key == "led"
-    assert switch.description.name == "LED"
+    assert switch.description.translation_key == "led"
+    assert switch.description.name is UNDEFINED
     assert switch.description.entity_category == EntityCategory.CONFIG
 
 
@@ -52,7 +56,8 @@ def test_mlo_2g_stays_in_status_switches():
     by_key = {s.description.key: s for s in STATUS_SWITCH_TYPES}
     switch = by_key["wifi_mlo_24g"]
     assert switch.property == "wifi_mlo_2g_enable"
-    assert switch.description.name == "WIFI MLO 2.4G"
+    assert switch.description.translation_key == "wifi_mlo_24g"
+    assert switch.description.name is UNDEFINED
     assert Connection.HOST_MLO_2G.is_mlo_switch()
     assert "wifi_mlo_5g" not in by_key
     assert "wifi_mlo_6g" not in by_key
@@ -62,14 +67,15 @@ def test_mlo_5g_6g_switch_config():
     """5G/6G MLO switches are gated on status.wifi_mlo_{5,6}g_enable is not None."""
     assert len(MLO_SWITCH_TYPES) == 2
     expected = [
-        ("wifi_mlo_5g_enable", "wifi_mlo_5g", "WIFI MLO 5G", Connection.HOST_MLO_5G),
-        ("wifi_mlo_6g_enable", "wifi_mlo_6g", "WIFI MLO 6G", Connection.HOST_MLO_6G),
+        ("wifi_mlo_5g_enable", "wifi_mlo_5g", Connection.HOST_MLO_5G),
+        ("wifi_mlo_6g_enable", "wifi_mlo_6g", Connection.HOST_MLO_6G),
     ]
-    for switch, (prop, key, name, conn) in zip(MLO_SWITCH_TYPES, expected):
+    for switch, (prop, key, conn) in zip(MLO_SWITCH_TYPES, expected):
         assert switch.property == prop
         assert switch.coordinator_key == "status"
         assert switch.description.key == key
-        assert switch.description.name == name
+        assert switch.description.translation_key == key
+        assert switch.description.name is UNDEFINED
         assert conn.is_mlo_switch()
         assert not conn.is_host_wifi()
 
@@ -141,7 +147,9 @@ def test_led_switch_key_name_category_availability_is_on():
     entity, coordinator = _led_entity()
 
     assert entity.entity_description.key == "led"
-    assert entity.entity_description.name == "LED"
+    assert entity.entity_description.translation_key == "led"
+    assert entity.entity_description.name is UNDEFINED
+    assert entity.suggested_object_id == "LED"
     assert entity.entity_description.entity_category == EntityCategory.CONFIG
     assert entity.unique_id == f"entry-1_{DOMAIN}_led"
     assert entity.is_on is True

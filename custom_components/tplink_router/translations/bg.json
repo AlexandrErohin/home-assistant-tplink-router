@@ -143,5 +143,279 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "guest_wifi_clients_total": {
+        "name": "Общо гости Wi‑Fi клиенти"
+      },
+      "wifi_clients_total": {
+        "name": "Общо основни Wi‑Fi клиенти"
+      },
+      "wired_clients_total": {
+        "name": "Общо кабелни клиенти"
+      },
+      "iot_clients_total": {
+        "name": "Общо IoT клиенти"
+      },
+      "clients_total": {
+        "name": "Общо клиенти"
+      },
+      "cpu_used": {
+        "name": "Използвана CPU"
+      },
+      "memory_used": {
+        "name": "Използвана памет"
+      },
+      "conn_type": {
+        "name": "Тип връзка"
+      },
+      "wan_ipv4_uptime": {
+        "name": "WAN време на работа"
+      },
+      "wan_ipv4_addr": {
+        "name": "WAN IPv4 адрес"
+      },
+      "lan_ipv4_addr": {
+        "name": "LAN IPv4 адрес"
+      },
+      "wan_ipv6_enabled": {
+        "name": "WAN IPv6 активиран"
+      },
+      "wan_ipv6_addr": {
+        "name": "WAN IPv6 адрес"
+      },
+      "internet_status": {
+        "name": "Интернет статус"
+      },
+      "lte_enabled": {
+        "name": "LTE активиран"
+      },
+      "lte_connect_status": {
+        "name": "LTE статус на връзката"
+      },
+      "lte_network_type": {
+        "name": "LTE тип мрежа"
+      },
+      "lte_network_type_info": {
+        "name": "LTE информация за типа мрежа"
+      },
+      "lte_sim_status": {
+        "name": "LTE SIM статус"
+      },
+      "lte_sim_status_info": {
+        "name": "LTE информация за SIM статуса"
+      },
+      "lte_total_statistics": {
+        "name": "LTE обща статистика"
+      },
+      "lte_cur_rx_speed": {
+        "name": "LTE текуща RX скорост"
+      },
+      "lte_cur_tx_speed": {
+        "name": "LTE текуща TX скорост"
+      },
+      "lte_sms_unread_count": {
+        "name": "Непрочетени SMS"
+      },
+      "lte_sig_level": {
+        "name": "LTE ниво на сигнала"
+      },
+      "lte_rsrp": {
+        "name": "LTE RSRP"
+      },
+      "lte_rsrq": {
+        "name": "LTE RSRQ"
+      },
+      "lte_snr": {
+        "name": "LTE SNR"
+      },
+      "lte_isp_name": {
+        "name": "LTE оператор"
+      },
+      "cell_active_bands": {
+        "name": "Активни ленти"
+      },
+      "cell_nr_band": {
+        "name": "NR лента"
+      },
+      "cell_nr_arfcn": {
+        "name": "NR-ARFCN"
+      },
+      "cell_nr_dl_bandwidth": {
+        "name": "NR DL честотна лента"
+      },
+      "cell_nr_dl_freq": {
+        "name": "NR DL честота"
+      },
+      "cell_nr_dl_mod": {
+        "name": "NR DL модулация"
+      },
+      "cell_nr_ul_mod": {
+        "name": "NR UL модулация"
+      },
+      "cell_nr_cqi": {
+        "name": "NR CQI"
+      },
+      "cell_nr_ri": {
+        "name": "NR RI"
+      },
+      "cell_nr_num_rbs": {
+        "name": "NR ресурсни блокове"
+      },
+      "cell_lte_anchor_band": {
+        "name": "LTE опорна лента"
+      },
+      "cell_lte_anchor_arfcn": {
+        "name": "LTE опорен E-ARFCN"
+      },
+      "cell_lte_anchor_dl_bandwidth": {
+        "name": "LTE опорна DL честотна лента"
+      },
+      "cell_lte_anchor_dl_freq": {
+        "name": "LTE опорна DL честота"
+      },
+      "cell_lte_anchor_rsrp": {
+        "name": "LTE опорен RSRP"
+      },
+      "cell_lte_anchor_rsrq": {
+        "name": "LTE опорен RSRQ"
+      },
+      "cell_lte_ca_band": {
+        "name": "LTE CA лента"
+      },
+      "cell_lte_ca_arfcn": {
+        "name": "LTE CA E-ARFCN"
+      },
+      "cell_lte_ca_dl_bandwidth": {
+        "name": "LTE CA DL честотна лента"
+      },
+      "cell_lte_ca_dl_freq": {
+        "name": "LTE CA DL честота"
+      },
+      "cell_lte_ca_rsrp": {
+        "name": "LTE CA RSRP"
+      },
+      "cell_lte_ca_rsrq": {
+        "name": "LTE CA RSRQ"
+      },
+      "openvpn_clients_total": {
+        "name": "Общо OpenVPN клиенти"
+      },
+      "pptpvpn_clients_total": {
+        "name": "Общо PPTP клиенти"
+      },
+      "dhcp_reservations": {
+        "name": "DHCP резервации"
+      },
+      "mesh_signal_2g": {
+        "name": "Backhaul сигнал 2.4 GHz"
+      },
+      "mesh_signal_5g": {
+        "name": "Backhaul сигнал 5 GHz"
+      },
+      "mesh_rx_rate_2g": {
+        "name": "Backhaul RX скорост 2.4 GHz"
+      },
+      "mesh_tx_rate_2g": {
+        "name": "Backhaul TX скорост 2.4 GHz"
+      },
+      "mesh_rx_rate_5g": {
+        "name": "Backhaul RX скорост 5 GHz"
+      },
+      "mesh_tx_rate_5g": {
+        "name": "Backhaul TX скорост 5 GHz"
+      },
+      "mesh_internet_status": {
+        "name": "Интернет статус"
+      },
+      "port_link_speed": {
+        "name": "Скорост на порт {port}"
+      }
+    },
+    "binary_sensor": {
+      "port_connectivity": {
+        "name": "Свързаност на порт {port}"
+      }
+    },
+    "switch": {
+      "wifi_guest_24g": {
+        "name": "Гост Wi‑Fi 2.4G"
+      },
+      "wifi_guest_5g": {
+        "name": "Гост Wi‑Fi 5G"
+      },
+      "wifi_guest_6g": {
+        "name": "Гост Wi‑Fi 6G"
+      },
+      "wifi_24g": {
+        "name": "Wi‑Fi 2.4G"
+      },
+      "wifi_5g": {
+        "name": "Wi‑Fi 5G"
+      },
+      "wifi_6g": {
+        "name": "Wi‑Fi 6G"
+      },
+      "wifi_mlo_24g": {
+        "name": "Wi‑Fi MLO 2.4G"
+      },
+      "wifi_mlo_5g": {
+        "name": "Wi‑Fi MLO 5G"
+      },
+      "wifi_mlo_6g": {
+        "name": "Wi‑Fi MLO 6G"
+      },
+      "iot_24g": {
+        "name": "IoT Wi‑Fi 2.4G"
+      },
+      "iot_5g": {
+        "name": "IoT Wi‑Fi 5G"
+      },
+      "iot_6g": {
+        "name": "IoT Wi‑Fi 6G"
+      },
+      "openvpn": {
+        "name": "VPN сървър - OpenVPN"
+      },
+      "pptpvpn": {
+        "name": "VPN сървър - PPTP"
+      },
+      "ipsec": {
+        "name": "VPN сървър - IPSec"
+      },
+      "vpn_client": {
+        "name": "VPN клиент"
+      },
+      "lan_ipv4_dhcp_enable": {
+        "name": "LAN IPv4 DHCP сървър"
+      },
+      "ewan_connect": {
+        "name": "E-WAN връзка"
+      },
+      "access_control": {
+        "name": "Контрол на достъпа"
+      },
+      "led": {
+        "name": "LED"
+      },
+      "scanning": {
+        "name": "Извличане на данни от рутера"
+      },
+      "blocked": {
+        "name": "Блокиран"
+      },
+      "vpn_server": {
+        "name": "VPN сървър {name}"
+      },
+      "vpn_device": {
+        "name": "VPN маршрутизация {name}"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Рестартиране"
+      }
+    }
   }
 }

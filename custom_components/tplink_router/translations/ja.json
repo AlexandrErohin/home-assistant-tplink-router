@@ -143,5 +143,279 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "guest_wifi_clients_total": {
+        "name": "ゲストWi‑Fiクライアント合計"
+      },
+      "wifi_clients_total": {
+        "name": "メインWi‑Fiクライアント合計"
+      },
+      "wired_clients_total": {
+        "name": "有線クライアント合計"
+      },
+      "iot_clients_total": {
+        "name": "IoTクライアント合計"
+      },
+      "clients_total": {
+        "name": "クライアント合計"
+      },
+      "cpu_used": {
+        "name": "CPU使用率"
+      },
+      "memory_used": {
+        "name": "メモリ使用率"
+      },
+      "conn_type": {
+        "name": "接続タイプ"
+      },
+      "wan_ipv4_uptime": {
+        "name": "WAN稼働時間"
+      },
+      "wan_ipv4_addr": {
+        "name": "WAN IPv4アドレス"
+      },
+      "lan_ipv4_addr": {
+        "name": "LAN IPv4アドレス"
+      },
+      "wan_ipv6_enabled": {
+        "name": "WAN IPv6有効"
+      },
+      "wan_ipv6_addr": {
+        "name": "WAN IPv6アドレス"
+      },
+      "internet_status": {
+        "name": "インターネット状態"
+      },
+      "lte_enabled": {
+        "name": "LTE有効"
+      },
+      "lte_connect_status": {
+        "name": "LTE接続状態"
+      },
+      "lte_network_type": {
+        "name": "LTEネットワーク種別"
+      },
+      "lte_network_type_info": {
+        "name": "LTEネットワーク種別情報"
+      },
+      "lte_sim_status": {
+        "name": "LTE SIM状態"
+      },
+      "lte_sim_status_info": {
+        "name": "LTE SIM状態情報"
+      },
+      "lte_total_statistics": {
+        "name": "LTE合計統計"
+      },
+      "lte_cur_rx_speed": {
+        "name": "LTE現在のRX速度"
+      },
+      "lte_cur_tx_speed": {
+        "name": "LTE現在のTX速度"
+      },
+      "lte_sms_unread_count": {
+        "name": "未読SMS"
+      },
+      "lte_sig_level": {
+        "name": "LTE信号レベル"
+      },
+      "lte_rsrp": {
+        "name": "LTE RSRP"
+      },
+      "lte_rsrq": {
+        "name": "LTE RSRQ"
+      },
+      "lte_snr": {
+        "name": "LTE SNR"
+      },
+      "lte_isp_name": {
+        "name": "LTE通信事業者"
+      },
+      "cell_active_bands": {
+        "name": "アクティブバンド"
+      },
+      "cell_nr_band": {
+        "name": "NRバンド"
+      },
+      "cell_nr_arfcn": {
+        "name": "NR-ARFCN"
+      },
+      "cell_nr_dl_bandwidth": {
+        "name": "NR DL帯域幅"
+      },
+      "cell_nr_dl_freq": {
+        "name": "NR DL周波数"
+      },
+      "cell_nr_dl_mod": {
+        "name": "NR DL変調"
+      },
+      "cell_nr_ul_mod": {
+        "name": "NR UL変調"
+      },
+      "cell_nr_cqi": {
+        "name": "NR CQI"
+      },
+      "cell_nr_ri": {
+        "name": "NR RI"
+      },
+      "cell_nr_num_rbs": {
+        "name": "NRリソースブロック"
+      },
+      "cell_lte_anchor_band": {
+        "name": "LTEアンカーバンド"
+      },
+      "cell_lte_anchor_arfcn": {
+        "name": "LTEアンカーE-ARFCN"
+      },
+      "cell_lte_anchor_dl_bandwidth": {
+        "name": "LTEアンカーDL帯域幅"
+      },
+      "cell_lte_anchor_dl_freq": {
+        "name": "LTEアンカーDL周波数"
+      },
+      "cell_lte_anchor_rsrp": {
+        "name": "LTEアンカーRSRP"
+      },
+      "cell_lte_anchor_rsrq": {
+        "name": "LTEアンカーRSRQ"
+      },
+      "cell_lte_ca_band": {
+        "name": "LTE CAバンド"
+      },
+      "cell_lte_ca_arfcn": {
+        "name": "LTE CA E-ARFCN"
+      },
+      "cell_lte_ca_dl_bandwidth": {
+        "name": "LTE CA DL帯域幅"
+      },
+      "cell_lte_ca_dl_freq": {
+        "name": "LTE CA DL周波数"
+      },
+      "cell_lte_ca_rsrp": {
+        "name": "LTE CA RSRP"
+      },
+      "cell_lte_ca_rsrq": {
+        "name": "LTE CA RSRQ"
+      },
+      "openvpn_clients_total": {
+        "name": "OpenVPNクライアント合計"
+      },
+      "pptpvpn_clients_total": {
+        "name": "PPTPクライアント合計"
+      },
+      "dhcp_reservations": {
+        "name": "DHCP予約"
+      },
+      "mesh_signal_2g": {
+        "name": "バックホール信号 2.4 GHz"
+      },
+      "mesh_signal_5g": {
+        "name": "バックホール信号 5 GHz"
+      },
+      "mesh_rx_rate_2g": {
+        "name": "バックホールRX速度 2.4 GHz"
+      },
+      "mesh_tx_rate_2g": {
+        "name": "バックホールTX速度 2.4 GHz"
+      },
+      "mesh_rx_rate_5g": {
+        "name": "バックホールRX速度 5 GHz"
+      },
+      "mesh_tx_rate_5g": {
+        "name": "バックホールTX速度 5 GHz"
+      },
+      "mesh_internet_status": {
+        "name": "インターネット状態"
+      },
+      "port_link_speed": {
+        "name": "ポート{port}リンク速度"
+      }
+    },
+    "binary_sensor": {
+      "port_connectivity": {
+        "name": "ポート{port}接続"
+      }
+    },
+    "switch": {
+      "wifi_guest_24g": {
+        "name": "ゲストWi‑Fi 2.4G"
+      },
+      "wifi_guest_5g": {
+        "name": "ゲストWi‑Fi 5G"
+      },
+      "wifi_guest_6g": {
+        "name": "ゲストWi‑Fi 6G"
+      },
+      "wifi_24g": {
+        "name": "Wi‑Fi 2.4G"
+      },
+      "wifi_5g": {
+        "name": "Wi‑Fi 5G"
+      },
+      "wifi_6g": {
+        "name": "Wi‑Fi 6G"
+      },
+      "wifi_mlo_24g": {
+        "name": "Wi‑Fi MLO 2.4G"
+      },
+      "wifi_mlo_5g": {
+        "name": "Wi‑Fi MLO 5G"
+      },
+      "wifi_mlo_6g": {
+        "name": "Wi‑Fi MLO 6G"
+      },
+      "iot_24g": {
+        "name": "IoT Wi‑Fi 2.4G"
+      },
+      "iot_5g": {
+        "name": "IoT Wi‑Fi 5G"
+      },
+      "iot_6g": {
+        "name": "IoT Wi‑Fi 6G"
+      },
+      "openvpn": {
+        "name": "VPNサーバー - OpenVPN"
+      },
+      "pptpvpn": {
+        "name": "VPNサーバー - PPTP"
+      },
+      "ipsec": {
+        "name": "VPNサーバー - IPSec"
+      },
+      "vpn_client": {
+        "name": "VPNクライアント"
+      },
+      "lan_ipv4_dhcp_enable": {
+        "name": "LAN IPv4 DHCPサーバー"
+      },
+      "ewan_connect": {
+        "name": "E-WAN接続"
+      },
+      "access_control": {
+        "name": "アクセス制御"
+      },
+      "led": {
+        "name": "LED"
+      },
+      "scanning": {
+        "name": "ルーターデータ取得"
+      },
+      "blocked": {
+        "name": "ブロック済み"
+      },
+      "vpn_server": {
+        "name": "VPNサーバー {name}"
+      },
+      "vpn_device": {
+        "name": "VPNルーティング {name}"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "再起動"
+      }
+    }
   }
 }

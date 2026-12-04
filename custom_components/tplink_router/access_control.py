@@ -10,6 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .coordinator import TPLinkRouterCoordinator
+from .entity_ids import TPLinkStableObjectIdMixin
 
 
 def setup_blocked_device_entities(
@@ -58,15 +59,18 @@ def setup_blocked_device_entities(
         async_add_entities(to_restore)
 
 
-class TPLinkBlockedDeviceSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity):
+class TPLinkBlockedDeviceSwitch(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity
+):
     """On while the device is on the router's Access Control blacklist.
 
     Blocking only edits the blacklist: the router enforces it while Access
     Control is on and in blacklist mode (the "Access Control" switch).
+
+    All clients share translation_key ``blocked``; disambiguate by client device.
     """
 
     _attr_has_entity_name = True
-    _attr_name = "Blocked"
     _attr_translation_key = "blocked"
     _attr_icon = "mdi:lan-disconnect"
     _attr_entity_category = EntityCategory.CONFIG

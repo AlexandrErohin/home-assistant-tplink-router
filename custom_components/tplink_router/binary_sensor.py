@@ -10,6 +10,7 @@ from .const import DOMAIN
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
+from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 
 
@@ -32,7 +33,11 @@ async def async_setup_entry(
     coordinator_updated()
 
 
-class TPLinkRouterPortConnectivitySensor(CoordinatorEntity[TPLinkRouterCoordinator], BinarySensorEntity):
+class TPLinkRouterPortConnectivitySensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], BinarySensorEntity
+):
+    """One per router port; share translation_key ``port_connectivity`` (not unique alone)."""
+
     _attr_has_entity_name = True
 
     def __init__(
@@ -44,10 +49,11 @@ class TPLinkRouterPortConnectivitySensor(CoordinatorEntity[TPLinkRouterCoordinat
 
         self._port = port
         self._attr_device_info = coordinator.device_info
+        self._attr_translation_placeholders = {"port": str(port)}
+        self._stable_object_id = stable_object_id("port_connectivity", port=port)
         self.entity_description = BinarySensorEntityDescription(
             key=f"port_{port}_connectivity",
             translation_key="port_connectivity",
-            name=f"Port {port} connectivity",
             device_class=BinarySensorDeviceClass.CONNECTIVITY,
             entity_category=EntityCategory.DIAGNOSTIC,
         )

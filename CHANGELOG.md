@@ -2,6 +2,12 @@
 
 ## [UNRELEASED]
 
+### Changed
+
+- Entity display names come from `translation_key` + `translations/*.json` (`entity` section in all locales: en, bg, cs, es, fr, it, ja, nl, pl, pt, sk, sv, tr); hardcoded `name=` / `_attr_name` removed so locales can translate UI names without touching code ([#471](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/471) follow-up)
+- Entity IDs stay English: `suggested_object_id` is pinned to the historical English labels (Flightradar24 [#265](https://github.com/AlexandrErohin/home-assistant-flightradar24/issues/265) pattern). Home Assistant does not rename existing entities; only new registrations use the pinned suggestion
+- Port and VPN client switches use translation placeholders (`{port}`, `{name}`); shared keys (`port_connectivity`, `blocked`, `vpn_server`, …) identify the kind of entity, not a single instance
+
 ## [2.50.0] - 2026-12-02
 
 ### Added

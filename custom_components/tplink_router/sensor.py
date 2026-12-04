@@ -24,6 +24,7 @@ from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
+from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
 from tplinkrouterc6u import Status, LTEStatus, VPNStatus, ServingCell
@@ -99,7 +100,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="guest_wifi_clients_total",
             translation_key="guest_wifi_clients_total",
-            name="Total guest wifi clients",
             icon="mdi:account-multiple",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -109,7 +109,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="wifi_clients_total",
             translation_key="wifi_clients_total",
-            name="Total main wifi clients",
             icon="mdi:account-multiple",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -119,7 +118,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="wired_clients_total",
             translation_key="wired_clients_total",
-            name="Total wired clients",
             icon="mdi:account-multiple",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -129,7 +127,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="iot_clients_total",
             translation_key="iot_clients_total",
-            name="Total IoT clients",
             icon="mdi:account-multiple",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -139,7 +136,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="clients_total",
             translation_key="clients_total",
-            name="Total clients",
             icon="mdi:account-multiple",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -151,7 +147,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cpu_used",
             translation_key="cpu_used",
-            name="CPU used",
             icon="mdi:cpu-64-bit",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=PERCENTAGE,
@@ -165,7 +160,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="memory_used",
             translation_key="memory_used",
-            name="Memory used",
             icon="mdi:memory",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=PERCENTAGE,
@@ -177,7 +171,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="conn_type",
             translation_key="conn_type",
-            name="Connection Type",
             icon="mdi:wan",
         ),
     ),
@@ -186,7 +179,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="wan_ipv4_uptime",
             translation_key="wan_ipv4_uptime",
-            name="WAN Uptime",
             device_class=SensorDeviceClass.DURATION,
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfTime.SECONDS,
@@ -197,7 +189,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="wan_ipv4_addr",
             translation_key="wan_ipv4_addr",
-            name="WAN IPv4 Address",
             icon="mdi:wan",
         ),
     ),
@@ -206,7 +197,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lan_ipv4_addr",
             translation_key="lan_ipv4_addr",
-            name="LAN IPv4 Address",
             icon="mdi:lan",
         ),
     ),
@@ -215,7 +205,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="wan_ipv6_enabled",
             translation_key="wan_ipv6_enabled",
-            name="WAN IPv6 Enabled",
             icon="mdi:wan",
         ),
     ),
@@ -224,7 +213,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="wan_ipv6_addr",
             translation_key="wan_ipv6_addr",
-            name="WAN IPv6 Address",
             icon="mdi:wan",
         ),
     ),
@@ -233,7 +221,6 @@ SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="internet_status",
             translation_key="internet_status",
-            name="Internet status",
             icon="mdi:web",
             entity_category=EntityCategory.DIAGNOSTIC,
         ),
@@ -246,7 +233,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_enabled",
             translation_key="lte_enabled",
-            name="LTE Enabled",
             icon="mdi:sim-outline",
         ),
     ),
@@ -255,7 +241,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_connect_status",
             translation_key="lte_connect_status",
-            name="LTE Connection Status",
             icon="mdi:sim-outline",
         ),
     ),
@@ -264,7 +249,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_network_type",
             translation_key="lte_network_type",
-            name="LTE Network Type",
             icon="mdi:sim-outline",
         ),
     ),
@@ -273,7 +257,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_network_type_info",
             translation_key="lte_network_type_info",
-            name="LTE Network Type Info",
             icon="mdi:sim-outline",
         ),
     ),
@@ -282,7 +265,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_sim_status",
             translation_key="lte_sim_status",
-            name="LTE SIM Status",
             icon="mdi:sim-outline",
         ),
     ),
@@ -291,7 +273,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_sim_status_info",
             translation_key="lte_sim_status_info",
-            name="LTE SIM Status Info",
             icon="mdi:sim-outline",
         ),
     ),
@@ -300,7 +281,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_total_statistics",
             translation_key="lte_total_statistics",
-            name="LTE Total Statistics",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.TOTAL,
             native_unit_of_measurement=UnitOfInformation.BYTES,
@@ -311,7 +291,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_cur_rx_speed",
             translation_key="lte_cur_rx_speed",
-            name="LTE Current RX Speed",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
@@ -322,7 +301,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_cur_tx_speed",
             translation_key="lte_cur_tx_speed",
-            name="LTE Current TX Speed",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfDataRate.BYTES_PER_SECOND,
@@ -333,7 +311,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_sms_unread_count",
             translation_key="lte_sms_unread_count",
-            name="Unread SMS",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -345,7 +322,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_sig_level",
             translation_key="lte_sig_level",
-            name="LTE Signal Level",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=PERCENTAGE,
@@ -356,7 +332,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_rsrp",
             translation_key="lte_rsrp",
-            name="LTE RSRP",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -367,7 +342,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_rsrq",
             translation_key="lte_rsrq",
-            name="LTE RSRQ",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS,
@@ -378,7 +352,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_snr",
             translation_key="lte_snr",
-            name="LTE SNR",
             icon="mdi:sim-outline",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS,
@@ -389,7 +362,6 @@ LTE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="lte_isp_name",
             translation_key="lte_isp_name",
-            name="LTE ISP Name",
             icon="mdi:sim-outline",
         ),
     ),
@@ -402,7 +374,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_active_bands",
             translation_key="cell_active_bands",
-            name="Active Bands",
             icon="mdi:antenna",
         ),
     ),
@@ -412,7 +383,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_band",
             translation_key="cell_nr_band",
-            name="NR Band",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -422,7 +392,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_arfcn",
             translation_key="cell_nr_arfcn",
-            name="NR-ARFCN",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -432,7 +401,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_dl_bandwidth",
             translation_key="cell_nr_dl_bandwidth",
-            name="NR DL Bandwidth",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
@@ -443,7 +411,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_dl_freq",
             translation_key="cell_nr_dl_freq",
-            name="NR DL Frequency",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
@@ -454,7 +421,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_dl_mod",
             translation_key="cell_nr_dl_mod",
-            name="NR DL Modulation",
             icon="mdi:sine-wave",
         ),
     ),
@@ -463,7 +429,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_ul_mod",
             translation_key="cell_nr_ul_mod",
-            name="NR UL Modulation",
             icon="mdi:sine-wave",
         ),
     ),
@@ -472,7 +437,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_cqi",
             translation_key="cell_nr_cqi",
-            name="NR CQI",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -482,7 +446,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_ri",
             translation_key="cell_nr_ri",
-            name="NR RI",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -492,7 +455,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_nr_num_rbs",
             translation_key="cell_nr_num_rbs",
-            name="NR Resource Blocks",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -503,7 +465,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_anchor_band",
             translation_key="cell_lte_anchor_band",
-            name="LTE Anchor Band",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -513,7 +474,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_anchor_arfcn",
             translation_key="cell_lte_anchor_arfcn",
-            name="LTE Anchor E-ARFCN",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -523,7 +483,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_anchor_dl_bandwidth",
             translation_key="cell_lte_anchor_dl_bandwidth",
-            name="LTE Anchor DL Bandwidth",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
@@ -534,7 +493,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_anchor_dl_freq",
             translation_key="cell_lte_anchor_dl_freq",
-            name="LTE Anchor DL Frequency",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
@@ -545,7 +503,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_anchor_rsrp",
             translation_key="cell_lte_anchor_rsrp",
-            name="LTE Anchor RSRP",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -556,7 +513,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_anchor_rsrq",
             translation_key="cell_lte_anchor_rsrq",
-            name="LTE Anchor RSRQ",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS,
@@ -568,7 +524,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_ca_band",
             translation_key="cell_lte_ca_band",
-            name="LTE CA Band",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -578,7 +533,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_ca_arfcn",
             translation_key="cell_lte_ca_arfcn",
-            name="LTE CA E-ARFCN",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
         ),
@@ -588,7 +542,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_ca_dl_bandwidth",
             translation_key="cell_lte_ca_dl_bandwidth",
-            name="LTE CA DL Bandwidth",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
@@ -599,7 +552,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_ca_dl_freq",
             translation_key="cell_lte_ca_dl_freq",
-            name="LTE CA DL Frequency",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfFrequency.MEGAHERTZ,
@@ -610,7 +562,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_ca_rsrp",
             translation_key="cell_lte_ca_rsrp",
-            name="LTE CA RSRP",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
@@ -621,7 +572,6 @@ SERVING_CELL_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="cell_lte_ca_rsrq",
             translation_key="cell_lte_ca_rsrq",
-            name="LTE CA RSRQ",
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS,
@@ -635,7 +585,6 @@ VPN_SERVER_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="openvpn_clients_total",
             translation_key="openvpn_clients_total",
-            name="Total OpenVPN clients",
             icon="mdi:account-multiple",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -645,7 +594,6 @@ VPN_SERVER_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="pptpvpn_clients_total",
             translation_key="pptpvpn_clients_total",
-            name="Total PPTP clients",
             icon="mdi:account-multiple",
             state_class=SensorStateClass.TOTAL,
         ),
@@ -662,7 +610,6 @@ MESH_NODE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="mesh_signal_2g",
             translation_key="mesh_signal_2g",
-            name="Backhaul signal 2.4GHz",
             device_class=SensorDeviceClass.SIGNAL_STRENGTH,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
             state_class=SensorStateClass.MEASUREMENT,
@@ -674,7 +621,6 @@ MESH_NODE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="mesh_signal_5g",
             translation_key="mesh_signal_5g",
-            name="Backhaul signal 5GHz",
             device_class=SensorDeviceClass.SIGNAL_STRENGTH,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
             state_class=SensorStateClass.MEASUREMENT,
@@ -686,7 +632,6 @@ MESH_NODE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="mesh_rx_rate_2g",
             translation_key="mesh_rx_rate_2g",
-            name="Backhaul RX rate 2.4GHz",
             device_class=SensorDeviceClass.DATA_RATE,
             native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
             state_class=SensorStateClass.MEASUREMENT,
@@ -698,7 +643,6 @@ MESH_NODE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="mesh_tx_rate_2g",
             translation_key="mesh_tx_rate_2g",
-            name="Backhaul TX rate 2.4GHz",
             device_class=SensorDeviceClass.DATA_RATE,
             native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
             state_class=SensorStateClass.MEASUREMENT,
@@ -710,7 +654,6 @@ MESH_NODE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="mesh_rx_rate_5g",
             translation_key="mesh_rx_rate_5g",
-            name="Backhaul RX rate 5GHz",
             device_class=SensorDeviceClass.DATA_RATE,
             native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
             state_class=SensorStateClass.MEASUREMENT,
@@ -722,7 +665,6 @@ MESH_NODE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="mesh_tx_rate_5g",
             translation_key="mesh_tx_rate_5g",
-            name="Backhaul TX rate 5GHz",
             device_class=SensorDeviceClass.DATA_RATE,
             native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
             state_class=SensorStateClass.MEASUREMENT,
@@ -734,7 +676,6 @@ MESH_NODE_SENSOR_TYPES = (
         description=SensorEntityDescription(
             key="mesh_internet_status",
             translation_key="mesh_internet_status",
-            name="Internet status",
             icon="mdi:web",
             entity_category=EntityCategory.DIAGNOSTIC,
         ),
@@ -803,7 +744,9 @@ async def async_setup_entry(
     coordinator_updated()
 
 
-class TPLinkRouterSensor(CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity):
+class TPLinkRouterSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
+):
     _attr_has_entity_name = True
 
     def __init__(
@@ -830,7 +773,11 @@ class TPLinkRouterSensor(CoordinatorEntity[TPLinkRouterCoordinator], SensorEntit
         return self.native_value is not None
 
 
-class TPLinkRouterPortLinkSpeedSensor(CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity):
+class TPLinkRouterPortLinkSpeedSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
+):
+    """One per router port; share translation_key ``port_link_speed`` (not unique alone)."""
+
     _attr_has_entity_name = True
 
     def __init__(
@@ -842,10 +789,11 @@ class TPLinkRouterPortLinkSpeedSensor(CoordinatorEntity[TPLinkRouterCoordinator]
 
         self._port = port
         self._attr_device_info = coordinator.device_info
+        self._attr_translation_placeholders = {"port": str(port)}
+        self._stable_object_id = stable_object_id("port_link_speed", port=port)
         self.entity_description = SensorEntityDescription(
             key=f"port_{port}_link_speed",
             translation_key="port_link_speed",
-            name=f"Port {port} link speed",
             device_class=SensorDeviceClass.DATA_RATE,
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
@@ -884,7 +832,9 @@ class TPLinkRouterPortLinkSpeedSensor(CoordinatorEntity[TPLinkRouterCoordinator]
         return super().available and self._current_port_status is not None
 
 
-class TPLinkRouterReservationsSensor(CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity):
+class TPLinkRouterReservationsSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
+):
     _attr_has_entity_name = True
 
     def __init__(self, coordinator: TPLinkRouterCoordinator) -> None:
@@ -894,7 +844,6 @@ class TPLinkRouterReservationsSensor(CoordinatorEntity[TPLinkRouterCoordinator],
         self.entity_description = SensorEntityDescription(
             key="dhcp_reservations",
             translation_key="dhcp_reservations",
-            name="DHCP Reservations",
             icon="mdi:table-network",
             entity_category=EntityCategory.DIAGNOSTIC,
         )
@@ -922,8 +871,13 @@ class TPLinkRouterReservationsSensor(CoordinatorEntity[TPLinkRouterCoordinator],
         }
 
 
-class TPLinkRouterMeshNodeSensor(CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity):
-    """One backhaul metric of one mesh node, shown on that node's device."""
+class TPLinkRouterMeshNodeSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
+):
+    """One backhaul metric of one mesh node, shown on that node's device.
+
+    Mesh nodes share translation keys (e.g. ``mesh_signal_2g``); disambiguate by device.
+    """
 
     _attr_has_entity_name = True
 

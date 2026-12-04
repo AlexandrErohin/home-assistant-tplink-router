@@ -16,6 +16,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .coordinator import TPLinkRouterCoordinator
+from .entity_ids import TPLinkStableObjectIdMixin
 
 
 @dataclass
@@ -34,7 +35,6 @@ BUTTON_TYPES = (
     TPLinkButtonEntityDescription(
         key="reboot",
         translation_key="reboot",
-        name="Reboot",
         device_class=ButtonDeviceClass.RESTART,
         entity_category=EntityCategory.CONFIG,
         method=lambda coordinator: coordinator.reboot(),
@@ -56,7 +56,9 @@ async def async_setup_entry(
     async_add_entities(buttons, False)
 
 
-class TPLinkRouterButtonEntity(CoordinatorEntity[TPLinkRouterCoordinator], ButtonEntity):
+class TPLinkRouterButtonEntity(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], ButtonEntity
+):
     _attr_has_entity_name = True
     entity_description: TPLinkButtonEntityDescription
 

@@ -143,5 +143,279 @@
         }
       }
     }
+  },
+  "entity": {
+    "sensor": {
+      "guest_wifi_clients_total": {
+        "name": "Celkem klientů hostující Wi‑Fi"
+      },
+      "wifi_clients_total": {
+        "name": "Celkem klientů hlavní Wi‑Fi"
+      },
+      "wired_clients_total": {
+        "name": "Celkem kabelových klientů"
+      },
+      "iot_clients_total": {
+        "name": "Celkem IoT klientů"
+      },
+      "clients_total": {
+        "name": "Celkem klientů"
+      },
+      "cpu_used": {
+        "name": "Využití CPU"
+      },
+      "memory_used": {
+        "name": "Využití paměti"
+      },
+      "conn_type": {
+        "name": "Typ připojení"
+      },
+      "wan_ipv4_uptime": {
+        "name": "Doba běhu WAN"
+      },
+      "wan_ipv4_addr": {
+        "name": "Adresa IPv4 WAN"
+      },
+      "lan_ipv4_addr": {
+        "name": "Adresa IPv4 LAN"
+      },
+      "wan_ipv6_enabled": {
+        "name": "WAN IPv6 zapnuto"
+      },
+      "wan_ipv6_addr": {
+        "name": "Adresa IPv6 WAN"
+      },
+      "internet_status": {
+        "name": "Stav Internetu"
+      },
+      "lte_enabled": {
+        "name": "LTE zapnuto"
+      },
+      "lte_connect_status": {
+        "name": "Stav připojení LTE"
+      },
+      "lte_network_type": {
+        "name": "Typ sítě LTE"
+      },
+      "lte_network_type_info": {
+        "name": "Info typu sítě LTE"
+      },
+      "lte_sim_status": {
+        "name": "Stav SIM LTE"
+      },
+      "lte_sim_status_info": {
+        "name": "Info stavu SIM LTE"
+      },
+      "lte_total_statistics": {
+        "name": "Celkové statistiky LTE"
+      },
+      "lte_cur_rx_speed": {
+        "name": "Aktuální RX rychlost LTE"
+      },
+      "lte_cur_tx_speed": {
+        "name": "Aktuální TX rychlost LTE"
+      },
+      "lte_sms_unread_count": {
+        "name": "Nepřečtené SMS"
+      },
+      "lte_sig_level": {
+        "name": "Úroveň signálu LTE"
+      },
+      "lte_rsrp": {
+        "name": "LTE RSRP"
+      },
+      "lte_rsrq": {
+        "name": "LTE RSRQ"
+      },
+      "lte_snr": {
+        "name": "LTE SNR"
+      },
+      "lte_isp_name": {
+        "name": "Operátor LTE"
+      },
+      "cell_active_bands": {
+        "name": "Aktivní pásma"
+      },
+      "cell_nr_band": {
+        "name": "Pásmo NR"
+      },
+      "cell_nr_arfcn": {
+        "name": "NR-ARFCN"
+      },
+      "cell_nr_dl_bandwidth": {
+        "name": "Šířka pásma DL NR"
+      },
+      "cell_nr_dl_freq": {
+        "name": "Frekvence DL NR"
+      },
+      "cell_nr_dl_mod": {
+        "name": "Modulace DL NR"
+      },
+      "cell_nr_ul_mod": {
+        "name": "Modulace UL NR"
+      },
+      "cell_nr_cqi": {
+        "name": "NR CQI"
+      },
+      "cell_nr_ri": {
+        "name": "NR RI"
+      },
+      "cell_nr_num_rbs": {
+        "name": "Resource bloky NR"
+      },
+      "cell_lte_anchor_band": {
+        "name": "Kotvicí pásmo LTE"
+      },
+      "cell_lte_anchor_arfcn": {
+        "name": "Kotvicí E-ARFCN LTE"
+      },
+      "cell_lte_anchor_dl_bandwidth": {
+        "name": "Kotvicí šířka pásma DL LTE"
+      },
+      "cell_lte_anchor_dl_freq": {
+        "name": "Kotvicí frekvence DL LTE"
+      },
+      "cell_lte_anchor_rsrp": {
+        "name": "Kotvicí RSRP LTE"
+      },
+      "cell_lte_anchor_rsrq": {
+        "name": "Kotvicí RSRQ LTE"
+      },
+      "cell_lte_ca_band": {
+        "name": "Pásmo LTE CA"
+      },
+      "cell_lte_ca_arfcn": {
+        "name": "E-ARFCN LTE CA"
+      },
+      "cell_lte_ca_dl_bandwidth": {
+        "name": "Šířka pásma DL LTE CA"
+      },
+      "cell_lte_ca_dl_freq": {
+        "name": "Frekvence DL LTE CA"
+      },
+      "cell_lte_ca_rsrp": {
+        "name": "RSRP LTE CA"
+      },
+      "cell_lte_ca_rsrq": {
+        "name": "RSRQ LTE CA"
+      },
+      "openvpn_clients_total": {
+        "name": "Celkem klientů OpenVPN"
+      },
+      "pptpvpn_clients_total": {
+        "name": "Celkem klientů PPTP"
+      },
+      "dhcp_reservations": {
+        "name": "Rezervace DHCP"
+      },
+      "mesh_signal_2g": {
+        "name": "Signál backhaul 2.4 GHz"
+      },
+      "mesh_signal_5g": {
+        "name": "Signál backhaul 5 GHz"
+      },
+      "mesh_rx_rate_2g": {
+        "name": "Rychlost RX backhaul 2.4 GHz"
+      },
+      "mesh_tx_rate_2g": {
+        "name": "Rychlost TX backhaul 2.4 GHz"
+      },
+      "mesh_rx_rate_5g": {
+        "name": "Rychlost RX backhaul 5 GHz"
+      },
+      "mesh_tx_rate_5g": {
+        "name": "Rychlost TX backhaul 5 GHz"
+      },
+      "mesh_internet_status": {
+        "name": "Stav Internetu"
+      },
+      "port_link_speed": {
+        "name": "Rychlost portu {port}"
+      }
+    },
+    "binary_sensor": {
+      "port_connectivity": {
+        "name": "Připojení portu {port}"
+      }
+    },
+    "switch": {
+      "wifi_guest_24g": {
+        "name": "Hostující Wi‑Fi 2.4G"
+      },
+      "wifi_guest_5g": {
+        "name": "Hostující Wi‑Fi 5G"
+      },
+      "wifi_guest_6g": {
+        "name": "Hostující Wi‑Fi 6G"
+      },
+      "wifi_24g": {
+        "name": "Wi‑Fi 2.4G"
+      },
+      "wifi_5g": {
+        "name": "Wi‑Fi 5G"
+      },
+      "wifi_6g": {
+        "name": "Wi‑Fi 6G"
+      },
+      "wifi_mlo_24g": {
+        "name": "Wi‑Fi MLO 2.4G"
+      },
+      "wifi_mlo_5g": {
+        "name": "Wi‑Fi MLO 5G"
+      },
+      "wifi_mlo_6g": {
+        "name": "Wi‑Fi MLO 6G"
+      },
+      "iot_24g": {
+        "name": "IoT Wi‑Fi 2.4G"
+      },
+      "iot_5g": {
+        "name": "IoT Wi‑Fi 5G"
+      },
+      "iot_6g": {
+        "name": "IoT Wi‑Fi 6G"
+      },
+      "openvpn": {
+        "name": "VPN server - OpenVPN"
+      },
+      "pptpvpn": {
+        "name": "VPN server - PPTP"
+      },
+      "ipsec": {
+        "name": "VPN server - IPSec"
+      },
+      "vpn_client": {
+        "name": "VPN klient"
+      },
+      "lan_ipv4_dhcp_enable": {
+        "name": "LAN IPv4 DHCP server"
+      },
+      "ewan_connect": {
+        "name": "Připojení E-WAN"
+      },
+      "access_control": {
+        "name": "Řízení přístupu"
+      },
+      "led": {
+        "name": "LED"
+      },
+      "scanning": {
+        "name": "Načítání dat routeru"
+      },
+      "blocked": {
+        "name": "Blokováno"
+      },
+      "vpn_server": {
+        "name": "VPN server {name}"
+      },
+      "vpn_device": {
+        "name": "Směrování VPN {name}"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Restartovat"
+      }
+    }
   }
 }
