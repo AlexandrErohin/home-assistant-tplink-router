@@ -46,6 +46,7 @@ class TPLinkRouterPortConnectivitySensor(CoordinatorEntity[TPLinkRouterCoordinat
         self._attr_device_info = coordinator.device_info
         self.entity_description = BinarySensorEntityDescription(
             key=f"port_{port}_connectivity",
+            translation_key="port_connectivity",
             name=f"Port {port} connectivity",
             device_class=BinarySensorDeviceClass.CONNECTIVITY,
             entity_category=EntityCategory.DIAGNOSTIC,

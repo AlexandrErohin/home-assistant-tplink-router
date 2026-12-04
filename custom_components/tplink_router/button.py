@@ -33,6 +33,7 @@ class TPLinkButtonEntityDescription(
 BUTTON_TYPES = (
     TPLinkButtonEntityDescription(
         key="reboot",
+        translation_key="reboot",
         name="Reboot",
         device_class=ButtonDeviceClass.RESTART,
         entity_category=EntityCategory.CONFIG,

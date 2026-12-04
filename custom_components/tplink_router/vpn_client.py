@@ -48,6 +48,7 @@ class TPLinkVpnServerSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEn
     """Switch for enabling/disabling a VPN server."""
 
     _attr_has_entity_name = True
+    _attr_translation_key = "vpn_server"
 
     def __init__(self, coordinator: TPLinkRouterCoordinator, server) -> None:
         super().__init__(coordinator)
@@ -108,6 +109,7 @@ class TPLinkVpnDeviceSwitch(CoordinatorEntity[TPLinkRouterCoordinator], SwitchEn
     """Switch for toggling VPN routing for a specific device."""
 
     _attr_has_entity_name = True
+    _attr_translation_key = "vpn_device"
 
     def __init__(self, coordinator: TPLinkRouterCoordinator, device) -> None:
         super().__init__(coordinator)
