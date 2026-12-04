@@ -329,6 +329,48 @@
       "mesh_internet_status": {
         "name": "インターネット状態"
       },
+      "repeater_2g_rx_rate": {
+        "name": "リピーター RX レート 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "リピーター TX レート 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "リピーター RX レート 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "リピーター TX レート 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "リピーター信号 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "リピーター信号 5GHz"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi クライアント"
+      },
+      "wifi_client_band": {
+        "name": "Wi-Fi 帯域"
+      },
+      "wifi_client_rx_rate": {
+        "name": "Wi-Fi RX リンク速度"
+      },
+      "wifi_client_tx_rate": {
+        "name": "Wi-Fi TX リンク速度"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "送信パケット"
+      },
+      "wifi_client_packets_received": {
+        "name": "受信パケット"
+      },
+      "wifi_client_online_time": {
+        "name": "オンライン時間"
+      },
       "port_link_speed": {
         "name": "ポート{port}リンク速度"
       }

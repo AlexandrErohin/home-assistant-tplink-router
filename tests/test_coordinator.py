@@ -100,6 +100,7 @@ def _bare_coordinator(**overrides):
     coord.reservations = None
     coord.mesh_nodes = None
     coord.mesh_ap_list = None
+    coord.repeater_status = None
     coord.led_status = None
     coord.access_control = None
     coord.blocked_devices = None
@@ -554,3 +555,29 @@ def test_coordinator_set_led_calls_api_without_updating_local_state():
     asyncio.run(coord.set_led(False))
     assert router.set_led_calls == [True, False]
     assert coord.led_status is False
+
+
+def test_collect_status_reads_repeater_backhaul_in_existing_session():
+    router = FakeRouter()
+    calls = Mock()
+    router.authorize = calls.authorize
+    router.get_repeater_status = calls.get_repeater_status
+    router.logout = calls.logout
+    logger = logging.getLogger("test")
+
+    def update(repeater_status=None):
+        return collect_status(
+            router, None, None, None, None, None, None, logger, repeater_status=repeater_status
+        )
+
+    last = TPLinkRouterCoordinator.request(router, update)[-1]
+    assert last is calls.get_repeater_status.return_value
+    assert [call[0] for call in calls.mock_calls] == ["authorize", "get_repeater_status", "logout"]
+
+    router.get_repeater_status.side_effect = OSError("transient connection failure")
+    status = TPLinkRouterCoordinator.request(router, lambda: update(repeater_status=last))
+    assert status[0] == "STATUS_OK"
+    assert status[-1] is last
+
+    status = TPLinkRouterCoordinator.request(router, update)
+    assert status[-1] is None

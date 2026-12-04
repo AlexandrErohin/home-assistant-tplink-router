@@ -1,9 +1,16 @@
 from types import SimpleNamespace
 
+from homeassistant.components.sensor import SensorStateClass
 from homeassistant.const import EntityCategory
-from tplinkrouterc6u import PortStatus, RouterPortStatus
+from tplinkrouterc6u import PortStatus, RepeaterStatus, RouterPortStatus
 
-from custom_components.tplink_router.sensor import TPLinkRouterPortLinkSpeedSensor, _status_sensor_types
+from custom_components.tplink_router.sensor import (
+    TPLinkRouterPortLinkSpeedSensor,
+    TPLinkWifiClientsSensor,
+    _status_sensor_types,
+    _update_repeater_sensors,
+    update_wifi_client_sensors,
+)
 
 
 def _status(**overrides):
@@ -105,3 +112,94 @@ def test_port_link_speed_sensor_switch_port():
         "rx_good_packets": 20,
         "rx_bad_packets": 0,
     }
+
+
+def test_repeater_sensors_discover_each_reported_metric_and_clear_missing_values():
+    coordinator = SimpleNamespace(
+        unique_id="extender", device_info=None, last_update_success=True,
+        repeater_status=RepeaterStatus(rssi_5g=-69, rx_rate_5g=648),
+    )
+    entities = []
+    tracked = set()
+    _update_repeater_sensors(coordinator, entities.extend, tracked)
+    sensors = {entity.entity_description.key: entity for entity in entities}
+    assert {key: entity.native_value for key, entity in sensors.items()} == {
+        "repeater_5g_rx_rate": 648,
+        "repeater_5g_rssi": -69,
+    }
+    assert sensors["repeater_5g_rx_rate"].unique_id == "extender_tplink_router_repeater_5g_rx_rate"
+    assert sensors["repeater_5g_rx_rate"].translation_key == "repeater_5g_rx_rate"
+
+    coordinator.repeater_status = RepeaterStatus(rssi_2g=0)
+    _update_repeater_sensors(coordinator, entities.extend, tracked)
+    assert len(entities) == 3
+    assert entities[-1].native_value == 0
+    assert not sensors["repeater_5g_rx_rate"].available
+    coordinator.last_update_success = False
+    assert not entities[-1].available
+
+    coordinator.repeater_status = None
+    assert entities[-1].native_value is None
+    _update_repeater_sensors(coordinator, entities.extend, tracked)
+    assert len(entities) == 3
+
+
+def _wifi_client(band="5G", active=True):
+    return SimpleNamespace(
+        type=SimpleNamespace(get_band=lambda: band),
+        active=active,
+        macaddr="02-00-00-00-00-01",
+        ipaddr="192.0.2.10",
+        hostname="example-client",
+        rx_rate=1201000,
+        tx_rate=-1,
+        signal=-57,
+        packets_sent=0,
+        packets_received=None,
+        online_time=30,
+        ap_name=None,
+    )
+
+
+def test_wifi_clients_summary_excludes_wired_and_inactive_clients():
+    coordinator = SimpleNamespace(
+        unique_id="router", device_info=None, last_update_success=True,
+        status=SimpleNamespace(devices=[_wifi_client(), _wifi_client(band=None), _wifi_client(active=False)]),
+    )
+    sensor = TPLinkWifiClientsSensor(coordinator)
+    assert sensor.native_value == 1
+    assert sensor.unique_id == "router_tplink_router_wifi_clients"
+    client = sensor.extra_state_attributes["clients"][0]
+    assert client["band"] == "5G"
+    assert client["rx_rate"] == 1201
+    assert client["tx_rate"] is None
+    assert client["signal"] == -57
+    assert client["mac"] == "02:00:00:00:00:01"
+
+
+def test_wifi_client_entities_discover_late_metrics_and_drop_stale_values():
+    client = _wifi_client()
+    coordinator = SimpleNamespace(
+        unique_id="router", device_info=None, last_update_success=True,
+        status=SimpleNamespace(devices=[client]),
+    )
+    entities = []
+    tracked = set()
+    update_wifi_client_sensors(coordinator, entities.extend, tracked)
+    sensors = {sensor.entity_description.key: sensor for sensor in entities}
+    assert set(sensors) == {"band", "rx_rate", "signal", "packets_sent", "online_time"}
+    assert sensors["rx_rate"].native_value == 1201
+    assert sensors["rx_rate"].unique_id == "router_tplink_router_02:00:00:00:00:01_rx_rate"
+    assert sensors["rx_rate"].translation_key == "wifi_client_rx_rate"
+    assert not sensors["rx_rate"].entity_registry_enabled_default
+    assert sensors["packets_sent"].native_value == 0
+    assert sensors["packets_sent"].entity_description.state_class is SensorStateClass.TOTAL_INCREASING
+
+    client.tx_rate = 866700
+    update_wifi_client_sensors(coordinator, entities.extend, tracked)
+    assert len(entities) == 6
+    assert entities[-1].native_value == 866.7
+
+    client.active = False
+    assert not entities[-1].available
+    assert entities[-1].native_value is None
