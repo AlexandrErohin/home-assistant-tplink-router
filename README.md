@@ -321,6 +321,7 @@ To do that:
 - Archer BE600 v1.0
 - Archer BE800 v1.0
 - Archer BE805 (v1.0, v1.20)
+- Archer BE9300
 - Archer C1200 (v1.0, v2.0)
 - Archer C2300 (v1.0, v2.0)
 - Archer C24 (1.0, 2.0)
@@ -337,8 +338,9 @@ To do that:
 - Archer GX90 v1.0
 - Archer MR200 (v2, v5, v5.3, v6.0)
 - Archer MR400 V.4.3
+- Archer MR515 1.0
 - Archer MR550 v1
-- Archer MR600 (v1, v2, v3)
+- Archer MR600 (v1, v2, v3, v5.0)
 - Archer NX500 v2.0
 - Archer NX200 (v1.0, v2.0)
 - Archer VR1200v (v1, v2)
@@ -354,6 +356,7 @@ To do that:
 - CPE210 v2.0
 - CPE220 v3.0
 - Deco BE25 1.0
+- Deco BE65
 - Deco E4R 4.0
 - Deco M4 2.0
 - Deco M4R 2.0
@@ -365,6 +368,7 @@ To do that:
 - Deco X50 v1.3
 - Deco X50-5G (1.20, 2.0)
 - Deco X55 1.0
+- Deco X58-4G
 - Deco X60 V3
 - Deco X90
 - Deco XE75 (v1.0, v2.0)
@@ -381,12 +385,14 @@ To do that:
 - NX510v v1.0
 - NX600 v2.0
 - PGW2440 v1.0
+- RE200
 - RE235BE v1.0
 - RE305 4.0
 - RE315 1.0
 - RE330 v1
 - RE365 v1.0
 - RE505X v1.0
+- RE605X v2.0
 - RE700X
 - RE705X v1.0
 - RE813XE v1.6
@@ -423,6 +429,7 @@ To do that:
 - Halo H25BE 1.0
 - Halo H3000x 1.0
 - Halo H47BE 2.0
+- Halo H50G 1.0
 - Halo H60XR 1.0
 - Halo H80X 1.0
 - MB118-4G v1.0
