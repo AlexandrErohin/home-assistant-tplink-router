@@ -329,6 +329,48 @@
       "mesh_internet_status": {
         "name": "Stav Internetu"
       },
+      "repeater_2g_rx_rate": {
+        "name": "RX rychlost repetoru 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "TX rychlost repetoru 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "RX rychlost repetoru 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "TX rychlost repetoru 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "Signál repetoru 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "Signál repetoru 5GHz"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi klienti"
+      },
+      "wifi_client_band": {
+        "name": "Wi-Fi pásmo"
+      },
+      "wifi_client_rx_rate": {
+        "name": "Wi-Fi RX rychlost"
+      },
+      "wifi_client_tx_rate": {
+        "name": "Wi-Fi TX rychlost"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "Odeslané pakety"
+      },
+      "wifi_client_packets_received": {
+        "name": "Přijaté pakety"
+      },
+      "wifi_client_online_time": {
+        "name": "Doba online"
+      },
       "port_link_speed": {
         "name": "Rychlost portu {port}"
       }

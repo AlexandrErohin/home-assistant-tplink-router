@@ -329,6 +329,48 @@
       "mesh_internet_status": {
         "name": "Интернет статус"
       },
+      "repeater_2g_rx_rate": {
+        "name": "RX скорост на ретранслатор 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "TX скорост на ретранслатор 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "RX скорост на ретранслатор 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "TX скорост на ретранслатор 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "Сигнал на ретранслатор 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "Сигнал на ретранслатор 5GHz"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi клиенти"
+      },
+      "wifi_client_band": {
+        "name": "Wi-Fi честота"
+      },
+      "wifi_client_rx_rate": {
+        "name": "Wi-Fi RX скорост"
+      },
+      "wifi_client_tx_rate": {
+        "name": "Wi-Fi TX скорост"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "Изпратени пакети"
+      },
+      "wifi_client_packets_received": {
+        "name": "Получени пакети"
+      },
+      "wifi_client_online_time": {
+        "name": "Време онлайн"
+      },
       "port_link_speed": {
         "name": "Скорост на порт {port}"
       }

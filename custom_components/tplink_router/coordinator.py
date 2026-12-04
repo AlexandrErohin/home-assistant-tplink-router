@@ -13,6 +13,7 @@ from tplinkrouterc6u import (
     AbstractRouter,
     Firmware,
     Status,
+    RepeaterStatus,
     Connection,
     LTEStatus,
     SMS,
@@ -130,6 +131,24 @@ def enrich_status_with_mesh_clients(
                 mesh_client_device.signal = client.signal
 
 
+def collect_repeater_status(
+    router: AbstractRouter,
+    logger: Logger,
+    default: RepeaterStatus | None = None,
+) -> RepeaterStatus | None:
+    """Read extender backhaul; keep *default* when a transient poll fails."""
+    getter = getattr(router, "get_repeater_status", None)
+    if getter is None:
+        return None
+    return safe_call(
+        getter,
+        logger,
+        "fetch repeater backhaul",
+        default=default,
+        level=logging.DEBUG,
+    )
+
+
 def collect_status(
         router: AbstractRouter,
         lte_status: LTEStatus | None,
@@ -145,10 +164,11 @@ def collect_status(
         access_control: AccessControlStatus | None = None,
         blocked_devices: list[BlockedDevice] | None = None,
         poll_access_control_status: bool = True,
+        repeater_status: RepeaterStatus | None = None,
 ) -> tuple[Status, LTEStatus | None, list[ServingCell] | None, VPNStatus | None,
            VpnClientStatus | None, list[PortStatus | RouterPortStatus] | None, list[SMS] | None,
            list[IPv4Reservation] | None, list[MeshNode] | None, list[MeshApClients] | None, bool | None,
-           AccessControlStatus | None, list[BlockedDevice] | None]:
+           AccessControlStatus | None, list[BlockedDevice] | None, RepeaterStatus | None]:
     """Gather all status data from the router; a failing SMS fetch must not break the update."""
     status = router.get_status()
     sms_list = None
@@ -189,6 +209,9 @@ def collect_status(
         blocked_devices = safe_call(
             router.get_blocked_devices, logger, "fetch blocked devices", default=blocked_devices
         )
+    repeater_status = collect_repeater_status(
+        router, logger, default=repeater_status
+    )
     return (
         status,
         lte_status,
@@ -203,6 +226,7 @@ def collect_status(
         led_status,
         access_control,
         blocked_devices,
+        repeater_status,
     )
 
 
@@ -232,6 +256,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             led_status: bool | None = None,
             access_control: AccessControlStatus | None = None,
             blocked_devices: list[BlockedDevice] | None = None,
+            repeater_status: RepeaterStatus | None = None,
     ) -> None:
         self.router = router
         # ConfigEntry.entry_id (not the flow unique_id / LAN MAC). Used in entity
@@ -251,6 +276,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self.mesh_nodes: list[MeshNode] | None = mesh_nodes
         # Same None/list contract for optional EasyMesh client enrichment (ap_name/signal).
         self.mesh_ap_list: list[MeshApClients] | None = mesh_ap_list
+        # None when the client has no repeater API; otherwise last successful reading.
+        self.repeater_status = repeater_status
         self.led_status: bool | None = led_status
         # None means the client has no Access Control support (no entities, no polling).
         self.access_control: AccessControlStatus | None = access_control
@@ -454,6 +481,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                     self.access_control,
                     self.blocked_devices,
                     poll_access_control_status=poll_ac_status,
+                    repeater_status=self.repeater_status,
                 ),
             )
 
@@ -493,6 +521,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                         self.led_status,
                         self.access_control,
                         self.blocked_devices,
+                        self.repeater_status,
                     ) = await self.hass.async_add_executor_job(update_once)
 
                 if sms_list is not None:

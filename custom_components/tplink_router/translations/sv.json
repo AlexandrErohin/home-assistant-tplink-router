@@ -329,6 +329,48 @@
       "mesh_internet_status": {
         "name": "Internetstatus"
       },
+      "repeater_2g_rx_rate": {
+        "name": "Repeater RX-hastighet 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "Repeater TX-hastighet 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "Repeater RX-hastighet 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "Repeater TX-hastighet 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "Repeatersignal 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "Repeatersignal 5GHz"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi-klienter"
+      },
+      "wifi_client_band": {
+        "name": "Wi-Fi-band"
+      },
+      "wifi_client_rx_rate": {
+        "name": "Wi-Fi RX-länkhastighet"
+      },
+      "wifi_client_tx_rate": {
+        "name": "Wi-Fi TX-länkhastighet"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "Skickade paket"
+      },
+      "wifi_client_packets_received": {
+        "name": "Mottagna paket"
+      },
+      "wifi_client_online_time": {
+        "name": "Tid online"
+      },
       "port_link_speed": {
         "name": "Porthastighet {port}"
       }

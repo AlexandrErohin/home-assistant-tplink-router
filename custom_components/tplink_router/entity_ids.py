@@ -80,6 +80,22 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "mesh_rx_rate_5g": "Backhaul RX rate 5GHz",
     "mesh_tx_rate_5g": "Backhaul TX rate 5GHz",
     "mesh_internet_status": "Internet status",
+    # sensors — repeater uplink (extender's own backhaul; distinct from mesh_*)
+    "repeater_2g_rx_rate": "Repeater RX rate 2.4GHz",
+    "repeater_2g_tx_rate": "Repeater TX rate 2.4GHz",
+    "repeater_5g_rx_rate": "Repeater RX rate 5GHz",
+    "repeater_5g_tx_rate": "Repeater TX rate 5GHz",
+    "repeater_2g_rssi": "Repeater signal 2.4GHz",
+    "repeater_5g_rssi": "Repeater signal 5GHz",
+    # sensors — per-client Wi-Fi link diagnostics (any model that reports them)
+    "wifi_clients": "Wi-Fi clients",
+    "wifi_client_band": "Wi-Fi band",
+    "wifi_client_rx_rate": "Wi-Fi RX link rate",
+    "wifi_client_tx_rate": "Wi-Fi TX link rate",
+    "wifi_client_signal": "Wi-Fi RSSI",
+    "wifi_client_packets_sent": "Packets sent",
+    "wifi_client_packets_received": "Packets received",
+    "wifi_client_online_time": "Online time",
     # Shared kinds (one key, many entities) — object_id still includes the instance
     # via placeholders / _stable_object_id on the entity (port number, VPN name).
     "port_connectivity": "Port {port} connectivity",

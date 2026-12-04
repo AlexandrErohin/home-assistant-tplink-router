@@ -329,6 +329,48 @@
       "mesh_internet_status": {
         "name": "Internetstatus"
       },
+      "repeater_2g_rx_rate": {
+        "name": "Repeater RX-snelheid 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "Repeater TX-snelheid 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "Repeater RX-snelheid 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "Repeater TX-snelheid 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "Repeater-signaal 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "Repeater-signaal 5GHz"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi-clients"
+      },
+      "wifi_client_band": {
+        "name": "Wi-Fi-band"
+      },
+      "wifi_client_rx_rate": {
+        "name": "Wi-Fi RX-snelheid"
+      },
+      "wifi_client_tx_rate": {
+        "name": "Wi-Fi TX-snelheid"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "Verzonden pakketten"
+      },
+      "wifi_client_packets_received": {
+        "name": "Ontvangen pakketten"
+      },
+      "wifi_client_online_time": {
+        "name": "Online tijd"
+      },
       "port_link_speed": {
         "name": "Poortsnelheid {port}"
       }

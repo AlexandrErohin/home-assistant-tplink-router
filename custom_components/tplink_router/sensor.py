@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from collections.abc import Callable
 from functools import partial
+from operator import attrgetter
 from typing import Any
 from homeassistant.components.sensor import (
     SensorDeviceClass,
@@ -20,14 +21,15 @@ from homeassistant.const import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from .const import DOMAIN, CONF_SUPPORT_TRACKER
+from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from .coordinator import TPLinkRouterCoordinator
 from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
-from tplinkrouterc6u import Status, LTEStatus, VPNStatus, ServingCell
+from tplinkrouterc6u import Status, LTEStatus, VPNStatus, ServingCell, RepeaterStatus, Device
 try:
     from tplinkrouterc6u import MeshNode
 except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh
@@ -683,6 +685,161 @@ MESH_NODE_SENSOR_TYPES = (
 )
 
 
+# Extender uplink (get_repeater_status). Distinct keys from mesh backhaul (mesh_*).
+REPEATER_SENSOR_TYPES = (
+    *(
+        TPLinkRouterSensorConfigBase[RepeaterStatus](
+            sensor_type="repeater_status",
+            value=attrgetter(f"{direction}_rate_{band}"),
+            description=SensorEntityDescription(
+                key=f"repeater_{band}_{direction}_rate",
+                translation_key=f"repeater_{band}_{direction}_rate",
+                device_class=SensorDeviceClass.DATA_RATE,
+                native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+                state_class=SensorStateClass.MEASUREMENT,
+                entity_category=EntityCategory.DIAGNOSTIC,
+            ),
+        )
+        for band in ("2g", "5g")
+        for direction in ("rx", "tx")
+    ),
+    *(
+        TPLinkRouterSensorConfigBase[RepeaterStatus](
+            sensor_type="repeater_status",
+            value=attrgetter(f"rssi_{band}"),
+            description=SensorEntityDescription(
+                key=f"repeater_{band}_rssi",
+                translation_key=f"repeater_{band}_rssi",
+                device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+                native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+                state_class=SensorStateClass.MEASUREMENT,
+                entity_category=EntityCategory.DIAGNOSTIC,
+            ),
+        )
+        for band in ("2g", "5g")
+    ),
+)
+
+# Per-client Wi-Fi link diagnostics when status.devices reports them (any model).
+WIFI_CLIENT_SENSOR_TYPES = (
+    SensorEntityDescription(
+        key="band",
+        translation_key="wifi_client_band",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    *(
+        SensorEntityDescription(
+            key=f"{direction}_rate",
+            translation_key=f"wifi_client_{direction}_rate",
+            device_class=SensorDeviceClass.DATA_RATE,
+            native_unit_of_measurement=UnitOfDataRate.MEGABITS_PER_SECOND,
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        )
+        for direction in ("rx", "tx")
+    ),
+    SensorEntityDescription(
+        key="signal",
+        translation_key="wifi_client_signal",
+        device_class=SensorDeviceClass.SIGNAL_STRENGTH,
+        native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS_MILLIWATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    *(
+        SensorEntityDescription(
+            key=f"packets_{direction}",
+            translation_key=f"wifi_client_packets_{direction}",
+            state_class=SensorStateClass.TOTAL_INCREASING,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        )
+        for direction in ("sent", "received")
+    ),
+    SensorEntityDescription(
+        key="online_time",
+        translation_key="wifi_client_online_time",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+)
+
+_WIFI_CLIENT_DIAG_ATTRS = (
+    "signal",
+    "rx_rate",
+    "tx_rate",
+    "packets_sent",
+    "packets_received",
+    "online_time",
+)
+
+
+@callback
+def _update_repeater_sensors(
+    coordinator: TPLinkRouterCoordinator, async_add_entities: AddEntitiesCallback, tracked: set[str]
+) -> None:
+    status = coordinator.repeater_status
+    if status is None:
+        return
+    new_entities = []
+    for config in REPEATER_SENSOR_TYPES:
+        key = config.description.key
+        if key not in tracked and config.value(status) is not None:
+            tracked.add(key)
+            new_entities.append(TPLinkRouterRepeaterSensor(coordinator, config))
+    if new_entities:
+        async_add_entities(new_entities)
+
+
+def _wifi_clients(coordinator: TPLinkRouterCoordinator) -> list[Device]:
+    """Active Wi-Fi clients (have a radio band); wired / inactive are excluded."""
+    return [
+        client
+        for client in coordinator.status.devices
+        if client.macaddr
+        and client.active is not False
+        and client.type.get_band() is not None
+    ]
+
+
+def _wifi_client_value(client: Device, key: str) -> int | float | str | None:
+    if key == "band":
+        return client.type.get_band()
+    value = getattr(client, key, None)
+    if key in ("rx_rate", "tx_rate"):
+        # Same scale as the router / RE web UI: kbit/s → Mbit/s.
+        return round(value / 1000, 3) if value is not None and value >= 0 else None
+    return value
+
+
+def _has_wifi_client_diagnostics(coordinator: TPLinkRouterCoordinator) -> bool:
+    """True when any Wi-Fi client reports link diagnostics (model-agnostic)."""
+    for client in _wifi_clients(coordinator):
+        if any(getattr(client, attr, None) is not None for attr in _WIFI_CLIENT_DIAG_ATTRS):
+            return True
+    return False
+
+
+@callback
+def update_wifi_client_sensors(
+    coordinator: TPLinkRouterCoordinator,
+    async_add_entities: AddEntitiesCallback,
+    tracked: set[tuple[str, str]],
+) -> None:
+    """Register each per-client diagnostic after the router first reports its metric."""
+    new_entities = []
+    for client in _wifi_clients(coordinator):
+        mac = format_mac(client.macaddr)
+        for description in WIFI_CLIENT_SENSOR_TYPES:
+            key = (mac, description.key)
+            if key not in tracked and _wifi_client_value(client, description.key) is not None:
+                tracked.add(key)
+                new_entities.append(TPLinkWifiClientSensor(coordinator, client, description))
+    if new_entities:
+        async_add_entities(new_entities)
+
+
 def _status_sensor_types(status) -> tuple[TPLinkRouterSensorConfig, ...]:
     """Return status sensors whose value is reported (not None) for this device."""
     return tuple(sensor for sensor in SENSOR_TYPES if sensor.value(status) is not None)
@@ -717,19 +874,34 @@ async def async_setup_entry(
 
     tracked: set[int] = set()
     tracked_mesh: set[tuple[str, str]] = set()
-    # Mesh backhaul sensors attach to the node devices that the tracker platform
-    # owns; skip them when trackers are disabled to avoid sparse orphan devices.
-    support_mesh_sensors = entry.data.get(CONF_SUPPORT_TRACKER, True)
+    tracked_repeater: set[str] = set()
+    tracked_wifi_clients: set[tuple[str, str]] = set()
+    wifi_summary_added = False
+    # Mesh / per-client Wi-Fi sensors attach to client devices the tracker owns.
+    support_tracker = entry.data.get(CONF_SUPPORT_TRACKER, True)
 
     @callback
     def coordinator_updated():
+        nonlocal wifi_summary_added
         update_port_items(
             coordinator,
             async_add_entities,
             tracked,
             TPLinkRouterPortLinkSpeedSensor,
         )
-        if support_mesh_sensors:
+        _update_repeater_sensors(coordinator, async_add_entities, tracked_repeater)
+        if _has_wifi_client_diagnostics(coordinator):
+            new_wifi: list[SensorEntity] = []
+            if not wifi_summary_added:
+                new_wifi.append(TPLinkWifiClientsSensor(coordinator))
+                wifi_summary_added = True
+            if support_tracker:
+                update_wifi_client_sensors(
+                    coordinator, new_wifi.extend, tracked_wifi_clients
+                )
+            if new_wifi:
+                async_add_entities(new_wifi)
+        if support_tracker:
             for config in MESH_NODE_SENSOR_TYPES:
                 update_mesh_sensor_items(
                     coordinator,
@@ -771,6 +943,17 @@ class TPLinkRouterSensor(
     def available(self) -> bool:
         """Return True if entity is available."""
         return self.native_value is not None
+
+
+class TPLinkRouterRepeaterSensor(TPLinkRouterSensor):
+    @property
+    def native_value(self):
+        status = self.coordinator.repeater_status
+        return self.sensor.value(status) if status is not None else None
+
+    @property
+    def available(self) -> bool:
+        return self.coordinator.last_update_success and super().available
 
 
 class TPLinkRouterPortLinkSpeedSensor(
@@ -910,3 +1093,91 @@ class TPLinkRouterMeshNodeSensor(
     def available(self) -> bool:
         """Return True if entity is available."""
         return super().available and self._current_node is not None
+
+
+class TPLinkWifiClientsSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
+):
+    """Count of Wi-Fi clients that report a radio band."""
+
+    _attr_has_entity_name = True
+    _unrecorded_attributes = frozenset({"clients"})
+
+    def __init__(self, coordinator: TPLinkRouterCoordinator) -> None:
+        super().__init__(coordinator)
+        self._attr_device_info = coordinator.device_info
+        self.entity_description = SensorEntityDescription(
+            key="wifi_clients",
+            translation_key="wifi_clients",
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        )
+        self._attr_unique_id = f"{coordinator.unique_id}_{DOMAIN}_{self.entity_description.key}"
+
+    @property
+    def native_value(self) -> int:
+        return len(_wifi_clients(self.coordinator))
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        clients = sorted(_wifi_clients(self.coordinator), key=lambda client: client.macaddr)
+        return {
+            "clients": [
+                {
+                    "mac": format_mac(client.macaddr),
+                    "ip": client.ipaddr if client.ipaddr != "0.0.0.0" else None,
+                    "name": client.hostname or format_mac(client.macaddr),
+                    **{
+                        description.key: _wifi_client_value(client, description.key)
+                        for description in WIFI_CLIENT_SENSOR_TYPES
+                    },
+                    "ap_name": client.ap_name,
+                }
+                for client in clients
+            ],
+            "rate_unit": UnitOfDataRate.MEGABITS_PER_SECOND,
+        }
+
+
+class TPLinkWifiClientSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
+):
+    """One diagnostic metric for one Wi-Fi client (device is that client)."""
+
+    _attr_has_entity_name = True
+    _attr_entity_registry_enabled_default = False
+
+    def __init__(
+        self,
+        coordinator: TPLinkRouterCoordinator,
+        client: Device,
+        description: SensorEntityDescription,
+    ) -> None:
+        super().__init__(coordinator)
+        self._mac = format_mac(client.macaddr)
+        self.entity_description = description
+        self._attr_device_info = DeviceInfo(
+            connections={(CONNECTION_NETWORK_MAC, self._mac)},
+            identifiers={(DOMAIN, self._mac)},
+            name=client.hostname or self._mac,
+            via_device=(DOMAIN, coordinator.unique_id),
+        )
+        self._attr_unique_id = (
+            f"{coordinator.unique_id}_{DOMAIN}_{self._mac}_{description.key}"
+        )
+
+    @property
+    def _current_client(self) -> Device | None:
+        return next(
+            (client for client in _wifi_clients(self.coordinator) if format_mac(client.macaddr) == self._mac),
+            None,
+        )
+
+    @property
+    def native_value(self) -> int | float | str | None:
+        client = self._current_client
+        return _wifi_client_value(client, self.entity_description.key) if client else None
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.native_value is not None

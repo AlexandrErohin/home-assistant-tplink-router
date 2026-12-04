@@ -329,6 +329,48 @@
       "mesh_internet_status": {
         "name": "İnternet durumu"
       },
+      "repeater_2g_rx_rate": {
+        "name": "Tekrarlayıcı RX hızı 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "Tekrarlayıcı TX hızı 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "Tekrarlayıcı RX hızı 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "Tekrarlayıcı TX hızı 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "Tekrarlayıcı sinyali 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "Tekrarlayıcı sinyali 5GHz"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi istemcileri"
+      },
+      "wifi_client_band": {
+        "name": "Wi-Fi bandı"
+      },
+      "wifi_client_rx_rate": {
+        "name": "Wi-Fi RX bağlantı hızı"
+      },
+      "wifi_client_tx_rate": {
+        "name": "Wi-Fi TX bağlantı hızı"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "Gönderilen paketler"
+      },
+      "wifi_client_packets_received": {
+        "name": "Alınan paketler"
+      },
+      "wifi_client_online_time": {
+        "name": "Çevrimiçi süre"
+      },
       "port_link_speed": {
         "name": "Port {port} hızı"
       }
