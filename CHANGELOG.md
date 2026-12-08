@@ -6,6 +6,7 @@
 
 - Support for Mercusys Halo H50G ([#290](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/290)).
 - Wireless repeater backhaul sensors (`get_repeater_status`): 2.4/5 GHz RSSI and RX/TX rates on the extender device; last successful reading kept across transient poll failures ([#467](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/467))
+- Opt-in Wi-Fi password sensors (`support_wifi_passwords`): one diagnostic sensor per main / guest / IoT network and band from `get_wifi()`, state = last time the name or password changed (survives restarts), attributes `ssid`, `password`, `wifi_qr`; password and QR are not recorded. Read every 10th poll in the regular login session
 - Wi-Fi client diagnostics when `status.devices` reports link fields (band, rates, RSSI, packets, online time): summary count plus opt-in per-client sensors, gated by capability rather than model name ([#467](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/467))
 
 ### Changed
