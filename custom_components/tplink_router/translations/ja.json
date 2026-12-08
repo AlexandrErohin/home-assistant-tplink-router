@@ -23,7 +23,8 @@
           "tracker_as_device": "追跡する各クライアントをルーターデバイス配下にネストする（デフォルトはオフ。クライアントは常にMACでリンクされたデバイスを持ちます）",
           "support_mesh_clients": "EasyMeshクライアントのap_name/signalを収集（ポール毎にAPあたり追加HTTPリクエスト）",
           "support_dhcp_reservations": "DHCP予約センサーと追加/削除サービスを含める",
-          "support_serving_cells": "LTE serving cellsセンサーを含める"
+          "support_serving_cells": "LTE serving cellsセンサーを含める",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -47,7 +48,8 @@
           "tracker_as_device": "追跡する各クライアントをルーターデバイス配下にネストする（デフォルトはオフ。クライアントは常にMACでリンクされたデバイスを持ちます）",
           "support_mesh_clients": "EasyMeshクライアントのap_name/signalを収集（ポール毎にAPあたり追加HTTPリクエスト）",
           "support_dhcp_reservations": "DHCP予約センサーと追加/削除サービスを含める",
-          "support_serving_cells": "LTE serving cellsセンサーを含める"
+          "support_serving_cells": "LTE serving cellsセンサーを含める",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -373,6 +375,20 @@
       },
       "port_link_speed": {
         "name": "ポート{port}リンク速度"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi password",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Password"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
       }
     },
     "binary_sensor": {

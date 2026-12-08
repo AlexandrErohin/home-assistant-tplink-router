@@ -23,7 +23,8 @@
           "tracker_as_device": "Vnoríť každého sledovaného klienta pod zariadenie routera (predvolene vypnuté; klienti vždy dostanú zariadenie viazané podľa MAC)",
           "support_mesh_clients": "Zbierať EasyMesh ap_name/signal klientov (extra HTTP požiadavka na každé AP pri pollingu)",
           "support_dhcp_reservations": "Zahrnúť senzor DHCP rezervácií a služby pridania/zmazania",
-          "support_serving_cells": "Zahrnúť senzory LTE serving cells"
+          "support_serving_cells": "Zahrnúť senzory LTE serving cells",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -47,7 +48,8 @@
           "tracker_as_device": "Vnoríť každého sledovaného klienta pod zariadenie routera (predvolene vypnuté; klienti vždy dostanú zariadenie viazané podľa MAC)",
           "support_mesh_clients": "Zbierať EasyMesh ap_name/signal klientov (extra HTTP požiadavka na každé AP pri pollingu)",
           "support_dhcp_reservations": "Zahrnúť senzor DHCP rezervácií a služby pridania/zmazania",
-          "support_serving_cells": "Zahrnúť senzory LTE serving cells"
+          "support_serving_cells": "Zahrnúť senzory LTE serving cells",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -373,6 +375,20 @@
       },
       "port_link_speed": {
         "name": "Rýchlosť portu {port}"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi password",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Password"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
       }
     },
     "binary_sensor": {

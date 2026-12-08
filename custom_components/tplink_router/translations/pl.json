@@ -23,7 +23,8 @@
           "tracker_as_device": "Umieść każdego śledzonego klienta pod urządzeniem routera (domyślnie wyłączone; klienci i tak otrzymują urządzenie powiązane przez MAC)",
           "support_mesh_clients": "Zbieraj EasyMesh ap_name/signal klientów (dodatkowe HTTP-zapytanie na każdy AP przy odświeżeniu)",
           "support_dhcp_reservations": "Rezerwacje DHCP (czujnik i usługi dodaj/usuń)",
-          "support_serving_cells": "Czujniki komórek LTE (serving cells)"
+          "support_serving_cells": "Czujniki komórek LTE (serving cells)",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -47,7 +48,8 @@
           "tracker_as_device": "Umieść każdego śledzonego klienta pod urządzeniem routera (domyślnie wyłączone; klienci i tak otrzymują urządzenie powiązane przez MAC)",
           "support_mesh_clients": "Zbieraj EasyMesh ap_name/signal klientów (dodatkowe HTTP-zapytanie na każdy AP przy odświeżeniu)",
           "support_dhcp_reservations": "Rezerwacje DHCP (czujnik i usługi dodaj/usuń)",
-          "support_serving_cells": "Czujniki komórek LTE (serving cells)"
+          "support_serving_cells": "Czujniki komórek LTE (serving cells)",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -373,6 +375,20 @@
       },
       "port_link_speed": {
         "name": "Prędkość portu {port}"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi password",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Password"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
       }
     },
     "binary_sensor": {

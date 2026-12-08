@@ -23,7 +23,8 @@
           "tracker_as_device": "Влагай всеки проследяван клиент под устройството на рутера (изключено по подразбиране; клиентите винаги получават device по MAC)",
           "support_mesh_clients": "Събиране на EasyMesh ap_name/signal на клиенти (допълнителна HTTP заявка за всяка AP при опресняване)",
           "support_dhcp_reservations": "Включи сензор и услуги за DHCP резервации (добавяне/изтриване)",
-          "support_serving_cells": "Включи сензори за LTE serving cells"
+          "support_serving_cells": "Включи сензори за LTE serving cells",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -47,7 +48,8 @@
           "tracker_as_device": "Влагай всеки проследяван клиент под устройството на рутера (изключено по подразбиране; клиентите винаги получават device по MAC)",
           "support_mesh_clients": "Събиране на EasyMesh ap_name/signal на клиенти (допълнителна HTTP заявка за всяка AP при опресняване)",
           "support_dhcp_reservations": "Включи сензор и услуги за DHCP резервации (добавяне/изтриване)",
-          "support_serving_cells": "Включи сензори за LTE serving cells"
+          "support_serving_cells": "Включи сензори за LTE serving cells",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -373,6 +375,20 @@
       },
       "port_link_speed": {
         "name": "Скорост на порт {port}"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi password",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Password"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
       }
     },
     "binary_sensor": {

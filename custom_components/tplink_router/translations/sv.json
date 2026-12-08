@@ -23,7 +23,8 @@
           "tracker_as_device": "Kapsla in varje spårad klient under routerns enhet (av som standard; klienter får alltid en enhet kopplad via MAC)",
           "support_mesh_clients": "Samla EasyMesh-klienters ap_name/signal (extra HTTP-anrop per mesh-AP varje poll)",
           "support_dhcp_reservations": "Inkludera DHCP-reservationssensor och lägg till/ta bort-tjänster",
-          "support_serving_cells": "Inkludera LTE serving cells-sensorer"
+          "support_serving_cells": "Inkludera LTE serving cells-sensorer",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -47,7 +48,8 @@
           "tracker_as_device": "Kapsla in varje spårad klient under routerns enhet (av som standard; klienter får alltid en enhet kopplad via MAC)",
           "support_mesh_clients": "Samla EasyMesh-klienters ap_name/signal (extra HTTP-anrop per mesh-AP varje poll)",
           "support_dhcp_reservations": "Inkludera DHCP-reservationssensor och lägg till/ta bort-tjänster",
-          "support_serving_cells": "Inkludera LTE serving cells-sensorer"
+          "support_serving_cells": "Inkludera LTE serving cells-sensorer",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -373,6 +375,20 @@
       },
       "port_link_speed": {
         "name": "Porthastighet {port}"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi password",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Password"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
       }
     },
     "binary_sensor": {

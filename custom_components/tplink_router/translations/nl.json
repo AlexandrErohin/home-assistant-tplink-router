@@ -23,7 +23,8 @@
           "tracker_as_device": "Nest elke gevolgde client onder het routerapparaat (standaard uit; clients krijgen altijd een op MAC gekoppeld apparaat)",
           "support_mesh_clients": "EasyMesh-client ap_name/signal verzamelen (extra HTTP-verzoek per mesh-AP bij elke poll)",
           "support_dhcp_reservations": "DHCP-reserveringssensor en toevoeg-/verwijderservices opnemen",
-          "support_serving_cells": "LTE serving cells-sensoren opnemen"
+          "support_serving_cells": "LTE serving cells-sensoren opnemen",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -47,7 +48,8 @@
           "tracker_as_device": "Nest elke gevolgde client onder het routerapparaat (standaard uit; clients krijgen altijd een op MAC gekoppeld apparaat)",
           "support_mesh_clients": "EasyMesh-client ap_name/signal verzamelen (extra HTTP-verzoek per mesh-AP bij elke poll)",
           "support_dhcp_reservations": "DHCP-reserveringssensor en toevoeg-/verwijderservices opnemen",
-          "support_serving_cells": "LTE serving cells-sensoren opnemen"
+          "support_serving_cells": "LTE serving cells-sensoren opnemen",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -373,6 +375,20 @@
       },
       "port_link_speed": {
         "name": "Poortsnelheid {port}"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi password",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Password"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
       }
     },
     "binary_sensor": {
