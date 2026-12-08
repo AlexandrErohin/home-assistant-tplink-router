@@ -47,6 +47,11 @@ from .const import (
     DEFAULT_OFFLINE_TIMEOUT,
 )
 from .utils import safe_call, is_retryable_error
+from .wifi_password import (
+    WIFI_PASSWORD_POLL_EVERY,
+    collect_wifi_passwords,
+    supports_wifi_passwords,
+)
 
 
 def supports_led_control(router: AbstractRouter) -> bool:
@@ -257,6 +262,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             access_control: AccessControlStatus | None = None,
             blocked_devices: list[BlockedDevice] | None = None,
             repeater_status: RepeaterStatus | None = None,
+            support_wifi_passwords: bool = False,
     ) -> None:
         self.router = router
         # ConfigEntry.entry_id (not the flow unique_id / LAN MAC). Used in entity
@@ -283,6 +289,12 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self.access_control: AccessControlStatus | None = access_control
         self.blocked_devices: list[BlockedDevice] | None = blocked_devices
         self._access_control_poll_count = 0
+        # Opt-in: None means off (or the client has no get_wifi); a dict keyed by
+        # network (host_2g, guest_5g, iot_2g ...) is refreshed every Nth poll.
+        self.wifi_passwords: dict[str, dict[str, Any]] | None = (
+            {} if support_wifi_passwords and supports_wifi_passwords(router) else None
+        )
+        self._wifi_password_poll_count = 0
         # Plain keyword arguments to register the device at setup: reading a
         # DeviceInfo as a dict is deprecated since it became a dataclass.
         self.device_info_kwargs: dict[str, Any] = {
@@ -464,9 +476,16 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             poll_ac_status = (
                 self._access_control_poll_count % ACCESS_CONTROL_STATUS_POLL_EVERY == 1
             )
-            return TPLinkRouterCoordinator.request(
-                self.router,
-                lambda: collect_status(
+            poll_wifi_passwords = False
+            # getattr: tests build bare coordinators without __init__.
+            if getattr(self, "wifi_passwords", None) is not None:
+                self._wifi_password_poll_count += 1
+                poll_wifi_passwords = (
+                    self._wifi_password_poll_count % WIFI_PASSWORD_POLL_EVERY == 1
+                )
+
+            def collect():
+                collected = collect_status(
                     self.router,
                     self.lte_status,
                     self.serving_cells,
@@ -482,8 +501,14 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                     self.blocked_devices,
                     poll_access_control_status=poll_ac_status,
                     repeater_status=self.repeater_status,
-                ),
-            )
+                )
+                if poll_wifi_passwords:
+                    self.wifi_passwords = collect_wifi_passwords(
+                        self.router, collected[0], self.logger, default=self.wifi_passwords
+                    )
+                return collected
+
+            return TPLinkRouterCoordinator.request(self.router, collect)
 
         for attempt in range(retries):
             if self._should_stop_polling():

@@ -3,8 +3,11 @@ from collections.abc import Callable
 from functools import partial
 from operator import attrgetter
 from typing import Any
+from datetime import datetime
 from homeassistant.components.sensor import (
+    RestoreSensor,
     SensorDeviceClass,
+    SensorExtraStoredData,
     SensorStateClass,
     SensorEntity,
     SensorEntityDescription,
@@ -24,11 +27,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+import homeassistant.util.dt as dt_util
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from .coordinator import TPLinkRouterCoordinator
 from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
+from .wifi_password import WIFI_NETWORK_BY_KEY, password_fingerprint, wifi_qr
 from tplinkrouterc6u import Status, LTEStatus, VPNStatus, ServingCell, RepeaterStatus, Device
 try:
     from tplinkrouterc6u import MeshNode
@@ -912,8 +917,27 @@ async def async_setup_entry(
                     value=config.value,
                 )
 
+    tracked_wifi_passwords: set[str] = set()
+
+    @callback
+    def wifi_passwords_updated():
+        networks = coordinator.wifi_passwords
+        if not networks:
+            return
+        new = [
+            TPLinkWifiPasswordSensor(coordinator, key)
+            for key in networks
+            if key not in tracked_wifi_passwords and key in WIFI_NETWORK_BY_KEY
+        ]
+        tracked_wifi_passwords.update(e.network_key for e in new)
+        if new:
+            async_add_entities(new)
+
     entry.async_on_unload(coordinator.async_add_listener(coordinator_updated))
     coordinator_updated()
+    if coordinator.wifi_passwords is not None:
+        entry.async_on_unload(coordinator.async_add_listener(wifi_passwords_updated))
+        wifi_passwords_updated()
 
 
 class TPLinkRouterSensor(
@@ -1181,3 +1205,105 @@ class TPLinkWifiClientSensor(
     @property
     def available(self) -> bool:
         return super().available and self.native_value is not None
+
+
+_WIFI_NETWORK_LABELS = {"host": "Main", "guest": "Guest", "iot": "IoT"}
+
+
+@dataclass
+class _WifiPasswordExtraData(SensorExtraStoredData):
+    """Sensor value plus a fingerprint of the last seen name and password."""
+
+    fingerprint: str | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {**super().as_dict(), "fingerprint": self.fingerprint}
+
+
+class TPLinkWifiPasswordSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], RestoreSensor
+):
+    """One per Wi-Fi network (main / guest / IoT, per band).
+
+    State is the time the network name or password last changed, so an
+    automation can trigger on it. The name, password and a Wi-Fi QR payload are
+    attributes; password and QR are excluded from the recorder.
+    """
+
+    _attr_has_entity_name = True
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:wifi-lock"
+    _attr_translation_key = "wifi_password"
+    _unrecorded_attributes = frozenset({"password", "wifi_qr"})
+
+    def __init__(self, coordinator: TPLinkRouterCoordinator, network_key: str) -> None:
+        super().__init__(coordinator)
+        net = WIFI_NETWORK_BY_KEY[network_key]
+        self.network_key = network_key
+        label = f"{_WIFI_NETWORK_LABELS[net.network]} {net.band}"
+        self._attr_translation_placeholders = {"network": label}
+        self._stable_object_id = stable_object_id("wifi_password", network=label)
+        self._attr_device_info = coordinator.device_info
+        self._attr_unique_id = f"{coordinator.unique_id}_{DOMAIN}_wifi_password_{network_key}"
+        self._fingerprint: str | None = None
+        self._changed_at: datetime | None = None
+
+    @property
+    def _network(self) -> dict[str, Any] | None:
+        return (self.coordinator.wifi_passwords or {}).get(self.network_key)
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        last = await self.async_get_last_sensor_data()
+        extra = await self.async_get_last_extra_data()
+        if last is not None and isinstance(last.native_value, datetime):
+            self._changed_at = last.native_value
+        if extra is not None:
+            self._fingerprint = extra.as_dict().get("fingerprint")
+        self._check_change()
+
+    @property
+    def extra_restore_state_data(self) -> _WifiPasswordExtraData:
+        return _WifiPasswordExtraData(
+            self.native_value, self.native_unit_of_measurement, self._fingerprint
+        )
+
+    def _check_change(self) -> None:
+        net = self._network
+        if net is None:
+            return
+        fp = password_fingerprint(net.get("ssid"), net.get("password"))
+        if fp != self._fingerprint or self._changed_at is None:
+            if self._fingerprint is not None or self._changed_at is None:
+                self._changed_at = dt_util.utcnow()
+            self._fingerprint = fp
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        self._check_change()
+        super()._handle_coordinator_update()
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._network is not None
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self._changed_at
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        net = self._network
+        if net is None:
+            return None
+        info = WIFI_NETWORK_BY_KEY[self.network_key]
+        return {
+            "ssid": net.get("ssid"),
+            "password": net.get("password"),
+            "wifi_qr": wifi_qr(net.get("ssid") or "", net.get("password"), net.get("hidden")),
+            "network": info.network,
+            "band": info.band,
+            "enabled": net.get("enabled"),
+            "hidden": net.get("hidden"),
+        }
