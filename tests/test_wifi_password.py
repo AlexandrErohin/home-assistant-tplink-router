@@ -1,8 +1,15 @@
 import asyncio
+import hashlib
+import json
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from unittest.mock import Mock
+
+import pytest
+from homeassistant.helpers.restore_state import RestoreEntity
+import homeassistant.util.dt as dt_util
+from pytest_homeassistant.common import async_fire_time_changed
 
 from homeassistant.components.sensor import SensorDeviceClass
 from homeassistant.const import EntityCategory
@@ -10,8 +17,12 @@ from tplinkrouterc6u import Connection, WifiStatus
 
 from custom_components.tplink_router.coordinator import TPLinkRouterCoordinator
 from custom_components.tplink_router.sensor import TPLinkWifiPasswordSensor
+from custom_components.tplink_router import async_remove_entry
 from custom_components.tplink_router.wifi_password import (
+    FINGERPRINT_ROUNDS,
     WIFI_PASSWORD_POLL_EVERY,
+    WifiChangeStore,
+    async_remove_change_store,
     collect_wifi_passwords,
     password_fingerprint,
     supports_wifi_passwords,
@@ -145,14 +156,15 @@ def test_coordinator_skips_passwords_when_disabled():
     assert coord.wifi_passwords is None
 
 
-def _sensor(networks, key="guest_2g"):
+def _sensor(networks, key="guest_2g", store=None):
     coordinator = SimpleNamespace(
         wifi_passwords=networks,
         unique_id="entry1",
         device_info={"identifiers": {("tplink_router", "aa")}},
         last_update_success=True,
+        async_add_listener=Mock(return_value=Mock()),
     )
-    return TPLinkWifiPasswordSensor(coordinator, key), coordinator
+    return TPLinkWifiPasswordSensor(coordinator, key, store), coordinator
 
 
 def test_sensor_attributes_and_metadata():
@@ -172,30 +184,158 @@ def test_sensor_attributes_and_metadata():
     assert attrs["network"] == "guest"
 
 
-def test_sensor_state_moves_only_when_password_or_name_changes():
-    sensor, coordinator = _sensor({"guest_2g": {"ssid": "Guest", "password": "one"}})
-    sensor._check_change()
+SALT = bytes.fromhex("00112233445566778899aabbccddeeff")
+STORE_KEY = "tplink_router.wifi_password_changes.entry_1"
+UNIQUE_ID = "entry1_tplink_router_wifi_password_guest_2g"
+
+
+def test_sensor_is_not_a_restore_entity():
+    # A restore entity would persist the password with its attributes.
+    assert not issubclass(TPLinkWifiPasswordSensor, RestoreEntity)
+
+
+def test_fingerprint_is_salted_pbkdf2():
+    expected = hashlib.pbkdf2_hmac("sha256", b"Guest\x00one", SALT, 100_000).hex()
+    assert FINGERPRINT_ROUNDS == 100_000
+    assert password_fingerprint(SALT, "Guest", "one") == expected
+    assert password_fingerprint(SALT, "Guest", "two") != expected
+    assert password_fingerprint(b"\x01" * 16, "Guest", "one") != expected
+    assert password_fingerprint(SALT, None, None) == hashlib.pbkdf2_hmac(
+        "sha256", b"\x00", SALT, 100_000
+    ).hex()
+
+
+async def _added(hass, networks, store):
+    sensor, coordinator = _sensor(networks, store=store)
+    sensor.hass = hass
+    sensor.entity_id = "sensor.guest_2_4ghz_wi_fi_password"
+    sensor.async_write_ha_state = Mock()
+    await sensor.async_added_to_hass()
+    return sensor, coordinator
+
+
+async def _update(hass, sensor):
+    sensor._handle_coordinator_update()
+    await hass.async_block_till_done()
+
+
+async def test_sensor_state_moves_only_when_password_or_name_changes(hass):
+    store = WifiChangeStore(hass, "entry_1")
+    sensor, coordinator = await _added(hass, {"guest_2g": {"ssid": "Guest", "password": "one"}}, store)
     first = sensor.native_value
     assert isinstance(first, datetime)
+    assert store.get(UNIQUE_ID) == (password_fingerprint(store.salt, "Guest", "one"), first)
 
-    sensor._check_change()
+    await _update(hass, sensor)
     assert sensor.native_value == first
+    assert sensor.async_write_ha_state.call_count == 1
 
     coordinator.wifi_passwords = {"guest_2g": {"ssid": "Guest", "password": "two"}}
-    sensor._check_change()
-    assert sensor.native_value > first
+    await _update(hass, sensor)
+    second = sensor.native_value
+    assert second > first
+    assert store.get(UNIQUE_ID) == (password_fingerprint(store.salt, "Guest", "two"), second)
+
+    coordinator.wifi_passwords = {"guest_2g": {"ssid": "Visitors", "password": "two"}}
+    await _update(hass, sensor)
+    assert sensor.native_value > second
 
 
-def test_sensor_keeps_restored_time_when_password_unchanged():
-    sensor, _ = _sensor({"guest_2g": {"ssid": "Guest", "password": "one"}})
-    restored = datetime(2026, 1, 1, tzinfo=datetime.now().astimezone().tzinfo)
-    sensor._changed_at = restored
-    sensor._fingerprint = password_fingerprint("Guest", "one")
-    sensor._check_change()
-    assert sensor.native_value == restored
-    stored = sensor.extra_restore_state_data.as_dict()
-    assert stored["fingerprint"] == password_fingerprint("Guest", "one")
-    assert stored["native_value"]["isoformat"] == restored.isoformat()
+@pytest.mark.parametrize(("stored_password", "keeps_time"), [("one", True), ("old", False)])
+async def test_sensor_restart_is_not_a_change(hass, hass_storage, stored_password, keeps_time):
+    stored_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    hass_storage[STORE_KEY] = {"version": 1, "key": STORE_KEY, "data": {
+        "salt": SALT.hex(),
+        "sensors": {UNIQUE_ID: {
+            "fingerprint": password_fingerprint(SALT, "Guest", stored_password),
+            "changed_at": stored_at.isoformat(),
+        }},
+    }}
+    store = WifiChangeStore(hass, "entry_1")
+    sensor, _ = await _added(hass, {"guest_2g": {"ssid": "Guest", "password": "one"}}, store)
+    assert (sensor.native_value == stored_at) is keeps_time
+    assert store.get(UNIQUE_ID)[0] == password_fingerprint(SALT, "Guest", "one")
+
+
+async def test_sensor_without_store_and_late_first_read(hass):
+    sensor, _ = await _added(hass, {"guest_2g": {"ssid": "Guest", "password": "one"}}, None)
+    assert isinstance(sensor.native_value, datetime)
+
+    store = WifiChangeStore(hass, "entry_1")
+    late, coordinator = await _added(hass, {}, store)
+    assert late.native_value is None
+    coordinator.wifi_passwords = {"guest_2g": {"ssid": "Guest", "password": "one"}}
+    await _update(hass, late)
+    assert late.native_value is not None
+    assert store.get(UNIQUE_ID)[1] == late.native_value
+    assert late.async_write_ha_state.call_count == 2
+
+
+@pytest.mark.parametrize("stored", [{"salt": "short"}, {"salt": 5}, ["not", "a", "dict"]])
+async def test_store_with_bad_salt_starts_over(hass, hass_storage, stored):
+    hass_storage[STORE_KEY] = {"version": 1, "key": STORE_KEY, "data": stored}
+    store = WifiChangeStore(hass, "entry_1")
+    await store.async_load()
+    await store.async_load()
+    assert len(store.salt) == 16
+    assert store.get(UNIQUE_ID) == (None, None)
+
+
+async def test_store_reads_records_and_ignores_bad_ones(hass, hass_storage):
+    when = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    hass_storage[STORE_KEY] = {"version": 1, "key": STORE_KEY, "data": {
+        "salt": SALT.hex(),
+        "sensors": {
+            UNIQUE_ID: {"fingerprint": "abc", "changed_at": when.isoformat()},
+            "broken": "nope",
+            "no_time": {"fingerprint": "abc"},
+        },
+    }}
+    store = WifiChangeStore(hass, "entry_1")
+    await store.async_load()
+    assert store.salt == SALT
+    assert store.get(UNIQUE_ID) == ("abc", when)
+    assert store.get("broken") == (None, None)
+    assert store.get("no_time") == ("abc", None)
+
+
+async def test_store_must_be_loaded_first(hass):
+    store = WifiChangeStore(hass, "entry_1")
+    with pytest.raises(RuntimeError, match=r"^Wi-Fi change store used before async_load$"):
+        _ = store.salt
+    with pytest.raises(RuntimeError):
+        store.get(UNIQUE_ID)
+    with pytest.raises(RuntimeError):
+        store.set(UNIQUE_ID, "abc", datetime.now(timezone.utc))
+
+
+async def test_store_saves_only_time_and_fingerprint(hass, hass_storage):
+    store = WifiChangeStore(hass, "entry_1")
+    await store.async_load()
+    when = datetime(2026, 2, 3, 4, 5, 6, tzinfo=timezone.utc)
+    fingerprint = password_fingerprint(store.salt, "Guest", "guestpass")
+    store.set(UNIQUE_ID, fingerprint, when)
+    assert store._store._private is True
+    start = dt_util.utcnow()
+    async_fire_time_changed(hass, start + timedelta(seconds=5))
+    await hass.async_block_till_done()
+    assert STORE_KEY not in hass_storage
+    async_fire_time_changed(hass, start + timedelta(seconds=11))
+    await hass.async_block_till_done()
+    saved = hass_storage[STORE_KEY]
+    assert saved["data"] == {
+        "salt": store.salt.hex(),
+        "sensors": {UNIQUE_ID: {"fingerprint": fingerprint, "changed_at": when.isoformat()}},
+    }
+    assert "guestpass" not in json.dumps(saved)
+
+
+async def test_remove_entry_deletes_store(hass, hass_storage):
+    hass_storage[STORE_KEY] = {"version": 1, "key": STORE_KEY, "data": {}}
+    await async_remove_entry(hass, SimpleNamespace(entry_id="entry_1"))
+    assert STORE_KEY not in hass_storage
+    await async_remove_change_store(hass, "entry_1")
+    assert STORE_KEY not in hass_storage
 
 
 def test_sensor_unavailable_without_network():
