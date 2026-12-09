@@ -72,7 +72,7 @@ Status sensors (client counts, CPU/memory, WAN/LAN addresses, …) are created o
  - Wireless repeater backhaul: 2.4/5 GHz RSSI and RX/TX PHY rates on the extender's own device when reported
  - Wi-Fi client count and opt-in per-client link diagnostics (band, RX/TX rate, RSSI, packets, online time) when the router reports those fields on `status.devices` (any model; no model hardcode)
  - Mesh node backhaul (Deco / EasyMesh with backhaul metrics): signal 2.4/5 GHz, RX/TX rate 2.4/5 GHz, internet status — one diagnostic sensor per reported metric, on the mesh node device from the tracker platform (only when device tracking is enabled)
- - Wi-Fi password (opt-in, routers with `get_wifi`): one diagnostic sensor per network the router has — main, guest and IoT, per band. The state is the time the network name or password last changed, so an automation can trigger on it. Attributes: `ssid`, `password`, `wifi_qr` (standard `WIFI:T:WPA;S:…;P:…;;` payload for a QR code card), `network`, `band`, `enabled`, `hidden`. `password` and `wifi_qr` are excluded from the recorder. Read every 10th poll (~5 minutes at the default 30 s interval) in the same login session as the regular poll.
+ - Wi-Fi password (opt-in, routers with `get_wifi`): one diagnostic sensor per network the router has — main, guest and IoT, per band. The state is the time the network name or password last changed, so an automation can trigger on it. Attributes: `ssid`, `password`, `wifi_qr` (standard `WIFI:T:WPA;S:…;P:…;;` payload for a QR code card), `network`, `band`, `enabled`, `hidden`. `password` and `wifi_qr` are held in memory only: not in the recorder, not in the restore state (`.storage/core.restore_state`) and not in backups. To tell a restart from a change, only the change time and a salted hash of name and password are stored (`.storage/tplink_router.wifi_password_changes.<entry_id>`, deleted with the integration entry). Read every 10th poll (~5 minutes at the default 30 s interval) in the same login session as the regular poll.
 
 For LTE Routers
 - LTE Enabled
@@ -173,8 +173,9 @@ actions:
   - action: notify.mobile_app_phone
     data:
       title: Guest Wi-Fi password changed
-      message: "{{ state_attr(trigger.entity_id, 'ssid') }}: {{ state_attr(trigger.entity_id, 'password') }}"
+      message: "{{ state_attr(trigger.entity_id, 'ssid') }} got a new password at {{ as_local(as_datetime(trigger.to_state.state)).strftime('%H:%M') }}."
 ```
+The message leaves the password out on purpose: a push notification passes through an outside service.
 
 #### SMS events only for MR LTE routers
 To receive notifications of receiving a new sms add following lines to your `configuration.yaml` file:
