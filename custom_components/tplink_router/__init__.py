@@ -43,6 +43,7 @@ from .coordinator import (
     supports_led_control,
 )
 from .utils import validate_ipv4_address, validate_mac_address, is_retryable_error
+from .wifi_password import async_remove_change_store
 from homeassistant.helpers import device_registry
 
 
@@ -367,6 +368,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 if hass.services.has_service(DOMAIN, svc):
                     hass.services.async_remove(DOMAIN, svc)
     return unload_ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Delete what the entry stored on disk once it is removed."""
+    await async_remove_change_store(hass, entry.entry_id)
 
 
 async def async_reload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:

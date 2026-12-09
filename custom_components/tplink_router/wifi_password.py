@@ -3,17 +3,30 @@
 The router is asked for each network's settings (``get_wifi``) every
 ``WIFI_PASSWORD_POLL_EVERY`` polls. Only networks the router reports in
 ``get_status()`` (the same ones that get an on/off switch) are asked for.
+
+The password is held in memory only: the sensor does not restore its state,
+because Home Assistant would persist the attributes (password and QR payload)
+in ``.storage/core.restore_state`` and every backup. To tell a restart from a
+change, a private store keeps per sensor only the change time and a salted
+PBKDF2 fingerprint of name and password.
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import logging
+import secrets
 from dataclasses import dataclass
+from datetime import datetime
 from logging import Logger
 from typing import Any
 
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.storage import Store
+import homeassistant.util.dt as dt_util
 from tplinkrouterc6u import AbstractRouter, Connection, Status
 
+from .const import DOMAIN
 from .utils import safe_call
 
 # Default scan interval is 30 s, so this is roughly every 5 minutes.
@@ -68,10 +81,77 @@ def wifi_qr(ssid: str, password: str | None, hidden: bool | None = None) -> str:
     return payload + ";"
 
 
-def password_fingerprint(ssid: str | None, password: str | None) -> str:
-    """Short hash kept in restored state to detect a change across restarts."""
+# PBKDF2 rounds: slow enough that a copied store does not make guessing a weak
+# password cheap; computed in the executor and only when name or password change.
+FINGERPRINT_ROUNDS = 100_000
+_STORE_VERSION = 1
+_STORE_SAVE_DELAY = 10
+
+
+def password_fingerprint(salt: bytes, ssid: str | None, password: str | None) -> str:
+    """Salted PBKDF2 hash of name and password that detects a change."""
     raw = f"{ssid or ''}\x00{password or ''}".encode()
-    return hashlib.sha256(raw).hexdigest()[:16]
+    return hashlib.pbkdf2_hmac("sha256", raw, salt, FINGERPRINT_ROUNDS).hex()
+
+
+def _store_key(entry_id: str) -> str:
+    return f"{DOMAIN}.wifi_password_changes.{entry_id}"
+
+
+class WifiChangeStore:
+    """Change time and salted fingerprint per sensor; never the password."""
+
+    def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
+        self._store: Store[dict[str, Any]] = Store(
+            hass, _STORE_VERSION, _store_key(entry_id), private=True
+        )
+        self._data: dict[str, Any] | None = None
+        self._lock = asyncio.Lock()
+
+    async def async_load(self) -> None:
+        """Load the store once; a missing or broken one starts empty."""
+        async with self._lock:
+            if self._data is not None:
+                return
+            loaded = await self._store.async_load()
+            data = loaded if isinstance(loaded, dict) else {}
+            salt = data.get("salt")
+            sensors = data.get("sensors")
+            if not isinstance(salt, str) or len(salt) != 32:
+                salt, sensors = secrets.token_hex(16), {}
+            self._data = {
+                "salt": salt,
+                "sensors": dict(sensors) if isinstance(sensors, dict) else {},
+            }
+
+    def _loaded(self) -> dict[str, Any]:
+        if self._data is None:
+            raise RuntimeError("Wi-Fi change store used before async_load")
+        return self._data
+
+    @property
+    def salt(self) -> bytes:
+        return bytes.fromhex(self._loaded()["salt"])
+
+    def get(self, unique_id: str) -> tuple[str | None, datetime | None]:
+        """Stored fingerprint and change time of a sensor."""
+        record = self._loaded()["sensors"].get(unique_id)
+        if not isinstance(record, dict):
+            return None, None
+        return record.get("fingerprint"), dt_util.parse_datetime(str(record.get("changed_at", "")))
+
+    def set(self, unique_id: str, fingerprint: str, changed_at: datetime) -> None:
+        """Remember a sensor's fingerprint and change time."""
+        self._loaded()["sensors"][unique_id] = {
+            "fingerprint": fingerprint,
+            "changed_at": changed_at.isoformat(),
+        }
+        self._store.async_delay_save(lambda: self._data or {}, _STORE_SAVE_DELAY)
+
+
+async def async_remove_change_store(hass: HomeAssistant, entry_id: str) -> None:
+    """Delete the store of a config entry that is being removed."""
+    await Store[dict[str, Any]](hass, _STORE_VERSION, _store_key(entry_id), private=True).async_remove()
 
 
 def collect_wifi_passwords(
