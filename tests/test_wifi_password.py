@@ -315,7 +315,9 @@ async def test_store_saves_only_time_and_fingerprint(hass, hass_storage):
     when = datetime(2026, 2, 3, 4, 5, 6, tzinfo=timezone.utc)
     fingerprint = password_fingerprint(store.salt, "Guest", "guestpass")
     store.set(UNIQUE_ID, fingerprint, when)
-    assert store._store._private is True
+    # Home Assistant 2026.11 moved the private flag from the store to its file IO.
+    io = getattr(store._store, "_io", store._store)
+    assert io._private is True
     start = dt_util.utcnow()
     async_fire_time_changed(hass, start + timedelta(seconds=5))
     await hass.async_block_till_done()
