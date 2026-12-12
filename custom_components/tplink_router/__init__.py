@@ -44,7 +44,7 @@ from .coordinator import (
 )
 from .device_tracker import resolve_via_device_id
 from .utils import validate_ipv4_address, validate_mac_address, is_retryable_error
-from .wifi_password import async_remove_change_store
+from .wifi_password import async_remove_change_store, collect_wifi_passwords
 from homeassistant.helpers import device_registry
 
 
@@ -112,6 +112,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     support_mesh_clients = entry.data.get(CONF_SUPPORT_MESH_CLIENTS, False)
     support_dhcp_reservations = entry.data.get(CONF_SUPPORT_DHCP_RESERVATIONS, True)
     support_serving_cells = entry.data.get(CONF_SUPPORT_SERVING_CELLS, True)
+    support_wifi_passwords = entry.data.get(CONF_SUPPORT_WIFI_PASSWORDS, False)
 
     try:
         client_class = entry.data.get(CONF_CLIENT_CLASS)
@@ -138,6 +139,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 logger=_LOGGER,
                 verify_ssl=verify_ssl
             )
+
+        wifi_password_unsupported: set[str] = set()
 
         def callback():
             firm = client.get_firmware()
@@ -257,6 +260,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         client.__class__.__name__,
                         err,
                     )
+            # Same contract as LTE: probe get_wifi once in this login. None means
+            # the method is missing or every call raised — do not poll it again
+            # and do not add password sensors. A dict (even empty) keeps polling.
+            wifi_passwords = None
+            if support_wifi_passwords and hasattr(client, "get_wifi"):
+                wifi_passwords = collect_wifi_passwords(
+                    client, stat, _LOGGER, skip=wifi_password_unsupported
+                )
+                if wifi_passwords is None:
+                    _LOGGER.debug(
+                        "TP-Link router %s: get_wifi failed, Wi-Fi password sensors disabled",
+                        client.__class__.__name__,
+                    )
             return (
                 firm,
                 stat,
@@ -273,6 +289,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 access_control,
                 blocked_devices,
                 collect_repeater_status(client, _LOGGER),
+                wifi_passwords,
             )
 
         (
@@ -291,6 +308,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             access_control,
             blocked_devices,
             repeater_status,
+            wifi_passwords,
         ) = await hass.async_add_executor_job(
             TPLinkRouterCoordinator.request, client, callback
         )
@@ -323,8 +341,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                           access_control=access_control,
                                           blocked_devices=blocked_devices,
                                           repeater_status=repeater_status,
-                                          support_wifi_passwords=entry.data.get(
-                                              CONF_SUPPORT_WIFI_PASSWORDS, False))
+                                          wifi_passwords=wifi_passwords,
+                                          wifi_password_unsupported=wifi_password_unsupported)
 
     if sms_list is not None:
         coordinator._process_sms_list(sms_list)

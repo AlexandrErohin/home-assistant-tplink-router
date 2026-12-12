@@ -50,7 +50,6 @@ from .utils import safe_call, is_retryable_error
 from .wifi_password import (
     WIFI_PASSWORD_POLL_EVERY,
     collect_wifi_passwords,
-    supports_wifi_passwords,
 )
 
 
@@ -262,7 +261,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             access_control: AccessControlStatus | None = None,
             blocked_devices: list[BlockedDevice] | None = None,
             repeater_status: RepeaterStatus | None = None,
-            support_wifi_passwords: bool = False,
+            wifi_passwords: dict[str, dict[str, Any]] | None = None,
+            wifi_password_unsupported: set[str] | None = None,
     ) -> None:
         self.router = router
         # ConfigEntry.entry_id (not the flow unique_id / LAN MAC). Used in entity
@@ -289,11 +289,12 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self.access_control: AccessControlStatus | None = access_control
         self.blocked_devices: list[BlockedDevice] | None = blocked_devices
         self._access_control_poll_count = 0
-        # Opt-in: None means off (or the client has no get_wifi); a dict keyed by
-        # network (host_2g, guest_5g, iot_2g ...) is refreshed every Nth poll.
-        self.wifi_passwords: dict[str, dict[str, Any]] | None = (
-            {} if support_wifi_passwords and supports_wifi_passwords(router) else None
-        )
+        # Opt-in probe from setup. None: option off, no get_wifi, or the probe
+        # raised — do not poll and do not add sensors. A dict (even empty) keeps
+        # polling. Keys in _wifi_password_unsupported raised before any successful
+        # read and are not called again.
+        self.wifi_passwords = wifi_passwords
+        self._wifi_password_unsupported: set[str] = set(wifi_password_unsupported or ())
         self._wifi_password_poll_count = 0
         # Plain keyword arguments to register the device at setup: reading a
         # DeviceInfo as a dict is deprecated since it became a dataclass.
@@ -470,7 +471,11 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         retries = max(1, int(self.retries))
         last_error: Exception | None = None
 
+        # Count a password poll once per update, not once per retry.
+        wifi_poll_counted = False
+
         def update_once():
+            nonlocal wifi_poll_counted
             # Blacklist every cycle; enable/mode every Nth (get_access_control is 2 reads).
             self._access_control_poll_count += 1
             poll_ac_status = (
@@ -479,7 +484,9 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             poll_wifi_passwords = False
             # getattr: tests build bare coordinators without __init__.
             if getattr(self, "wifi_passwords", None) is not None:
-                self._wifi_password_poll_count += 1
+                if not wifi_poll_counted:
+                    wifi_poll_counted = True
+                    self._wifi_password_poll_count += 1
                 poll_wifi_passwords = (
                     self._wifi_password_poll_count % WIFI_PASSWORD_POLL_EVERY == 1
                 )
@@ -503,8 +510,18 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                     repeater_status=self.repeater_status,
                 )
                 if poll_wifi_passwords:
+                    # getattr: tests build bare coordinators without __init__.
+                    skip = getattr(self, "_wifi_password_unsupported", None)
+                    if not isinstance(skip, set):
+                        skip = set()
+                        self._wifi_password_unsupported = skip
+                    # None stops polling: get_wifi is missing or every call raised.
                     self.wifi_passwords = collect_wifi_passwords(
-                        self.router, collected[0], self.logger, default=self.wifi_passwords
+                        self.router,
+                        collected[0],
+                        self.logger,
+                        default=self.wifi_passwords,
+                        skip=skip,
                     )
                 return collected
 

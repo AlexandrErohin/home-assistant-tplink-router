@@ -1,20 +1,29 @@
 """Wi-Fi network password readout (opt-in).
 
-The router is asked for each network's settings (``get_wifi``) every
-``WIFI_PASSWORD_POLL_EVERY`` polls. Only networks the router reports in
-``get_status()`` (the same ones that get an on/off switch) are asked for.
+Setup probes ``get_wifi`` once, the same way LTE status is probed. Sensors are
+added and the method is polled only when it exists and that probe does not
+raise. If every attempted call raises, polling stops and no sensors are added.
+A single band that raises before any successful read is skipped the same way
+(no sensor, no further calls). A later failure of a band that already worked
+keeps the last password and is tried again.
 
-The password is held in memory only: the sensor does not restore its state,
-because Home Assistant would persist the attributes (password and QR payload)
-in ``.storage/core.restore_state`` and every backup. To tell a restart from a
-change, a private store keeps per sensor only the change time and a salted
-PBKDF2 fingerprint of name and password.
+While enabled, each network ``get_status()`` reports is read every
+``WIFI_PASSWORD_POLL_EVERY`` polls: main, guest and IoT, per band. Per-band
+MLO switches have no ``get_wifi`` form, so they are not separate password
+sensors.
+
+The password and QR payload sit in the live entity state (dashboards and
+``state_changed`` see them). They are left out of the recorder, and the sensor
+is not restored, so they are not written to ``.storage/core.restore_state`` or
+backups. A private store keeps per sensor only the change time and a salted
+PBKDF2 fingerprint, so a restart still shows the original time. A state trigger
+still sees the sensor appear with no previous state; automations should ignore
+``from_state is none``.
 """
 from __future__ import annotations
 
 import asyncio
 import hashlib
-import logging
 import secrets
 from dataclasses import dataclass
 from datetime import datetime
@@ -27,7 +36,6 @@ import homeassistant.util.dt as dt_util
 from tplinkrouterc6u import AbstractRouter, Connection, Status
 
 from .const import DOMAIN
-from .utils import safe_call
 
 # Default scan interval is 30 s, so this is roughly every 5 minutes.
 WIFI_PASSWORD_POLL_EVERY = 10
@@ -64,7 +72,25 @@ def _is_open(encryption: Any) -> bool:
     return str(encryption or "").strip().lower() in ("none", "open", "off", "0")
 
 
-def wifi_qr(ssid: str, password: str | None, hidden: bool | None = None) -> str:
+def _qr_auth(encryption: Any) -> str:
+    """ZXing auth token. WPA3-only is SAE; WPA2 and mixed WPA2/WPA3 stay WPA."""
+    text = str(encryption or "").strip().lower()
+    if "wep" in text:
+        return "WEP"
+    compact = text.replace("-", "").replace("_", "").replace("/", "").replace(" ", "")
+    wpa3 = "wpa3" in compact or "sae" in compact
+    older = "wpa2" in compact or "psk" in compact or compact in {"wpa", "wpa1"}
+    if wpa3 and not older:
+        return "SAE"
+    return "WPA"
+
+
+def wifi_qr(
+    ssid: str,
+    password: str | None,
+    hidden: bool | None = None,
+    encryption: Any = None,
+) -> str:
     """Return the standard Wi-Fi QR payload (``WIFI:T:WPA;S:..;P:..;;``)."""
 
     def esc(value: str) -> str:
@@ -72,10 +98,10 @@ def wifi_qr(ssid: str, password: str | None, hidden: bool | None = None) -> str:
             value = value.replace(ch, "\\" + ch)
         return value
 
-    if not password:
-        payload = f"WIFI:T:nopass;S:{esc(ssid)};"
-    else:
-        payload = f"WIFI:T:WPA;S:{esc(ssid)};P:{esc(password)};"
+    auth = "nopass" if not password else _qr_auth(encryption)
+    payload = f"WIFI:T:{auth};S:{esc(ssid)};"
+    if password:
+        payload += f"P:{esc(password)};"
     if hidden:
         payload += "H:true;"
     return payload + ";"
@@ -159,22 +185,48 @@ def collect_wifi_passwords(
     status: Status,
     logger: Logger,
     default: dict[str, dict[str, Any]] | None = None,
-) -> dict[str, dict[str, Any]]:
-    """Read every network the router has; keep the last value when a read fails."""
+    skip: set[str] | None = None,
+) -> dict[str, dict[str, Any]] | None:
+    """Read networks ``get_status`` reports.
+
+    ``None`` means stop: ``get_wifi`` is missing, or every attempted call raised
+    and nothing was kept. A dict (possibly empty) means the method works.
+    Keys added to *skip* raised before any successful read and are not called
+    again. A later failure of a network already in *default* keeps that value.
+    """
+    getter = getattr(router, "get_wifi", None)
+    if not callable(getter):
+        return None
     result: dict[str, dict[str, Any]] = dict(default or {})
+    unsupported = skip if skip is not None else set()
     for net in WIFI_NETWORKS:
         if getattr(status, net.status_property, None) is None:
             result.pop(net.key, None)
             continue
-        wifi = safe_call(
-            lambda c=net.connection: router.get_wifi(c),
-            logger,
-            f"read Wi-Fi settings ({net.key})",
-            level=logging.DEBUG,
-        )
+        if net.key in unsupported:
+            result.pop(net.key, None)
+            continue
+        try:
+            wifi = getter(net.connection)
+        except Exception as err:
+            logger.debug(
+                "TP-Link router %s: get_wifi(%s) failed: %s",
+                router.__class__.__name__,
+                net.key,
+                err,
+            )
+            # No previous reading: this connection does not work. Stop asking.
+            if net.key not in (default or {}):
+                unsupported.add(net.key)
+                result.pop(net.key, None)
+            continue
         if wifi is None or not getattr(wifi, "ssid", None):
             continue
-        password = None if _is_open(wifi.encryption) else (wifi.psk_key or None)
+        # An encrypted network that answered without a key is a failed read.
+        # Overwriting the last password would look like a rotation.
+        if not _is_open(wifi.encryption) and not (getattr(wifi, "psk_key", None) or None):
+            continue
+        password = None if _is_open(wifi.encryption) else wifi.psk_key
         result[net.key] = {
             "ssid": wifi.ssid,
             "password": password,
@@ -182,4 +234,11 @@ def collect_wifi_passwords(
             "encryption": wifi.encryption,
             "enabled": wifi.enable,
         }
+    # Every network this status reports is unreadable and nothing was kept.
+    reported = [
+        net for net in WIFI_NETWORKS
+        if getattr(status, net.status_property, None) is not None
+    ]
+    if reported and not result and all(net.key in unsupported for net in reported):
+        return None
     return result

@@ -1,12 +1,13 @@
 import asyncio
 import logging
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from homeassistant.exceptions import ConfigEntryNotReady
 
 import requests
-from tplinkrouterc6u import AuthorizeError, ClientException, TPLinkSG108EClient
+from tplinkrouterc6u import AuthorizeError, ClientException, TPLinkSG108EClient, WifiStatus
 
 from custom_components.tplink_router import async_setup_entry, async_unload_entry
 from custom_components.tplink_router.const import DOMAIN
@@ -211,6 +212,78 @@ def test_async_setup_entry_skips_led_without_set_led():
     client.led_status.assert_not_called()
     coordinator = hass.data[DOMAIN][entry.entry_id]
     assert coordinator.led_status is None
+
+
+class _WifiProbeClient:
+    """Minimal client so hasattr(get_wifi) is real, unlike a bare Mock."""
+
+    def __init__(self, get_wifi):
+        self.host = "http://192.168.1.254"
+        self.get_wifi = get_wifi
+        self.authorize = Mock()
+        self.logout = Mock()
+
+    def get_firmware(self):
+        firmware, _status = _firmware_status()
+        return firmware
+
+    def get_status(self):
+        return SimpleNamespace(lan_macaddr="00:11:22:33:44:55", wifi_2g_enable=True)
+
+
+def _setup_wifi_probe(entry, client, caplog=None):
+    hass = FakeHass()
+    patches = [
+        patch.object(
+            TPLinkRouterCoordinator, "get_client_by_class", return_value=Mock(return_value=client)
+        ),
+        patch("custom_components.tplink_router.collect_mesh_nodes", return_value=None),
+        patch("custom_components.tplink_router.register_services"),
+        patch("custom_components.tplink_router._async_add_listeners"),
+        patch(
+            "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
+            return_value=None,
+        ),
+        patch("custom_components.tplink_router.device_registry.async_get", return_value=Mock()),
+    ]
+    for item in patches:
+        item.start()
+    try:
+        if caplog is not None:
+            with caplog.at_level(logging.DEBUG):
+                assert asyncio.run(async_setup_entry(hass, entry)) is True
+        else:
+            assert asyncio.run(async_setup_entry(hass, entry)) is True
+    finally:
+        for item in patches:
+            item.stop()
+    return hass.data[DOMAIN][entry.entry_id]
+
+
+def test_async_setup_entry_does_not_call_get_wifi_when_option_is_off():
+    get_wifi = Mock(return_value=WifiStatus(True, "Home", False, "psk", "secret"))
+    coordinator = _setup_wifi_probe(_entry(), _WifiProbeClient(get_wifi))
+    get_wifi.assert_not_called()
+    assert coordinator.wifi_passwords is None
+
+
+def test_async_setup_entry_disables_wifi_passwords_when_get_wifi_raises(caplog):
+    get_wifi = Mock(side_effect=RuntimeError("no wifi page"))
+    entry = _entry(support_wifi_passwords=True)
+    coordinator = _setup_wifi_probe(entry, _WifiProbeClient(get_wifi), caplog)
+    get_wifi.assert_called_once()
+    assert coordinator.wifi_passwords is None
+    assert coordinator._wifi_password_unsupported == {"host_2g"}
+    assert "get_wifi failed, Wi-Fi password sensors disabled" in caplog.text
+
+
+def test_async_setup_entry_keeps_wifi_passwords_when_get_wifi_works():
+    get_wifi = Mock(return_value=WifiStatus(True, "Home", False, "psk", "secret"))
+    entry = _entry(support_wifi_passwords=True)
+    coordinator = _setup_wifi_probe(entry, _WifiProbeClient(get_wifi))
+    get_wifi.assert_called_once()
+    assert coordinator.wifi_passwords["host_2g"]["ssid"] == "Home"
+    assert coordinator.wifi_passwords["host_2g"]["password"] == "secret"
 
 
 def test_async_unload_entry_stops_coordinator_before_platforms():

@@ -86,6 +86,15 @@ def test_collect_keeps_last_value_when_read_fails():
     assert result == previous
 
 
+def test_collect_keeps_last_password_when_encrypted_key_is_blank():
+    previous = {"host_2g": {"ssid": "Home", "password": "old", "encryption": "psk"}}
+    router = WifiRouter({Connection.HOST_2G: _wifi("Home", key="", encryption="psk")})
+    result = collect_wifi_passwords(router, _status(wifi_2g_enable=True), LOG, default=previous)
+    assert result == previous
+    first = collect_wifi_passwords(router, _status(wifi_2g_enable=True), LOG)
+    assert first == {}
+
+
 def test_collect_drops_network_gone_from_status():
     previous = {"iot_5g": {"ssid": "IoT", "password": "x"}}
     result = collect_wifi_passwords(WifiRouter({}), _status(), LOG, default=previous)
@@ -96,11 +105,50 @@ def test_wifi_qr_escapes_and_handles_open_and_hidden():
     assert wifi_qr("My;Net", 'p:a,s"s\\') == 'WIFI:T:WPA;S:My\\;Net;P:p\\:a\\,s\\"s\\\\;;'
     assert wifi_qr("Open", None) == "WIFI:T:nopass;S:Open;;"
     assert wifi_qr("Hid", "pw", hidden=True) == "WIFI:T:WPA;S:Hid;P:pw;H:true;;"
+    assert wifi_qr("Six", "pw", encryption="wpa3_sae") == "WIFI:T:SAE;S:Six;P:pw;;"
+    assert wifi_qr("Mix", "pw", encryption="wpa2_psk/wpa3_sae") == "WIFI:T:WPA;S:Mix;P:pw;;"
+    assert wifi_qr("Old", "pw", encryption="wep") == "WIFI:T:WEP;S:Old;P:pw;;"
 
 
 def test_supports_wifi_passwords():
     assert supports_wifi_passwords(WifiRouter({}))
     assert not supports_wifi_passwords(object())
+
+
+def test_collect_returns_none_when_get_wifi_is_missing():
+    assert collect_wifi_passwords(object(), _status(wifi_2g_enable=True), LOG) is None
+
+
+def test_collect_returns_none_when_every_get_wifi_raises_and_is_not_called_again():
+    router = WifiRouter({
+        Connection.HOST_2G: RuntimeError("no form"),
+        Connection.GUEST_2G: RuntimeError("no form"),
+    })
+    skip: set[str] = set()
+    status = _status(wifi_2g_enable=True, guest_2g_enable=True)
+    assert collect_wifi_passwords(router, status, LOG, skip=skip) is None
+    assert skip == {"host_2g", "guest_2g"}
+    router.calls.clear()
+    assert collect_wifi_passwords(router, status, LOG, skip=skip) is None
+    assert router.calls == []
+
+
+def test_collect_skips_only_the_connection_that_raises():
+    router = WifiRouter({
+        Connection.HOST_2G: _wifi("Home"),
+        Connection.HOST_5G: ValueError("no form"),
+    })
+    skip: set[str] = set()
+    status = _status(wifi_2g_enable=True, wifi_5g_enable=True)
+    result = collect_wifi_passwords(router, status, LOG, skip=skip)
+    assert set(result) == {"host_2g"}
+    assert result["host_2g"]["ssid"] == "Home"
+    assert skip == {"host_5g"}
+    router.calls.clear()
+    again = collect_wifi_passwords(router, status, LOG, default=result, skip=skip)
+    assert router.calls == [Connection.HOST_2G]
+    assert "host_5g" not in again
+    assert again["host_2g"]["ssid"] == "Home"
 
 
 def _coordinator(router, wifi_passwords):
@@ -143,6 +191,60 @@ def test_coordinator_polls_passwords_every_nth_cycle_in_same_session():
     assert len(router.calls) == 2  # first poll and poll N+1
     assert router.authorize.call_count == WIFI_PASSWORD_POLL_EVERY + 1
     assert coord.wifi_passwords["host_2g"]["ssid"] == "Home"
+
+
+def test_coordinator_counts_a_password_poll_once_when_the_first_attempt_fails():
+    router = WifiRouter({Connection.HOST_2G: _wifi("Home")})
+    router.authorize = Mock()
+    router.logout = Mock()
+    attempts = {"n": 0}
+
+    def get_status():
+        attempts["n"] += 1
+        if attempts["n"] == 1:
+            raise TimeoutError("timeout")
+        return _status(wifi_2g_enable=True)
+
+    router.get_status = get_status
+    coord = _coordinator(router, {})
+    coord.retries = 3
+    asyncio.run(coord._async_update_data())
+    assert coord._wifi_password_poll_count == 1
+    assert len(router.calls) == 1
+    assert coord.wifi_passwords["host_2g"]["ssid"] == "Home"
+
+
+def test_coordinator_stops_polling_when_get_wifi_raises():
+    router = WifiRouter({Connection.HOST_2G: RuntimeError("no form")})
+    router.authorize = Mock()
+    router.logout = Mock()
+    router.get_status = Mock(return_value=_status(wifi_2g_enable=True))
+    coord = _coordinator(router, {})
+    asyncio.run(coord._async_update_data())
+    assert coord.wifi_passwords is None
+    assert len(router.calls) == 1
+    for _ in range(WIFI_PASSWORD_POLL_EVERY):
+        asyncio.run(coord._async_update_data())
+    assert len(router.calls) == 1
+    assert coord.wifi_passwords is None
+
+
+def test_coordinator_does_not_poll_a_connection_that_raised():
+    router = WifiRouter({
+        Connection.HOST_2G: _wifi("Home"),
+        Connection.HOST_5G: ValueError("no form"),
+    })
+    router.authorize = Mock()
+    router.logout = Mock()
+    router.get_status = Mock(return_value=_status(wifi_2g_enable=True, wifi_5g_enable=True))
+    coord = _coordinator(router, {})
+    asyncio.run(coord._async_update_data())
+    assert set(coord.wifi_passwords) == {"host_2g"}
+    assert coord._wifi_password_unsupported == {"host_5g"}
+    router.calls.clear()
+    for _ in range(WIFI_PASSWORD_POLL_EVERY):
+        asyncio.run(coord._async_update_data())
+    assert router.calls == [Connection.HOST_2G]
 
 
 def test_coordinator_skips_passwords_when_disabled():

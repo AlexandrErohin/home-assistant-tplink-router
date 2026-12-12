@@ -920,26 +920,27 @@ async def async_setup_entry(
                     value=config.value,
                 )
 
-    tracked_wifi_passwords: set[str] = set()
-    wifi_changes = WifiChangeStore(hass, entry.entry_id)
-
-    @callback
-    def wifi_passwords_updated():
-        networks = coordinator.wifi_passwords
-        if not networks:
-            return
-        new = [
-            TPLinkWifiPasswordSensor(coordinator, key, wifi_changes)
-            for key in networks
-            if key not in tracked_wifi_passwords and key in WIFI_NETWORK_BY_KEY
-        ]
-        tracked_wifi_passwords.update(e.network_key for e in new)
-        if new:
-            async_add_entities(new)
-
     entry.async_on_unload(coordinator.async_add_listener(coordinator_updated))
     coordinator_updated()
+    # None: option off, no get_wifi, or the setup probe raised.
     if coordinator.wifi_passwords is not None:
+        tracked_wifi_passwords: set[str] = set()
+        wifi_changes = WifiChangeStore(hass, entry.entry_id)
+
+        @callback
+        def wifi_passwords_updated():
+            networks = coordinator.wifi_passwords
+            if not networks:
+                return
+            new = [
+                TPLinkWifiPasswordSensor(coordinator, key, wifi_changes)
+                for key in networks
+                if key not in tracked_wifi_passwords and key in WIFI_NETWORK_BY_KEY
+            ]
+            tracked_wifi_passwords.update(e.network_key for e in new)
+            if new:
+                async_add_entities(new)
+
         entry.async_on_unload(coordinator.async_add_listener(wifi_passwords_updated))
         wifi_passwords_updated()
 
@@ -1294,6 +1295,11 @@ class TPLinkWifiPasswordSensor(
         fingerprint = await self._async_fingerprint(self._changes, current)
         self._changes.set(str(self.unique_id), fingerprint, changed_at)
 
+    def _schedule(self, coro) -> None:
+        """Run a store update, and cancel it when the entity is removed."""
+        task = self.hass.async_create_task(coro)
+        self.async_on_remove(task.cancel)
+
     async def _async_late_first_seen(self, current: tuple[str | None, str | None]) -> None:
         await self._async_first_seen(current)
         self.async_write_ha_state()
@@ -1304,10 +1310,10 @@ class TPLinkWifiPasswordSensor(
         if current is not None and current != self._seen:
             if self._seen is None:
                 # The password was first read after the sensor was added.
-                self.hass.async_create_task(self._async_late_first_seen(current))
+                self._schedule(self._async_late_first_seen(current))
             else:
                 self._changed_at = dt_util.utcnow()
-                self.hass.async_create_task(self._async_store_change(current, self._changed_at))
+                self._schedule(self._async_store_change(current, self._changed_at))
             self._seen = current
         super()._handle_coordinator_update()
 
@@ -1328,7 +1334,12 @@ class TPLinkWifiPasswordSensor(
         return {
             "ssid": net.get("ssid"),
             "password": net.get("password"),
-            "wifi_qr": wifi_qr(net.get("ssid") or "", net.get("password"), net.get("hidden")),
+            "wifi_qr": wifi_qr(
+                net.get("ssid") or "",
+                net.get("password"),
+                net.get("hidden"),
+                net.get("encryption"),
+            ),
             "network": info.network,
             "band": info.band,
             "enabled": net.get("enabled"),
