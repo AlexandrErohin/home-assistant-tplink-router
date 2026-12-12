@@ -23,21 +23,11 @@ from tplinkrouterc6u import (
     PortStatus,
     RouterPortStatus,
     IPv4Reservation,
+    MeshNode,
+    MeshApClients,
+    AccessControlStatus,
+    BlockedDevice,
 )
-
-try:
-    from tplinkrouterc6u import MeshNode
-except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh
-    MeshNode = Any  # type: ignore[misc, assignment]
-try:
-    from tplinkrouterc6u import MeshApClients
-except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh clients
-    MeshApClients = Any  # type: ignore[misc, assignment]
-try:
-    from tplinkrouterc6u import AccessControlStatus, BlockedDevice
-except ImportError:  # pragma: no cover - older tplinkrouterc6u without Access Control
-    AccessControlStatus = Any  # type: ignore[misc, assignment]
-    BlockedDevice = Any  # type: ignore[misc, assignment]
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from .const import (

@@ -21,12 +21,7 @@ from .const import (
     EVENT_ONLINE,
     EVENT_OFFLINE,
 )
-from tplinkrouterc6u import Device
-
-try:
-    from tplinkrouterc6u import MeshNode
-except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh
-    MeshNode = object  # type: ignore[misc, assignment]
+from tplinkrouterc6u import Device, MeshNode
 
 MAC_ADDR: TypeAlias = str
 

@@ -5,10 +5,7 @@ from typing import Any
 from homeassistant.core import callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-try:
-    from tplinkrouterc6u import MeshNode
-except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh
-    MeshNode = object  # type: ignore[misc, assignment]
+from tplinkrouterc6u import MeshNode
 from .const import DOMAIN
 from .coordinator import TPLinkRouterCoordinator
 

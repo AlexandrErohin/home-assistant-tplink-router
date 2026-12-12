@@ -37,11 +37,15 @@ from .wifi_password import (
     password_fingerprint,
     wifi_qr,
 )
-from tplinkrouterc6u import Status, LTEStatus, VPNStatus, ServingCell, RepeaterStatus, Device
-try:
-    from tplinkrouterc6u import MeshNode
-except ImportError:  # pragma: no cover - older tplinkrouterc6u without mesh
-    MeshNode = Any  # type: ignore[misc, assignment]
+from tplinkrouterc6u import (
+    Status,
+    LTEStatus,
+    VPNStatus,
+    ServingCell,
+    RepeaterStatus,
+    Device,
+    MeshNode,
+)
 
 
 @dataclass
