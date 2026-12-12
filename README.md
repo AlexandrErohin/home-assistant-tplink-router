@@ -170,6 +170,9 @@ automation:
     trigger:
       platform: event
       event_type: tplink_router_new_sms
+    condition:
+      - condition: template
+        value_template: "{{ trigger.event.data.device_id == 'your_router_device_id' }}"
     action:
       service: notify.mobile_app_<device_name>
       data:
@@ -183,8 +186,8 @@ All available fields in `trigger.event.data`:
 - sender
 - content
 - received_at
-- device_id: the id of the router that received the sms, the same id the `send_sms` action takes in `device`
-- config_entry_id: the config entry of that router
+- device_id: registry id of the router that received the SMS, the same id the `send_sms` action takes in `device`. `null` when that router is not in the device registry
+- config_entry_id: config entry id of that router
 
 ### Send SMS only for MR LTE routers
 To send SMS add following lines to your automation in yaml:

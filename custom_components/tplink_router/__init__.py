@@ -41,6 +41,7 @@ from .coordinator import (
     supports_access_control,
     supports_led_control,
 )
+from .device_tracker import resolve_via_device_id
 from .utils import validate_ipv4_address, validate_mac_address, is_retryable_error
 from homeassistant.helpers import device_registry
 
@@ -510,10 +511,11 @@ def _async_add_listeners(hass: HomeAssistant, coord: TPLinkRouterCoordinator) ->
 
 
 def _fire_sms_event(hass: HomeAssistant, coord: TPLinkRouterCoordinator) -> None:
-    # Which router got the SMS: the same device id the send_sms action takes
-    device = device_registry.async_get(hass).async_get_device(
-        identifiers={(DOMAIN, coord.status.lan_macaddr)}
-    )
+    if not coord.new_sms:
+        return
+    # Same device id the send_sms action takes in `device`, scoped to this entry.
+    mac = getattr(coord.status, "lan_macaddr", None)
+    device_id = resolve_via_device_id(hass, coord.unique_id, mac)
     for sms in coord.new_sms:
         hass.bus.fire(
             EVENT_NEW_SMS,
@@ -521,7 +523,7 @@ def _fire_sms_event(hass: HomeAssistant, coord: TPLinkRouterCoordinator) -> None
                 'sender': sms.sender,
                 'content': sms.content,
                 'received_at': sms.received_at.isoformat(),
-                'device_id': device.id if device else None,
+                'device_id': device_id,
                 'config_entry_id': coord.unique_id,
             },
         )
