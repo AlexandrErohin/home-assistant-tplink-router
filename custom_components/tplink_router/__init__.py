@@ -510,6 +510,10 @@ def _async_add_listeners(hass: HomeAssistant, coord: TPLinkRouterCoordinator) ->
 
 
 def _fire_sms_event(hass: HomeAssistant, coord: TPLinkRouterCoordinator) -> None:
+    # Which router got the SMS: the same device id the send_sms action takes
+    device = device_registry.async_get(hass).async_get_device(
+        identifiers={(DOMAIN, coord.status.lan_macaddr)}
+    )
     for sms in coord.new_sms:
         hass.bus.fire(
             EVENT_NEW_SMS,
@@ -517,6 +521,8 @@ def _fire_sms_event(hass: HomeAssistant, coord: TPLinkRouterCoordinator) -> None
                 'sender': sms.sender,
                 'content': sms.content,
                 'received_at': sms.received_at.isoformat(),
+                'device_id': device.id if device else None,
+                'config_entry_id': coord.unique_id,
             },
         )
     coord.new_sms = []
