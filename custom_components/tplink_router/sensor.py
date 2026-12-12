@@ -3,6 +3,7 @@ from collections.abc import Callable
 from functools import partial
 from operator import attrgetter
 from typing import Any
+from datetime import datetime
 from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorStateClass,
@@ -24,11 +25,18 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+import homeassistant.util.dt as dt_util
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from .coordinator import TPLinkRouterCoordinator
 from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
+from .wifi_password import (
+    WIFI_NETWORK_BY_KEY,
+    WifiChangeStore,
+    password_fingerprint,
+    wifi_qr,
+)
 from tplinkrouterc6u import Status, LTEStatus, VPNStatus, ServingCell, RepeaterStatus, Device
 try:
     from tplinkrouterc6u import MeshNode
@@ -912,8 +920,28 @@ async def async_setup_entry(
                     value=config.value,
                 )
 
+    tracked_wifi_passwords: set[str] = set()
+    wifi_changes = WifiChangeStore(hass, entry.entry_id)
+
+    @callback
+    def wifi_passwords_updated():
+        networks = coordinator.wifi_passwords
+        if not networks:
+            return
+        new = [
+            TPLinkWifiPasswordSensor(coordinator, key, wifi_changes)
+            for key in networks
+            if key not in tracked_wifi_passwords and key in WIFI_NETWORK_BY_KEY
+        ]
+        tracked_wifi_passwords.update(e.network_key for e in new)
+        if new:
+            async_add_entities(new)
+
     entry.async_on_unload(coordinator.async_add_listener(coordinator_updated))
     coordinator_updated()
+    if coordinator.wifi_passwords is not None:
+        entry.async_on_unload(coordinator.async_add_listener(wifi_passwords_updated))
+        wifi_passwords_updated()
 
 
 class TPLinkRouterSensor(
@@ -1181,3 +1209,128 @@ class TPLinkWifiClientSensor(
     @property
     def available(self) -> bool:
         return super().available and self.native_value is not None
+
+
+_WIFI_NETWORK_LABELS = {"host": "Main", "guest": "Guest", "iot": "IoT"}
+
+
+class TPLinkWifiPasswordSensor(
+    TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
+):
+    """One per Wi-Fi network (main / guest / IoT, per band).
+
+    State is the time the network name or password last changed, so an
+    automation can trigger on it. The name, password and a Wi-Fi QR payload are
+    attributes; password and QR are excluded from the recorder. Not a restore
+    entity on purpose: Home Assistant would persist the attributes, password
+    included, in .storage/core.restore_state and every backup.
+    """
+
+    _attr_has_entity_name = True
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:wifi-lock"
+    _attr_translation_key = "wifi_password"
+    _unrecorded_attributes = frozenset({"password", "wifi_qr"})
+
+    def __init__(
+        self,
+        coordinator: TPLinkRouterCoordinator,
+        network_key: str,
+        changes: WifiChangeStore | None = None,
+    ) -> None:
+        super().__init__(coordinator)
+        net = WIFI_NETWORK_BY_KEY[network_key]
+        self.network_key = network_key
+        self._changes = changes
+        label = f"{_WIFI_NETWORK_LABELS[net.network]} {net.band}"
+        self._attr_translation_placeholders = {"network": label}
+        self._stable_object_id = stable_object_id("wifi_password", network=label)
+        self._attr_device_info = coordinator.device_info
+        self._attr_unique_id = f"{coordinator.unique_id}_{DOMAIN}_wifi_password_{network_key}"
+        self._seen: tuple[str | None, str | None] | None = None
+        self._changed_at: datetime | None = None
+
+    @property
+    def _network(self) -> dict[str, Any] | None:
+        return (self.coordinator.wifi_passwords or {}).get(self.network_key)
+
+    def _current(self) -> tuple[str | None, str | None] | None:
+        net = self._network
+        return (net.get("ssid"), net.get("password")) if net is not None else None
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if self._changes is not None:
+            await self._changes.async_load()
+        current = self._current()
+        if current is not None:
+            self._seen = current
+            await self._async_first_seen(current)
+
+    async def _async_fingerprint(
+        self, changes: WifiChangeStore, current: tuple[str | None, str | None]
+    ) -> str:
+        return await self.hass.async_add_executor_job(password_fingerprint, changes.salt, *current)
+
+    async def _async_first_seen(self, current: tuple[str | None, str | None]) -> None:
+        """Keep the stored time when name and password match the stored fingerprint."""
+        if self._changes is None:
+            self._changed_at = dt_util.utcnow()
+            return
+        fingerprint = await self._async_fingerprint(self._changes, current)
+        stored, changed_at = self._changes.get(str(self.unique_id))
+        if stored == fingerprint and changed_at is not None:
+            self._changed_at = changed_at
+            return
+        self._changed_at = dt_util.utcnow()
+        self._changes.set(str(self.unique_id), fingerprint, self._changed_at)
+
+    async def _async_store_change(
+        self, current: tuple[str | None, str | None], changed_at: datetime
+    ) -> None:
+        if self._changes is None:
+            return
+        fingerprint = await self._async_fingerprint(self._changes, current)
+        self._changes.set(str(self.unique_id), fingerprint, changed_at)
+
+    async def _async_late_first_seen(self, current: tuple[str | None, str | None]) -> None:
+        await self._async_first_seen(current)
+        self.async_write_ha_state()
+
+    @callback
+    def _handle_coordinator_update(self) -> None:
+        current = self._current()
+        if current is not None and current != self._seen:
+            if self._seen is None:
+                # The password was first read after the sensor was added.
+                self.hass.async_create_task(self._async_late_first_seen(current))
+            else:
+                self._changed_at = dt_util.utcnow()
+                self.hass.async_create_task(self._async_store_change(current, self._changed_at))
+            self._seen = current
+        super()._handle_coordinator_update()
+
+    @property
+    def available(self) -> bool:
+        return super().available and self._network is not None
+
+    @property
+    def native_value(self) -> datetime | None:
+        return self._changed_at
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        net = self._network
+        if net is None:
+            return None
+        info = WIFI_NETWORK_BY_KEY[self.network_key]
+        return {
+            "ssid": net.get("ssid"),
+            "password": net.get("password"),
+            "wifi_qr": wifi_qr(net.get("ssid") or "", net.get("password"), net.get("hidden")),
+            "network": info.network,
+            "band": info.band,
+            "enabled": net.get("enabled"),
+            "hidden": net.get("hidden"),
+        }

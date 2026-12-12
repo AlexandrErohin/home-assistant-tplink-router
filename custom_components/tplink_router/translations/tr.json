@@ -23,7 +23,8 @@
           "tracker_as_device": "Her izlenen istemciyi yönlendirici cihazının altına yerleştir (varsayılan kapalı; istemciler her zaman MAC ile bağlı bir cihaz alır)",
           "support_mesh_clients": "EasyMesh istemci ap_name/signal topla (her pollde AP başına ek HTTP isteği)",
           "support_dhcp_reservations": "DHCP rezervasyon sensörünü ve ekleme/silme servislerini dahil et",
-          "support_serving_cells": "LTE serving cells sensörlerini ekle"
+          "support_serving_cells": "LTE serving cells sensörlerini ekle",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -47,7 +48,8 @@
           "tracker_as_device": "Her izlenen istemciyi yönlendirici cihazının altına yerleştir (varsayılan kapalı; istemciler her zaman MAC ile bağlı bir cihaz alır)",
           "support_mesh_clients": "EasyMesh istemci ap_name/signal topla (her pollde AP başına ek HTTP isteği)",
           "support_dhcp_reservations": "DHCP rezervasyon sensörünü ve ekleme/silme servislerini dahil et",
-          "support_serving_cells": "LTE serving cells sensörlerini ekle"
+          "support_serving_cells": "LTE serving cells sensörlerini ekle",
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
         }
       }
     }
@@ -373,6 +375,20 @@
       },
       "port_link_speed": {
         "name": "Port {port} hızı"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi password",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Password"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
       }
     },
     "binary_sensor": {

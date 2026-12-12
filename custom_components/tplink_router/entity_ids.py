@@ -100,6 +100,7 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     # via placeholders / _stable_object_id on the entity (port number, VPN name).
     "port_connectivity": "Port {port} connectivity",
     "port_link_speed": "Port {port} link speed",
+    "wifi_password": "{network} Wi-Fi password",
     # switches
     "wifi_guest_24g": "Guest WIFI 2.4G",
     "wifi_guest_5g": "Guest WIFI 5G",

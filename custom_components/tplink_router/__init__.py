@@ -21,6 +21,7 @@ from .const import (
     CONF_SUPPORT_TRACKER,
     CONF_SUPPORT_MESH_CLIENTS,
     CONF_SUPPORT_DHCP_RESERVATIONS,
+    CONF_SUPPORT_WIFI_PASSWORDS,
     CONF_SUPPORT_SERVING_CELLS,
     CONF_SCAN_RETRIES,
     CONF_SCAN_BACKOFF,
@@ -43,6 +44,7 @@ from .coordinator import (
 )
 from .device_tracker import resolve_via_device_id
 from .utils import validate_ipv4_address, validate_mac_address, is_retryable_error
+from .wifi_password import async_remove_change_store
 from homeassistant.helpers import device_registry
 
 
@@ -320,7 +322,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                           led_status=led_status,
                                           access_control=access_control,
                                           blocked_devices=blocked_devices,
-                                          repeater_status=repeater_status)
+                                          repeater_status=repeater_status,
+                                          support_wifi_passwords=entry.data.get(
+                                              CONF_SUPPORT_WIFI_PASSWORDS, False))
 
     if sms_list is not None:
         coordinator._process_sms_list(sms_list)
@@ -365,6 +369,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 if hass.services.has_service(DOMAIN, svc):
                     hass.services.async_remove(DOMAIN, svc)
     return unload_ok
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Delete what the entry stored on disk once it is removed."""
+    await async_remove_change_store(hass, entry.entry_id)
 
 
 async def async_reload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:
