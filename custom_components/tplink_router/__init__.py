@@ -7,9 +7,10 @@ from homeassistant.const import (
     Platform,
 )
 from datetime import datetime
-from homeassistant.core import HomeAssistant, ServiceCall
-from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers.event import async_call_later
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
 from .const import (
@@ -42,10 +43,10 @@ from .coordinator import (
     supports_access_control,
     supports_led_control,
 )
-from .device_tracker import resolve_via_device_id
+from .device_tracker import MESH_ID_MARKER, resolve_via_device_id
 from .utils import validate_ipv4_address, validate_mac_address, is_retryable_error
 from .wifi_password import async_remove_change_store, collect_wifi_passwords
-from homeassistant.helpers import device_registry
+from homeassistant.helpers import device_registry, entity_registry
 
 
 def _vol_mac(value: str) -> str:
@@ -100,6 +101,10 @@ PLATFORMS: list[Platform] = [
 ]
 
 _LOGGER = logging.getLogger(__name__)
+
+# Seconds to wait after a device deletion before reloading, so deleting several
+# devices in a row costs one reload (and one router login).
+REMOVAL_RELOAD_DELAY = 10
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
@@ -374,6 +379,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
     if coordinator is not None:
         await coordinator.async_stop()
+        if getattr(coordinator, "removal_reload_unsub", None) is not None:
+            coordinator.removal_reload_unsub()
+            coordinator.removal_reload_unsub = None
 
     platforms = list(PLATFORMS)
     if not entry.data.get(CONF_SUPPORT_TRACKER, True):
@@ -392,6 +400,93 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Delete what the entry stored on disk once it is removed."""
     await async_remove_change_store(hass, entry.entry_id)
+
+
+def _device_macs(device_entry: device_registry.DeviceEntry) -> set[str]:
+    """Return the MACs a registry device is known by, in ``format_mac`` form."""
+    macs = {
+        device_registry.format_mac(value)
+        for connection_type, value in device_entry.connections
+        if connection_type == device_registry.CONNECTION_NETWORK_MAC
+    }
+    macs |= {
+        device_registry.format_mac(value)
+        for domain, value in device_entry.identifiers
+        if domain == DOMAIN
+    }
+    return macs
+
+
+def _protected_macs(coordinator: TPLinkRouterCoordinator, config_entry: ConfigEntry) -> set[str]:
+    """MACs whose devices must not be deleted.
+
+    The router, its mesh nodes, clients the router currently reports (they would be
+    re-created on the next poll) and blocked clients (deleting their switch would
+    leave no way to unblock them from Home Assistant). The entry's unique_id is the
+    router's MAC, which keeps the router protected even without a status.
+    """
+    macs: list[str] = [config_entry.unique_id]
+    status = coordinator.status
+    if status is not None:
+        macs.append(status.lan_macaddr)
+        macs.extend(device.macaddr for device in status.devices or [])
+    macs.extend(node.macaddr for node in coordinator.mesh_nodes or [])
+    macs.extend(device.macaddr for device in coordinator.blocked_devices or [])
+    return {device_registry.format_mac(mac) for mac in macs if mac}
+
+
+def _is_mesh_node_device(
+    hass: HomeAssistant, coordinator: TPLinkRouterCoordinator, device_entry: device_registry.DeviceEntry
+) -> bool:
+    """Whether the device has a mesh node tracker.
+
+    Checked in the entity registry because a failed mesh fetch leaves
+    ``coordinator.mesh_nodes`` empty until the next poll.
+    """
+    prefix = f"{coordinator.unique_id}_{DOMAIN}_{MESH_ID_MARKER}"
+    return any(
+        entry.platform == DOMAIN and entry.unique_id.startswith(prefix)
+        for entry in entity_registry.async_entries_for_device(
+            entity_registry.async_get(hass), device_entry.id, include_disabled_entities=True
+        )
+    )
+
+
+@callback
+def _schedule_reload_after_removal(hass: HomeAssistant, coordinator: TPLinkRouterCoordinator,
+                                   entry_id: str) -> None:
+    """Reload once, shortly after the last of a run of device deletions.
+
+    Platforms keep in-memory sets of the MACs they created entities for. Reloading
+    rebuilds them, so a deleted client that connects again gets new entities.
+    """
+    if coordinator.removal_reload_unsub is not None:
+        coordinator.removal_reload_unsub()
+
+    @callback
+    def _reload(_now) -> None:
+        coordinator.removal_reload_unsub = None
+        entry = hass.config_entries.async_get_entry(entry_id)
+        if entry is not None and entry.state is ConfigEntryState.LOADED:
+            hass.config_entries.async_schedule_reload(entry_id)
+
+    coordinator.removal_reload_unsub = async_call_later(hass, REMOVAL_RELOAD_DELAY, _reload)
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, config_entry: ConfigEntry, device_entry: device_registry.DeviceEntry
+) -> bool:
+    """Allow deleting a client device the router no longer reports."""
+    coordinator = hass.data.get(DOMAIN, {}).get(config_entry.entry_id)
+    if coordinator is None:
+        return False
+    macs = _device_macs(device_entry)
+    if not macs or macs & _protected_macs(coordinator, config_entry):
+        return False
+    if _is_mesh_node_device(hass, coordinator, device_entry):
+        return False
+    _schedule_reload_after_removal(hass, coordinator, config_entry.entry_id)
+    return True
 
 
 async def async_reload_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> None:

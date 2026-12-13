@@ -28,7 +28,7 @@ from tplinkrouterc6u import (
     AccessControlStatus,
     BlockedDevice,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
 from .const import (
     DOMAIN,
@@ -306,6 +306,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self.support_dhcp_reservations = support_dhcp_reservations
 
         self.scan_stopped_at: datetime | None = None
+        # Cancels the reload scheduled after a client device was deleted.
+        self.removal_reload_unsub: CALLBACK_TYPE | None = None
         self._last_update_time: datetime | None = None
         self._sms_hashes: set[str] = set()
         self.new_sms: list[SMS] = []
