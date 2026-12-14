@@ -415,7 +415,7 @@ To do that:
 - NX510v v1.0
 - NX600 v2.0
 - PGW2440 v1.0
-- RE200
+- RE200 v3.0
 - RE235BE v1.0
 - RE305 4.0
 - RE315 1.0
