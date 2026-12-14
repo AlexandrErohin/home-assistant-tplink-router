@@ -12,7 +12,13 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
-from .utils import prefer
+from .utils import (
+    allowlist_macs,
+    blocked_switch_allowed,
+    mac_allowed,
+    normalized_macs,
+    prefer,
+)
 from .const import (
     DOMAIN,
     CONF_SUPPORT_TRACKER,
@@ -83,6 +89,100 @@ def _mesh_nodes_parent_first(nodes: list) -> list:
     return ordered
 
 
+def _wifi_sensor_keys() -> tuple[str, ...]:
+    """Wi-Fi client diagnostic keys, longest first so a suffix match is unambiguous."""
+    from .sensor import WIFI_CLIENT_SENSOR_TYPES
+
+    return tuple(sorted((item.key for item in WIFI_CLIENT_SENSOR_TYPES), key=len, reverse=True))
+
+
+def _mac_before_wifi_key(rest: str, wifi_keys: tuple[str, ...]) -> str | None:
+    for key in wifi_keys:
+        suffix = f"_{key}"
+        if len(rest) > len(suffix) and rest.endswith(suffix):
+            return rest[: -len(suffix)]
+    return None
+
+
+def _entity_outside_allowlist(
+        reg_entry,
+        *,
+        prefix: str,
+        mesh_prefix: str,
+        blocked_prefix: str,
+        wifi_keys: tuple[str, ...],
+        allowlist: set[str],
+        blocked: set[str],
+) -> bool:
+    unique_id = reg_entry.unique_id or ""
+    if reg_entry.domain == "device_tracker":
+        if unique_id.startswith(mesh_prefix) or not unique_id.startswith(prefix):
+            return False
+        return not mac_allowed(allowlist, unique_id[len(prefix):])
+    if reg_entry.domain == "switch":
+        if not unique_id.startswith(blocked_prefix):
+            return False
+        mac = unique_id[len(blocked_prefix):]
+        return not blocked_switch_allowed(allowlist, mac, blocked)
+    if reg_entry.domain != "sensor" or not unique_id.startswith(prefix):
+        return False
+    mac = _mac_before_wifi_key(unique_id[len(prefix):], wifi_keys)
+    return mac is not None and not mac_allowed(allowlist, mac)
+
+
+def async_prune_unlisted_clients(
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        coordinator: TPLinkRouterCoordinator,
+) -> None:
+    """Drop client trackers, Wi-Fi client sensors, and Blocked switches outside the allowlist.
+
+    Called on the event loop before platforms restore entities. A device is unlinked
+    when a removed entity belonged to it and no entity for this config entry remains,
+    disabled entities included. Mesh nodes and the router stay in place.
+    """
+    allowlist = allowlist_macs(entry.data)
+    if allowlist is None:
+        return
+
+    blocked = normalized_macs(getattr(coordinator, "blocked_devices", None))
+    registry = entity_registry.async_get(hass)
+    prefix = f"{entry.entry_id}_{DOMAIN}_"
+    mesh_prefix = f"{prefix}{MESH_ID_MARKER}"
+    blocked_prefix = f"{prefix}blocked_"
+    wifi_keys = _wifi_sensor_keys()
+    to_remove = [
+        reg_entry
+        for reg_entry in entity_registry.async_entries_for_config_entry(registry, entry.entry_id)
+        if _entity_outside_allowlist(
+            reg_entry,
+            prefix=prefix,
+            mesh_prefix=mesh_prefix,
+            blocked_prefix=blocked_prefix,
+            wifi_keys=wifi_keys,
+            allowlist=allowlist,
+            blocked=blocked,
+        )
+    ]
+
+    touched: set[str] = set()
+    for reg_entry in to_remove:
+        if reg_entry.device_id:
+            touched.add(reg_entry.device_id)
+        registry.async_remove(reg_entry.entity_id)
+
+    if not touched:
+        return
+    dev_reg = dr.async_get(hass)
+    for device_id in touched:
+        remaining = entity_registry.async_entries_for_device(
+            registry, device_id, include_disabled_entities=True
+        )
+        if any(item.config_entry_id == entry.entry_id for item in remaining):
+            continue
+        dev_reg.async_update_device(device_id, remove_config_entry_id=entry.entry_id)
+
+
 def mark_offline_if_expired(tracker: "TPLinkTracker", now: datetime, timeout_seconds: int) -> bool:
     """Return True when a missing device should be marked offline after the grace period."""
     if timeout_seconds == 0:
@@ -106,11 +206,14 @@ async def async_setup_entry(
     to_restore: list[TPLinkTracker | TPLinkMeshTracker] = []
     unique_id_prefix = f"{coordinator.unique_id}_{DOMAIN}_"
     mesh_unique_id_prefix = f"{coordinator.unique_id}_{DOMAIN}_{MESH_ID_MARKER}"
+    client_allowlist = allowlist_macs(entry.data)
 
     @callback
     def coordinator_updated():
         """Update the status of the device."""
-        update_items(coordinator, async_add_entities, tracked, as_device)
+        update_items(
+            coordinator, async_add_entities, tracked, as_device, allowlist_macs(entry.data)
+        )
         update_mesh_items(coordinator, async_add_entities, tracked_nodes)
 
     entry.async_on_unload(coordinator.async_add_listener(coordinator_updated))
@@ -128,7 +231,7 @@ async def async_setup_entry(
             to_restore.append(tracked_nodes[mac])
             continue
         mac = reg_entry.unique_id[len(unique_id_prefix):]
-        if mac in tracked:
+        if mac in tracked or not mac_allowed(client_allowlist, mac):
             continue
         tracked[mac] = TPLinkTracker(coordinator, None, mac=mac, as_device=as_device)
         to_restore.append(tracked[mac])
@@ -142,14 +245,20 @@ def update_items(
         async_add_entities: AddEntitiesCallback,
         tracked: dict[MAC_ADDR, TPLinkTracker],
         as_device: bool = False,
+        allowed: set[str] | None = None,
 ) -> None:
-    """Update tracked device state from the hub."""
+    """Update tracked device state from the hub.
+
+    When ``allowed`` is a set of normalized MACs, other clients stay untracked.
+    """
     new_tracked: list[TPLinkTracker] = []
     active: list[MAC_ADDR] = []
     fire_event = tracked != {}
     now = datetime.now()
     timeout = coordinator.offline_timeout_seconds
     for device in coordinator.status.devices:
+        if not mac_allowed(allowed, device.macaddr):
+            continue
         active.append(device.macaddr)
         if device.macaddr not in tracked:
             tracked[device.macaddr] = TPLinkTracker(coordinator, device, as_device=as_device)

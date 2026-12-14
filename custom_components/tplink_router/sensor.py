@@ -27,6 +27,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 import homeassistant.util.dt as dt_util
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
+from .utils import allowlist_macs, mac_allowed
 from .coordinator import TPLinkRouterCoordinator
 from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
@@ -838,10 +839,13 @@ def update_wifi_client_sensors(
     coordinator: TPLinkRouterCoordinator,
     async_add_entities: AddEntitiesCallback,
     tracked: set[tuple[str, str]],
+    allowed: set[str] | None = None,
 ) -> None:
     """Register each per-client diagnostic after the router first reports its metric."""
     new_entities = []
     for client in _wifi_clients(coordinator):
+        if not mac_allowed(allowed, client.macaddr):
+            continue
         mac = format_mac(client.macaddr)
         for description in WIFI_CLIENT_SENSOR_TYPES:
             key = (mac, description.key)
@@ -909,7 +913,10 @@ async def async_setup_entry(
                 wifi_summary_added = True
             if support_tracker:
                 update_wifi_client_sensors(
-                    coordinator, new_wifi.extend, tracked_wifi_clients
+                    coordinator,
+                    new_wifi.extend,
+                    tracked_wifi_clients,
+                    allowlist_macs(entry.data),
                 )
             if new_wifi:
                 async_add_entities(new_wifi)

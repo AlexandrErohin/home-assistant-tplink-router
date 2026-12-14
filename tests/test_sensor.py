@@ -203,3 +203,20 @@ def test_wifi_client_entities_discover_late_metrics_and_drop_stale_values():
     client.active = False
     assert not entities[-1].available
     assert entities[-1].native_value is None
+
+
+def test_wifi_client_sensors_skip_macs_outside_allowlist():
+    listed = _wifi_client()
+    other = _wifi_client()
+    other.macaddr = "02-00-00-00-00-02"
+    coordinator = SimpleNamespace(
+        unique_id="router", device_info=None, last_update_success=True,
+        status=SimpleNamespace(devices=[listed, other]),
+    )
+    entities = []
+    update_wifi_client_sensors(
+        coordinator, entities.extend, set(), allowed={"02:00:00:00:00:01"}
+    )
+    unique_ids = {sensor.unique_id for sensor in entities}
+    assert "router_tplink_router_02:00:00:00:00:01_rx_rate" in unique_ids
+    assert all("02:00:00:00:00:02" not in unique_id for unique_id in unique_ids)

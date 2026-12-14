@@ -7,8 +7,11 @@ from collections.abc import Callable
 from logging import Logger
 from typing import Any, TypeVar
 
+from homeassistant.helpers.device_registry import format_mac
 from requests import exceptions as requests_exceptions
 from tplinkrouterc6u import AuthorizeError
+
+from .const import CONF_TRACKER_ALLOWLIST
 
 T = TypeVar("T")
 
@@ -123,6 +126,106 @@ def validate_mac_address(value: str) -> str:
     if not _MAC_HEX_RE.fullmatch(cleaned):
         raise ValueError(f"Invalid MAC address: {value}")
     return value.strip()
+
+
+def normalize_mac(value: str) -> str:
+    """Return a MAC as lowercase colon-separated form, or raise ValueError."""
+    cleaned = value.strip().replace("-", "").replace(":", "").replace(".", "")
+    if not _MAC_HEX_RE.fullmatch(cleaned):
+        raise ValueError(f"Invalid MAC address: {value}")
+    return format_mac(cleaned)
+
+
+_ALLOWLIST_SPLIT_RE = re.compile(r"[\s,;]+")
+
+
+def parse_tracker_allowlist(value: Any) -> list[str]:
+    """Parse a MAC allowlist into unique normalized addresses.
+
+    Empty input is an empty list, which means every client is tracked.
+    An invalid address raises ValueError.
+    """
+    if value is None:
+        return []
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return []
+        parts = [part for part in _ALLOWLIST_SPLIT_RE.split(text) if part]
+    elif isinstance(value, (list, tuple, set)):
+        parts = []
+        for item in value:
+            if item is None:
+                continue
+            text = str(item).strip()
+            if text:
+                parts.append(text)
+    else:
+        raise ValueError(f"Invalid MAC allowlist: {value}")
+
+    seen: set[str] = set()
+    parsed: list[str] = []
+    for part in parts:
+        mac = normalize_mac(part)
+        if mac not in seen:
+            seen.add(mac)
+            parsed.append(mac)
+    return parsed
+
+
+def allowlist_macs(data: dict | None) -> set[str] | None:
+    """Return configured client MACs, or None when every client is tracked."""
+    if not data:
+        return None
+    raw = data.get(CONF_TRACKER_ALLOWLIST)
+    if not raw:
+        return None
+    macs = parse_tracker_allowlist(raw)
+    if not macs:
+        return None
+    return set(macs)
+
+
+def mac_allowed(allowlist: set[str] | None, mac: str | None) -> bool:
+    """True when this MAC may get a client device. None allows every MAC."""
+    if allowlist is None:
+        return True
+    if not mac:
+        return False
+    try:
+        return normalize_mac(mac) in allowlist
+    except ValueError:
+        return False
+
+
+def blocked_switch_allowed(
+        allowlist: set[str] | None,
+        mac: str | None,
+        blocked_macs: set[str],
+) -> bool:
+    """Keep a Blocked switch for an allowed client or one currently on the blacklist."""
+    if mac_allowed(allowlist, mac):
+        return True
+    if not mac:
+        return False
+    try:
+        return normalize_mac(mac) in blocked_macs
+    except ValueError:
+        return False
+
+
+def normalized_macs(devices: Any) -> set[str]:
+    """Normalized MACs from device objects. Invalid addresses are skipped."""
+    found: set[str] = set()
+    for device in devices or []:
+        mac = device if isinstance(device, str) else getattr(device, "macaddr", None)
+        if not mac:
+            continue
+        try:
+            found.add(normalize_mac(str(mac)))
+        except ValueError:
+            continue
+    return found
 
 
 def validate_ipv4_address(value: str) -> str:

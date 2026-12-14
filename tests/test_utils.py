@@ -6,8 +6,13 @@ import requests
 
 from tplinkrouterc6u import AuthorizeError
 
+from custom_components.tplink_router.const import CONF_TRACKER_ALLOWLIST
 from custom_components.tplink_router.utils import (
+    allowlist_macs,
+    blocked_switch_allowed,
     is_retryable_error,
+    mac_allowed,
+    parse_tracker_allowlist,
     prefer,
     run_with_retry,
     safe_call,
@@ -195,3 +200,39 @@ def test_validate_ipv4_address_accepts_valid():
 def test_validate_ipv4_address_rejects_invalid(ip):
     with pytest.raises(ValueError):
         validate_ipv4_address(ip)
+
+
+def test_parse_tracker_allowlist_normalizes_and_dedupes():
+    assert parse_tracker_allowlist(
+        "AA-BB-CC-DD-EE-FF, aa:bb:cc:dd:ee:ff; 11.22.33.44.55.66\nAABBCCDDEE00"
+    ) == [
+        "aa:bb:cc:dd:ee:ff",
+        "11:22:33:44:55:66",
+        "aa:bb:cc:dd:ee:00",
+    ]
+    assert parse_tracker_allowlist("  ") == []
+    assert parse_tracker_allowlist(None) == []
+    assert parse_tracker_allowlist(["AA:BB:CC:DD:EE:FF"]) == ["aa:bb:cc:dd:ee:ff"]
+    with pytest.raises(ValueError):
+        parse_tracker_allowlist("aa:bb:cc:dd:ee:ff, not-a-mac")
+
+
+def test_allowlist_macs_missing_or_empty_means_every_client():
+    assert allowlist_macs({}) is None
+    assert allowlist_macs(None) is None
+    assert allowlist_macs({CONF_TRACKER_ALLOWLIST: []}) is None
+    assert allowlist_macs({CONF_TRACKER_ALLOWLIST: ""}) is None
+    assert allowlist_macs({CONF_TRACKER_ALLOWLIST: ["AA-BB-CC-DD-EE-FF"]}) == {
+        "aa:bb:cc:dd:ee:ff"
+    }
+
+
+def test_mac_allowed_and_blocked_switch():
+    allow = {"aa:bb:cc:dd:ee:ff"}
+    assert mac_allowed(None, "11-22-33-44-55-66")
+    assert mac_allowed(allow, "AA:BB:CC:DD:EE:FF")
+    assert not mac_allowed(allow, "11:22:33:44:55:66")
+    assert not mac_allowed(allow, "")
+    assert blocked_switch_allowed(allow, "11:22:33:44:55:66", {"11:22:33:44:55:66"})
+    assert not blocked_switch_allowed(allow, "11:22:33:44:55:67", {"11:22:33:44:55:66"})
+    assert blocked_switch_allowed(None, "11:22:33:44:55:67", set())

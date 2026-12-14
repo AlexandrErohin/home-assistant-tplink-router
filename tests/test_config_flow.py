@@ -1,10 +1,13 @@
 import asyncio
 import inspect
+import json
 import logging
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
+import voluptuous as vol
 from homeassistant.data_entry_flow import AbortFlow
 
 from custom_components.tplink_router.config_flow import ConfigFlow, OptionsFlow
@@ -15,6 +18,7 @@ from custom_components.tplink_router.const import (
     CONF_SUPPORT_SERVING_CELLS,
     CONF_SUPPORT_TRACKER,
     CONF_SUPPORT_VPN,
+    CONF_TRACKER_ALLOWLIST,
     CONF_TRACKER_AS_DEVICE,
 )
 from custom_components.tplink_router.coordinator import TPLinkRouterCoordinator
@@ -172,3 +176,55 @@ def test_options_flow_reads_mesh_clients_default_from_entry_data():
     source = inspect.getsource(OptionsFlow.async_step_init)
     assert "data.get(CONF_SUPPORT_MESH_CLIENTS" in source
     assert "self.data_initial.get(CONF_SUPPORT_MESH_CLIENTS" not in source
+
+
+def test_custom_step_schema_coerces_tracker_allowlist():
+    flow = _flow()
+    flow.data_initial = {}
+    schema = asyncio.run(flow.async_step_custom())["data_schema"]
+    assert schema({})[CONF_TRACKER_ALLOWLIST] == []
+    parsed = schema({
+        CONF_TRACKER_ALLOWLIST: "aa-bb-cc-dd-ee-ff, 11:22:33:44:55:66 AA-BB-CC-DD-EE-FF",
+    })
+    assert parsed[CONF_TRACKER_ALLOWLIST] == [
+        "aa:bb:cc:dd:ee:ff",
+        "11:22:33:44:55:66",
+    ]
+    with pytest.raises(vol.Invalid):
+        schema({CONF_TRACKER_ALLOWLIST: "not-a-mac"})
+
+
+def test_options_schema_round_trips_stored_allowlist():
+    entry = SimpleNamespace(
+        data={
+            CONF_HOST: "http://192.168.0.1",
+            CONF_USERNAME: "admin",
+            CONF_PASSWORD: "secret",
+            CONF_SCAN_INTERVAL: 30,
+            CONF_VERIFY_SSL: False,
+            CONF_TRACKER_ALLOWLIST: ["aa:bb:cc:dd:ee:ff", "11:22:33:44:55:66"],
+        },
+        options={},
+    )
+    with patch("homeassistant.config_entries.report_usage"):
+        schema = asyncio.run(OptionsFlow(entry).async_step_init())["data_schema"]
+    assert schema({})[CONF_TRACKER_ALLOWLIST] == [
+        "aa:bb:cc:dd:ee:ff",
+        "11:22:33:44:55:66",
+    ]
+
+
+def test_tracker_allowlist_is_in_every_locale():
+    root = Path("custom_components/tplink_router/translations")
+    locales = sorted(root.glob("*.json"))
+    assert [path.name for path in locales] == [
+        "ar.json", "bg.json", "cs.json", "en.json", "es.json", "fr.json",
+        "it.json", "ja.json", "nl.json", "pl.json", "pt.json", "sk.json",
+        "sv.json", "tr.json",
+    ]
+    for path in locales:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        custom = data["config"]["step"]["custom"]["data"]["tracker_allowlist"]
+        options = data["options"]["step"]["init"]["data"]["tracker_allowlist"]
+        assert custom
+        assert custom == options

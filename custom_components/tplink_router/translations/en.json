@@ -24,7 +24,8 @@
           "support_mesh_clients": "Collect EasyMesh client ap_name/signal (extra HTTP request per mesh AP each poll)",
           "support_dhcp_reservations": "Include DHCP reservations sensor and add/delete services",
           "support_serving_cells": "Include LTE serving cells sensors",
-          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
         }
       }
     }
@@ -49,7 +50,8 @@
           "support_mesh_clients": "Collect EasyMesh client ap_name/signal (extra HTTP request per mesh AP each poll)",
           "support_dhcp_reservations": "Include DHCP reservations sensor and add/delete services",
           "support_serving_cells": "Include LTE serving cells sensors",
-          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes"
+          "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
         }
       }
     }

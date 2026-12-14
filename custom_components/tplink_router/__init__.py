@@ -43,7 +43,7 @@ from .coordinator import (
     supports_access_control,
     supports_led_control,
 )
-from .device_tracker import MESH_ID_MARKER, resolve_via_device_id
+from .device_tracker import MESH_ID_MARKER, async_prune_unlisted_clients, resolve_via_device_id
 from .utils import validate_ipv4_address, validate_mac_address, is_retryable_error
 from .wifi_password import async_remove_change_store, collect_wifi_passwords
 from homeassistant.helpers import device_registry, entity_registry
@@ -360,6 +360,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     device_registry.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id, **coordinator.device_info_kwargs
     )
+
+    # Drop client entities outside the MAC allowlist before platforms restore them.
+    # A device is unlinked only when one of those entities belonged to it.
+    async_prune_unlisted_clients(hass, entry, coordinator)
 
     platforms = list(PLATFORMS)
     if not entry.data.get(CONF_SUPPORT_TRACKER, True):
