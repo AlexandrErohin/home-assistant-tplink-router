@@ -407,22 +407,22 @@
         "name": "Wi-Fi الضيوف 6G"
       },
       "wifi_24g": {
-        "name": "WIFI 2.4G"
+        "name": "Wi-Fi 2.4G"
       },
       "wifi_5g": {
-        "name": "WIFI 5G"
+        "name": "Wi-Fi 5G"
       },
       "wifi_6g": {
-        "name": "WIFI 6G"
+        "name": "Wi-Fi 6G"
       },
       "wifi_mlo_24g": {
-        "name": "WIFI MLO 2.4G"
+        "name": "Wi-Fi MLO 2.4G"
       },
       "wifi_mlo_5g": {
-        "name": "WIFI MLO 5G"
+        "name": "Wi-Fi MLO 5G"
       },
       "wifi_mlo_6g": {
-        "name": "WIFI MLO 6G"
+        "name": "Wi-Fi MLO 6G"
       },
       "iot_24g": {
         "name": "Wi-Fi IoT 2.4G"
