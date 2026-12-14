@@ -5,6 +5,7 @@
 ### Added
 
 - Arabic (`ar`) UI translations for config flow, options, services, and entity names ([#480](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/480))
+- Device page Delete removes a client the router no longer reports. The router, clients still in the host list, blocked clients, and mesh nodes from the last successful node list stay. After a failed mesh fetch, a satellite that still has a tracker stays until the next poll ([#229](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/229), [#414](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/414), [#479](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/479))
 
 ## [2.51.0] - 2026-12-12
 

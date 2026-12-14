@@ -140,6 +140,18 @@ async def test_refuses_mesh_satellite_after_failed_mesh_fetch(hass):
     assert await async_remove_config_entry_device(hass, entry, _mesh_device(hass, entry, SATELLITE_MAC)) is False
 
 
+async def test_allows_removing_mesh_satellite_absent_from_successful_fetch(hass):
+    # A successful list that no longer contains the satellite is authoritative.
+    # The leftover tracker must not keep the device forever.
+    coordinator = _coordinator(mesh_nodes=(ROUTER_MAC,))
+    entry = _add_entry(hass, coordinator)
+
+    assert await async_remove_config_entry_device(
+        hass, entry, _mesh_device(hass, entry, SATELLITE_MAC)
+    ) is True
+    _cancel_pending_reload(coordinator)
+
+
 async def test_refuses_client_the_router_currently_reports(hass):
     entry = _add_entry(hass, _coordinator())
 

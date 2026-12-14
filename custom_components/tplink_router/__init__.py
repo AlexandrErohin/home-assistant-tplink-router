@@ -483,7 +483,10 @@ async def async_remove_config_entry_device(
     macs = _device_macs(device_entry)
     if not macs or macs & _protected_macs(coordinator, config_entry):
         return False
-    if _is_mesh_node_device(hass, coordinator, device_entry):
+    # A non-empty mesh_nodes list is the last successful fetch, so a satellite
+    # missing from it can be deleted. An empty list is a failed fetch (or no
+    # mesh data yet): keep satellites that still have a tracker until the next poll.
+    if not coordinator.mesh_nodes and _is_mesh_node_device(hass, coordinator, device_entry):
         return False
     _schedule_reload_after_removal(hass, coordinator, config_entry.entry_id)
     return True
