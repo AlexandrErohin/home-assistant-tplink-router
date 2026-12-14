@@ -1,12 +1,18 @@
 # Changelog
 
-## [UNRELEASED]
+## [2.52.0] - 2026-12-14
 
 ### Added
 
 - Arabic (`ar`) UI translations for config flow, options, services, and entity names ([#480](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/480))
 - Device page Delete removes a client the router no longer reports. The router, clients still in the host list, blocked clients, and mesh nodes from the last successful node list stay. After a failed mesh fetch, a satellite that still has a tracker stays until the next poll ([#229](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/229), [#414](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/414), [#479](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/479))
 - Optional client MAC allowlist (`tracker_allowlist`). Leave it empty to create a device for every client. When it lists addresses, only those clients get a device tracker, Wi-Fi client diagnostic sensors, and a Blocked switch, and other client devices are removed on reload. A client on the blacklist keeps its Blocked switch. Use a stable MAC on this network, because a private or random address changes ([#472](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/472))
+- **EX:** `get_status()` fills `internet_status` (lowercased `connStatusV4`), `conn_type`, `wan_ipv6_enabled`, and `wan_ipv6_addr` from `DEV2_ADT_WAN`. `get_ipv6_status()` is implemented on the EX JSON act path (no longer inherits the MR `WAN_IP_CONN` list crash). IPv6 / `connType` use a separate probe latched by `_ipv6_support` so a missing IPv6 attr does not disable multi-WAN `serviceType` selection. Verified against EX520v field names ([#298](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/298), [#295](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/295)).
+
+### Fixed
+
+- **V1_11:** `authorize()` fetches the RSA public key on every login. These firmwares (Archer AXE75, AX55) generate a new key pair on boot, so a cached key made every later poll fail and counted toward the web UI lockout. Login errors now report a top-level `errorcode` plus `failureCount` / `attemptsAllowed` / `remainTime` when the firmware sends them ([#296](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/296)).
+- **SG:** over HTTPS, a firmware that rejects the encrypted login with `no such callback` and reports `SG CLS L1 STAGE2` / `EU CE RED` (Archer AX72 v1.0 1.4.5) switches that client to a plain form body. HTTP, and certified devices whose encrypted login succeeds, stay on `sign`/`data` ([#267](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/267)).
 
 ## [2.51.0] - 2026-12-12
 
