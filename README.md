@@ -8,7 +8,7 @@
 Home Assistant component for TP-Link and Mercusys routers administration based on the [TP-Link Router API](https://github.com/AlexandrErohin/TP-Link-Archer-C6U)
 
 > [!WARNING]
-> A new router firmware update breaks the compatibility. Please try [this fix](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/220#issuecomment-3396658175) 
+> A router firmware update can break the integration. First try [re-detecting the API client](#after-firmware-update). If that still fails, open an issue with the router model, hardware and firmware versions. 
 
 > [!WARNING]
 > Please temporarily disable the integration before accessing the router admin page. TP-Link admin page only allows one user at a time. This integration will log you out of the admin page every time it scans for updates (every 30s by default).
@@ -311,6 +311,18 @@ To do that:
 2. Search for `TP-Link Router`, and click on it.
 3. Click on `CONFIGURE`
 4. Edit the options you need and click `SUBMIT`
+
+### <a id="after-firmware-update">After a router firmware update</a>
+
+If the integration stops working after a firmware update (`Failed to set up`, `setup_retry`, authorize / RSA / ECC errors), a reload alone is not enough: the config entry keeps the previously stored API client class.
+
+1. Go to <b>Settings</b> → <b>Devices & services</b> → `TP-Link Router` → <b>Configure</b>.
+2. Click <b>Submit</b> without changing anything (or only fix host / password if needed).
+3. That re-runs auto-detection, writes the new client class and reloads the entry.
+
+Alternatively remove the integration entry, then add the router again. While the old entry still exists, Add aborts as already configured.
+
+If login still fails after that, the library may not support this firmware yet — open an issue with model, hardware and firmware versions (or try rolling the router firmware back when the vendor allows it).
 
 ## <a id="supports">Supported routers</a>
 - [TP-LINK routers](#tplink)

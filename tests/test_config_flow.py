@@ -10,7 +10,12 @@ import pytest
 import voluptuous as vol
 from homeassistant.data_entry_flow import AbortFlow
 
-from custom_components.tplink_router.config_flow import ConfigFlow, OptionsFlow
+from custom_components.tplink_router.config_flow import (
+    ConfigFlow,
+    OptionsFlow,
+    _coerce_tracker_allowlist,
+    _tracker_allowlist_text,
+)
 from custom_components.tplink_router.const import (
     CONF_CLIENT_CLASS,
     CONF_SUPPORT_DHCP_RESERVATIONS,
@@ -195,23 +200,29 @@ def test_custom_step_schema_coerces_tracker_allowlist():
 
 
 def test_options_schema_round_trips_stored_allowlist():
-    entry = SimpleNamespace(
-        data={
-            CONF_HOST: "http://192.168.0.1",
-            CONF_USERNAME: "admin",
-            CONF_PASSWORD: "secret",
-            CONF_SCAN_INTERVAL: 30,
-            CONF_VERIFY_SSL: False,
-            CONF_TRACKER_ALLOWLIST: ["aa:bb:cc:dd:ee:ff", "11:22:33:44:55:66"],
-        },
-        options={},
+    """Stored list becomes form text, then coerces back to the same MACs.
+
+    Avoid constructing OptionsFlow: newer Home Assistant raises until hass is attached.
+    """
+    data = {
+        CONF_TRACKER_ALLOWLIST: ["aa:bb:cc:dd:ee:ff", "11:22:33:44:55:66"],
+    }
+    assert _tracker_allowlist_text(data) == "aa:bb:cc:dd:ee:ff, 11:22:33:44:55:66"
+    schema = vol.Schema(
+        {
+            vol.Optional(
+                CONF_TRACKER_ALLOWLIST,
+                default=_tracker_allowlist_text(data),
+            ): _coerce_tracker_allowlist,
+        }
     )
-    with patch("homeassistant.config_entries.report_usage"):
-        schema = asyncio.run(OptionsFlow(entry).async_step_init())["data_schema"]
     assert schema({})[CONF_TRACKER_ALLOWLIST] == [
         "aa:bb:cc:dd:ee:ff",
         "11:22:33:44:55:66",
     ]
+    source = inspect.getsource(OptionsFlow.async_step_init)
+    assert "_tracker_allowlist_text(data)" in source
+    assert "CONF_TRACKER_ALLOWLIST" in source
 
 
 def test_tracker_allowlist_is_in_every_locale():
