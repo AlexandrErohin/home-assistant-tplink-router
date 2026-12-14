@@ -117,6 +117,8 @@ To find your device - Go to `Developer tools` and search for your MAC address - 
 
 Each tracked client gets a device entry linked by MAC (so it can merge with devices from other integrations). Enable "Nest each tracked client under the router device" in the integration options if you also want those client devices nested under the router via `via_device_id`; it's off by default. Turning the option off later does not delete already-created device-registry entries — remove them manually in Devices if you no longer want them.
 
+Optional client MAC allowlist (empty by default) creates a client device, Wi‑Fi client diagnostics and a Blocked switch only for the listed addresses. Leave it empty to track every client. After you save a non-empty list, other client devices from this integration are removed on reload. A client already on the Access Control blacklist keeps its Blocked switch so you can unblock it. Mesh nodes and the router itself are not filtered. Use a stable MAC on this network: a private or random address will change and fall out of the list.
+
 It will also fire Home Assistant event when a device connects to router
 
 ### Services
@@ -295,9 +297,10 @@ You may edit configuration data like:
 9. Include support for VPN server/client (enable/disable VPN status polling and related VPN entities)
 10. Include device trackers (disable for non-AP routers to avoid duplicate entries)
 11. Nest each tracked client under the router device (off by default; clients always get a MAC-linked device; disabling later does not remove already-created device cards)
-12. Include DHCP reservations sensor and add/delete services (default on)
-13. Include LTE serving cells sensors (default on; disable to skip probing/polling on routers without this feature)
-14. Read Wi-Fi network names and passwords (default off) — adds the Wi-Fi password sensors above
+12. Client MAC allowlist (empty = every client) — only listed MACs get a client device, Wi‑Fi client diagnostics and a Blocked switch; other client devices from this integration are removed on reload; a blacklisted client keeps its Blocked switch; use a stable MAC on this network
+13. Include DHCP reservations sensor and add/delete services (default on)
+14. Include LTE serving cells sensors (default on; disable to skip probing/polling on routers without this feature)
+15. Read Wi-Fi network names and passwords (default off) — adds the Wi-Fi password sensors above
 
 Transient poll failures (timeouts, dropped connections, session expiry) are retried automatically. Authorization failures (wrong password / HTTP 401) are not retried. A failing SMS mailbox fetch does not fail the whole update.
 An unreachable router during setup fails only that config entry (`Failed to set up`) and does not block other TP-Link Router entries.
