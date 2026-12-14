@@ -1,0 +1,479 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "إعداد التكامل",
+        "data": {
+          "host": "المضيف",
+          "username": "اسم الدخول",
+          "password": "كلمة المرور",
+          "scan_interval": "فاصل الفحص للتحديثات بالثواني",
+          "scan_retries": "عدد المحاولات لكل تحديث للبيانات",
+          "scan_backoff": "الثواني بين المحاولات",
+          "scan_pause": "الدقائق قبل إعادة تفعيل جلب البيانات تلقائيًا (0 = أبدًا)",
+          "offline_timeout": "الثواني التي يبقى فيها الجهاز المفقود 'home' قبل أن يصبح غير متصل (0 = فورًا)",
+          "verify_ssl": "التحقق من SSL لاتصال https"
+        }
+      },
+      "custom": {
+        "description": "التخصيص الوظيفي",
+        "data": {
+          "support_vpn": "تضمين دعم خادم VPN وعميله",
+          "support_tracker": "تضمين متتبعات الأجهزة (عطّلها في أجهزة الراوتر التي ليست نقاط وصول لتجنّب التكرار)",
+          "tracker_as_device": "وضع كل عميل متتبَّع تحت جهاز الراوتر (معطّل افتراضيًا؛ يحصل العملاء دائمًا على جهاز مرتبط بعنوان MAC)",
+          "support_mesh_clients": "جمع ap_name/الإشارة لعملاء EasyMesh (طلب HTTP إضافي لكل نقطة وصول Mesh في كل استطلاع)",
+          "support_dhcp_reservations": "تضمين مستشعر حجوزات DHCP وخدمات الإضافة/الحذف",
+          "support_serving_cells": "تضمين مستشعرات خلايا LTE المخدِّمة",
+          "support_wifi_passwords": "قراءة أسماء شبكات Wi-Fi وكلمات مرورها (الرئيسية، الضيوف، IoT) كل ~5 دقائق"
+        }
+      }
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "description": "تعديل معلمات الراوتر.",
+        "data": {
+          "host": "المضيف",
+          "username": "اسم الدخول",
+          "password": "كلمة المرور",
+          "scan_interval": "فاصل الفحص للتحديثات بالثواني",
+          "scan_retries": "عدد المحاولات لكل تحديث للبيانات",
+          "scan_backoff": "الثواني بين المحاولات",
+          "scan_pause": "الدقائق قبل إعادة تفعيل جلب البيانات تلقائيًا (0 = أبدًا)",
+          "offline_timeout": "الثواني التي يبقى فيها الجهاز المفقود 'home' قبل أن يصبح غير متصل (0 = فورًا)",
+          "verify_ssl": "التحقق من SSL لاتصال https",
+          "support_vpn": "تضمين دعم خادم VPN وعميله",
+          "support_tracker": "تضمين متتبعات الأجهزة (عطّلها في أجهزة الراوتر التي ليست نقاط وصول لتجنّب التكرار)",
+          "tracker_as_device": "وضع كل عميل متتبَّع تحت جهاز الراوتر (معطّل افتراضيًا؛ يحصل العملاء دائمًا على جهاز مرتبط بعنوان MAC)",
+          "support_mesh_clients": "جمع ap_name/الإشارة لعملاء EasyMesh (طلب HTTP إضافي لكل نقطة وصول Mesh في كل استطلاع)",
+          "support_dhcp_reservations": "تضمين مستشعر حجوزات DHCP وخدمات الإضافة/الحذف",
+          "support_serving_cells": "تضمين مستشعرات خلايا LTE المخدِّمة",
+          "support_wifi_passwords": "قراءة أسماء شبكات Wi-Fi وكلمات مرورها (الرئيسية، الضيوف، IoT) كل ~5 دقائق"
+        }
+      }
+    }
+  },
+  "services": {
+    "send_sms": {
+      "name": "إرسال رسالة SMS",
+      "description": "إرسال رسالة SMS",
+      "fields": {
+        "number": {
+          "name": "الهاتف",
+          "description": "رقم الهاتف"
+        },
+        "text": {
+          "name": "الرسالة",
+          "description": "النص"
+        },
+        "device": {
+          "name": "الراوتر",
+          "description": "اختر راوتر TP-Link لإرسال الرسالة"
+        }
+      }
+    },
+    "add_reservation": {
+      "name": "إضافة حجز DHCP",
+      "description": "حجز عنوان IPv4 ثابت لجهاز على الراوتر.",
+      "fields": {
+        "device": {
+          "name": "الراوتر",
+          "description": "اختر راوتر TP-Link"
+        },
+        "mac": {
+          "name": "عنوان MAC",
+          "description": "عنوان MAC للجهاز (بنقطتين أو شرطات أو أرقام ست عشرية متصلة)"
+        },
+        "ip": {
+          "name": "عنوان IP",
+          "description": "عنوان IPv4 الثابت المراد تعيينه"
+        },
+        "comment": {
+          "name": "الوصف",
+          "description": "اسم الجهاز أو تعليق (اختياري)"
+        },
+        "enable": {
+          "name": "مفعّل",
+          "description": "تفعيل هذا الحجز أو تعطيله"
+        }
+      }
+    },
+    "delete_reservation": {
+      "name": "حذف حجز DHCP",
+      "description": "إزالة حجز عنوان IPv4 ثابت من الراوتر.",
+      "fields": {
+        "device": {
+          "name": "الراوتر",
+          "description": "اختر راوتر TP-Link"
+        },
+        "mac": {
+          "name": "عنوان MAC",
+          "description": "عنوان MAC للحجز المراد حذفه"
+        }
+      }
+    },
+    "block_device": {
+      "name": "حظر جهاز",
+      "description": "إضافة جهاز إلى القائمة السوداء للتحكم في الوصول في الراوتر. لا يشغّل التحكم في الوصول ولا يغيّر وضعه.",
+      "fields": {
+        "device": {
+          "name": "الراوتر",
+          "description": "اختر راوتر TP-Link"
+        },
+        "mac": {
+          "name": "عنوان MAC",
+          "description": "عنوان MAC للجهاز (بنقطتين أو شرطات أو أرقام ست عشرية متصلة)"
+        },
+        "name": {
+          "name": "الاسم",
+          "description": "اسم اختياري يُحفظ مع إدخال القائمة السوداء"
+        }
+      }
+    },
+    "unblock_device": {
+      "name": "إلغاء حظر جهاز",
+      "description": "إزالة جهاز من القائمة السوداء للتحكم في الوصول في الراوتر.",
+      "fields": {
+        "device": {
+          "name": "الراوتر",
+          "description": "اختر راوتر TP-Link"
+        },
+        "mac": {
+          "name": "عنوان MAC",
+          "description": "عنوان MAC للجهاز المراد إلغاء حظره"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "guest_wifi_clients_total": {
+        "name": "إجمالي عملاء Wi-Fi الضيوف"
+      },
+      "wifi_clients_total": {
+        "name": "إجمالي عملاء Wi-Fi الرئيسية"
+      },
+      "wired_clients_total": {
+        "name": "إجمالي العملاء السلكيين"
+      },
+      "iot_clients_total": {
+        "name": "إجمالي عملاء IoT"
+      },
+      "clients_total": {
+        "name": "إجمالي العملاء"
+      },
+      "cpu_used": {
+        "name": "استخدام المعالج"
+      },
+      "memory_used": {
+        "name": "استخدام الذاكرة"
+      },
+      "conn_type": {
+        "name": "نوع الاتصال"
+      },
+      "wan_ipv4_uptime": {
+        "name": "مدة تشغيل WAN"
+      },
+      "wan_ipv4_addr": {
+        "name": "عنوان WAN IPv4"
+      },
+      "lan_ipv4_addr": {
+        "name": "عنوان LAN IPv4"
+      },
+      "wan_ipv6_enabled": {
+        "name": "تفعيل WAN IPv6"
+      },
+      "wan_ipv6_addr": {
+        "name": "عنوان WAN IPv6"
+      },
+      "internet_status": {
+        "name": "حالة الإنترنت"
+      },
+      "lte_enabled": {
+        "name": "تفعيل LTE"
+      },
+      "lte_connect_status": {
+        "name": "حالة اتصال LTE"
+      },
+      "lte_network_type": {
+        "name": "نوع شبكة LTE"
+      },
+      "lte_network_type_info": {
+        "name": "معلومات نوع شبكة LTE"
+      },
+      "lte_sim_status": {
+        "name": "حالة شريحة LTE"
+      },
+      "lte_sim_status_info": {
+        "name": "معلومات حالة شريحة LTE"
+      },
+      "lte_total_statistics": {
+        "name": "إحصاءات LTE الإجمالية"
+      },
+      "lte_cur_rx_speed": {
+        "name": "سرعة الاستقبال الحالية لـ LTE"
+      },
+      "lte_cur_tx_speed": {
+        "name": "سرعة الإرسال الحالية لـ LTE"
+      },
+      "lte_sms_unread_count": {
+        "name": "رسائل SMS غير المقروءة"
+      },
+      "lte_sig_level": {
+        "name": "مستوى إشارة LTE"
+      },
+      "lte_rsrp": {
+        "name": "LTE RSRP"
+      },
+      "lte_rsrq": {
+        "name": "LTE RSRQ"
+      },
+      "lte_snr": {
+        "name": "LTE SNR"
+      },
+      "lte_isp_name": {
+        "name": "اسم مزوّد خدمة LTE"
+      },
+      "cell_active_bands": {
+        "name": "النطاقات النشطة"
+      },
+      "cell_nr_band": {
+        "name": "نطاق NR"
+      },
+      "cell_nr_arfcn": {
+        "name": "NR-ARFCN"
+      },
+      "cell_nr_dl_bandwidth": {
+        "name": "عرض نطاق التنزيل NR"
+      },
+      "cell_nr_dl_freq": {
+        "name": "تردد التنزيل NR"
+      },
+      "cell_nr_dl_mod": {
+        "name": "تعديل التنزيل NR"
+      },
+      "cell_nr_ul_mod": {
+        "name": "تعديل الرفع NR"
+      },
+      "cell_nr_cqi": {
+        "name": "NR CQI"
+      },
+      "cell_nr_ri": {
+        "name": "NR RI"
+      },
+      "cell_nr_num_rbs": {
+        "name": "كتل موارد NR"
+      },
+      "cell_lte_anchor_band": {
+        "name": "نطاق الارتكاز LTE"
+      },
+      "cell_lte_anchor_arfcn": {
+        "name": "LTE Anchor E-ARFCN"
+      },
+      "cell_lte_anchor_dl_bandwidth": {
+        "name": "عرض نطاق التنزيل لارتكاز LTE"
+      },
+      "cell_lte_anchor_dl_freq": {
+        "name": "تردد التنزيل لارتكاز LTE"
+      },
+      "cell_lte_anchor_rsrp": {
+        "name": "LTE Anchor RSRP"
+      },
+      "cell_lte_anchor_rsrq": {
+        "name": "LTE Anchor RSRQ"
+      },
+      "cell_lte_ca_band": {
+        "name": "نطاق LTE CA"
+      },
+      "cell_lte_ca_arfcn": {
+        "name": "LTE CA E-ARFCN"
+      },
+      "cell_lte_ca_dl_bandwidth": {
+        "name": "عرض نطاق التنزيل LTE CA"
+      },
+      "cell_lte_ca_dl_freq": {
+        "name": "تردد التنزيل LTE CA"
+      },
+      "cell_lte_ca_rsrp": {
+        "name": "LTE CA RSRP"
+      },
+      "cell_lte_ca_rsrq": {
+        "name": "LTE CA RSRQ"
+      },
+      "openvpn_clients_total": {
+        "name": "إجمالي عملاء OpenVPN"
+      },
+      "pptpvpn_clients_total": {
+        "name": "إجمالي عملاء PPTP"
+      },
+      "dhcp_reservations": {
+        "name": "حجوزات DHCP"
+      },
+      "mesh_signal_2g": {
+        "name": "إشارة الربط الخلفي 2.4GHz"
+      },
+      "mesh_signal_5g": {
+        "name": "إشارة الربط الخلفي 5GHz"
+      },
+      "mesh_rx_rate_2g": {
+        "name": "معدل استقبال الربط الخلفي 2.4GHz"
+      },
+      "mesh_tx_rate_2g": {
+        "name": "معدل إرسال الربط الخلفي 2.4GHz"
+      },
+      "mesh_rx_rate_5g": {
+        "name": "معدل استقبال الربط الخلفي 5GHz"
+      },
+      "mesh_tx_rate_5g": {
+        "name": "معدل إرسال الربط الخلفي 5GHz"
+      },
+      "mesh_internet_status": {
+        "name": "حالة الإنترنت"
+      },
+      "repeater_2g_rx_rate": {
+        "name": "معدل استقبال المكرِّر 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "معدل إرسال المكرِّر 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "معدل استقبال المكرِّر 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "معدل إرسال المكرِّر 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "إشارة المكرِّر 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "إشارة المكرِّر 5GHz"
+      },
+      "wifi_clients": {
+        "name": "عملاء Wi-Fi"
+      },
+      "wifi_client_band": {
+        "name": "نطاق Wi-Fi"
+      },
+      "wifi_client_rx_rate": {
+        "name": "معدل ارتباط الاستقبال Wi-Fi"
+      },
+      "wifi_client_tx_rate": {
+        "name": "معدل ارتباط الإرسال Wi-Fi"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "الحزم المرسلة"
+      },
+      "wifi_client_packets_received": {
+        "name": "الحزم المستلمة"
+      },
+      "wifi_client_online_time": {
+        "name": "مدة الاتصال"
+      },
+      "port_link_speed": {
+        "name": "سرعة ارتباط المنفذ {port}"
+      },
+      "wifi_password": {
+        "name": "كلمة مرور Wi-Fi {network}",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "كلمة المرور"
+          },
+          "wifi_qr": {
+            "name": "رمز QR لـ Wi-Fi"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "port_connectivity": {
+        "name": "اتصال المنفذ {port}"
+      }
+    },
+    "switch": {
+      "wifi_guest_24g": {
+        "name": "Wi-Fi الضيوف 2.4G"
+      },
+      "wifi_guest_5g": {
+        "name": "Wi-Fi الضيوف 5G"
+      },
+      "wifi_guest_6g": {
+        "name": "Wi-Fi الضيوف 6G"
+      },
+      "wifi_24g": {
+        "name": "WIFI 2.4G"
+      },
+      "wifi_5g": {
+        "name": "WIFI 5G"
+      },
+      "wifi_6g": {
+        "name": "WIFI 6G"
+      },
+      "wifi_mlo_24g": {
+        "name": "WIFI MLO 2.4G"
+      },
+      "wifi_mlo_5g": {
+        "name": "WIFI MLO 5G"
+      },
+      "wifi_mlo_6g": {
+        "name": "WIFI MLO 6G"
+      },
+      "iot_24g": {
+        "name": "Wi-Fi IoT 2.4G"
+      },
+      "iot_5g": {
+        "name": "Wi-Fi IoT 5G"
+      },
+      "iot_6g": {
+        "name": "Wi-Fi IoT 6G"
+      },
+      "openvpn": {
+        "name": "خادم VPN - OpenVPN"
+      },
+      "pptpvpn": {
+        "name": "خادم VPN - PPTP"
+      },
+      "ipsec": {
+        "name": "خادم VPN - IPSec"
+      },
+      "vpn_client": {
+        "name": "عميل VPN"
+      },
+      "lan_ipv4_dhcp_enable": {
+        "name": "خادم DHCP لـ LAN IPv4"
+      },
+      "ewan_connect": {
+        "name": "اتصال E-WAN"
+      },
+      "access_control": {
+        "name": "التحكم في الوصول"
+      },
+      "led": {
+        "name": "LED"
+      },
+      "scanning": {
+        "name": "جلب بيانات الراوتر"
+      },
+      "blocked": {
+        "name": "محظور"
+      },
+      "vpn_server": {
+        "name": "خادم VPN {name}"
+      },
+      "vpn_device": {
+        "name": "توجيه VPN {name}"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "إعادة التشغيل"
+      }
+    }
+  }
+}
