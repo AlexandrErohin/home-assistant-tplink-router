@@ -53,11 +53,11 @@ def _tracker_allowlist_text(data: dict[str, Any]) -> str:
     return ", ".join(str(item) for item in stored)
 
 
-def _coerce_tracker_allowlist(value: Any) -> list[str]:
-    try:
-        return parse_tracker_allowlist(value)
-    except ValueError as err:
-        raise vol.Invalid(str(err)) from err
+def _parse_tracker_allowlist_field(user_input: dict[str, Any]) -> None:
+    """Replace the form string with a normalized MAC list in place."""
+    user_input[CONF_TRACKER_ALLOWLIST] = parse_tracker_allowlist(
+        user_input.get(CONF_TRACKER_ALLOWLIST)
+    )
 
 
 def _user_schema(data: dict[str, Any] | None = None) -> vol.Schema:
@@ -144,9 +144,16 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     async def async_step_custom(self, user_input=None):
         """Handle functional customization options after a successful auth."""
+        errors = {}
         if user_input is not None:
-            data = {**self.data_initial, **user_input}
-            return self.async_create_entry(title=data[CONF_HOST], data=data)
+            try:
+                _parse_tracker_allowlist_field(user_input)
+            except ValueError:
+                self.data_initial = {**self.data_initial, **user_input}
+                errors[CONF_TRACKER_ALLOWLIST] = "invalid_mac"
+            else:
+                data = {**self.data_initial, **user_input}
+                return self.async_create_entry(title=data[CONF_HOST], data=data)
 
         return self.async_show_form(
             step_id="custom",
@@ -183,10 +190,11 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     vol.Optional(
                         CONF_TRACKER_ALLOWLIST,
                         default=_tracker_allowlist_text(self.data_initial),
-                    ): _coerce_tracker_allowlist,
+                    ): cv.string,
                 },
                 extra=vol.ALLOW_EXTRA,
             ),
+            errors=errors,
         )
 
     @staticmethod
@@ -203,25 +211,30 @@ class OptionsFlow(config_entries.OptionsFlowWithConfigEntry):
 
         if user_input is not None:
             try:
-                router = await TPLinkRouterCoordinator.get_client(
-                    hass=self.hass,
-                    host=user_input[CONF_HOST],
-                    password=user_input[CONF_PASSWORD],
-                    username=user_input[CONF_USERNAME],
-                    logger=_LOGGER,
-                    verify_ssl=user_input[CONF_VERIFY_SSL],
-                )
-                await self.hass.async_add_executor_job(
-                    TPLinkRouterCoordinator.request, router, router.get_status
-                )
-                user_input[CONF_CLIENT_CLASS] = router.__class__.__name__
-                self.hass.config_entries.async_update_entry(self.config_entry, data=user_input)
-                return self.async_create_entry(title=user_input[CONF_HOST], data=user_input)
-            except AbortFlow:
-                raise
-            except Exception as error:
-                _LOGGER.error("TplinkRouter Integration Exception - %s", error)
-                errors["base"] = str(error)
+                _parse_tracker_allowlist_field(user_input)
+            except ValueError:
+                errors[CONF_TRACKER_ALLOWLIST] = "invalid_mac"
+            else:
+                try:
+                    router = await TPLinkRouterCoordinator.get_client(
+                        hass=self.hass,
+                        host=user_input[CONF_HOST],
+                        password=user_input[CONF_PASSWORD],
+                        username=user_input[CONF_USERNAME],
+                        logger=_LOGGER,
+                        verify_ssl=user_input[CONF_VERIFY_SSL],
+                    )
+                    await self.hass.async_add_executor_job(
+                        TPLinkRouterCoordinator.request, router, router.get_status
+                    )
+                    user_input[CONF_CLIENT_CLASS] = router.__class__.__name__
+                    self.hass.config_entries.async_update_entry(self.config_entry, data=user_input)
+                    return self.async_create_entry(title=user_input[CONF_HOST], data=user_input)
+                except AbortFlow:
+                    raise
+                except Exception as error:
+                    _LOGGER.error("TplinkRouter Integration Exception - %s", error)
+                    errors["base"] = str(error)
 
         data_schema = vol.Schema(
             {
@@ -270,7 +283,7 @@ class OptionsFlow(config_entries.OptionsFlowWithConfigEntry):
                 vol.Optional(
                     CONF_TRACKER_ALLOWLIST,
                     default=_tracker_allowlist_text(data),
-                ): _coerce_tracker_allowlist,
+                ): cv.string,
             },
             extra=vol.ALLOW_EXTRA
         )

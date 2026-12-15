@@ -1,5 +1,11 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Fixed
+
+- Config and options flows no longer crash with `ValueError: unable to serialize schema` before the customization panel. `tracker_allowlist` is a normal string field; MAC parsing runs after submit ([#482](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/482))
+
 ## [2.52.0] - 2026-12-14
 
 ### Added

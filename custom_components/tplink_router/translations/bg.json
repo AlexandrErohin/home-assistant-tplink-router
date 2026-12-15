@@ -1,5 +1,8 @@
 {
   "config": {
+    "error": {
+      "invalid_mac": "Enter valid MAC addresses separated by commas or spaces, or leave the field empty."
+    },
     "step": {
       "user": {
         "description": "Конфигурация на интеграцията",
@@ -31,6 +34,9 @@
     }
   },
   "options": {
+    "error": {
+      "invalid_mac": "Enter valid MAC addresses separated by commas or spaces, or leave the field empty."
+    },
     "step": {
       "init": {
         "description": "Редактиране на параметрите за рутера.",

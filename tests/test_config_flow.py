@@ -8,12 +8,13 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 import voluptuous as vol
+import voluptuous_serialize
 from homeassistant.data_entry_flow import AbortFlow
+from homeassistant.helpers import config_validation as cv
 
 from custom_components.tplink_router.config_flow import (
     ConfigFlow,
     OptionsFlow,
-    _coerce_tracker_allowlist,
     _tracker_allowlist_text,
 )
 from custom_components.tplink_router.const import (
@@ -62,15 +63,19 @@ def _flow():
     return flow
 
 
+def _schema_field_names(schema: vol.Schema) -> list[str]:
+    return [
+        key.schema if hasattr(key, "schema") else key
+        for key in schema.schema
+    ]
+
+
 def test_user_step_shows_form_without_input():
     flow = _flow()
     result = asyncio.run(flow.async_step_user())
     assert result["type"] == "form"
     assert result["step_id"] == "user"
-    schema_keys = [
-        key.schema if hasattr(key, "schema") else key
-        for key in result["data_schema"].schema
-    ]
+    schema_keys = _schema_field_names(result["data_schema"])
     assert CONF_USERNAME in schema_keys
     assert schema_keys.index(CONF_USERNAME) < schema_keys.index(CONF_PASSWORD)
     assert CONF_SUPPORT_VPN not in result["data_schema"].schema
@@ -98,10 +103,7 @@ def test_user_step_success_validates_then_shows_custom():
     assert result["type"] == "form"
     assert result["step_id"] == "custom"
     assert flow.data_initial[CONF_CLIENT_CLASS] == "MockRouter"
-    schema_keys = {
-        key.schema if hasattr(key, "schema") else key
-        for key in result["data_schema"].schema
-    }
+    schema_keys = set(_schema_field_names(result["data_schema"]))
     assert CONF_SUPPORT_VPN in schema_keys
     assert CONF_TRACKER_AS_DEVICE in schema_keys
     assert CONF_SUPPORT_MESH_CLIENTS in schema_keys
@@ -174,6 +176,7 @@ def test_custom_step_creates_entry_with_merged_options():
     assert result["data"][CONF_SUPPORT_DHCP_RESERVATIONS] is False
     assert result["data"][CONF_SUPPORT_SERVING_CELLS] is False
     assert result["data"][CONF_CLIENT_CLASS] == "MockRouter"
+    assert result["data"][CONF_TRACKER_ALLOWLIST] == []
 
 
 def test_options_flow_reads_mesh_clients_default_from_entry_data():
@@ -183,24 +186,73 @@ def test_options_flow_reads_mesh_clients_default_from_entry_data():
     assert "self.data_initial.get(CONF_SUPPORT_MESH_CLIENTS" not in source
 
 
-def test_custom_step_schema_coerces_tracker_allowlist():
+def test_custom_step_schema_serializes_tracker_allowlist_as_string():
     flow = _flow()
     flow.data_initial = {}
     schema = asyncio.run(flow.async_step_custom())["data_schema"]
-    assert schema({})[CONF_TRACKER_ALLOWLIST] == []
-    parsed = schema({
-        CONF_TRACKER_ALLOWLIST: "aa-bb-cc-dd-ee-ff, 11:22:33:44:55:66 AA-BB-CC-DD-EE-FF",
-    })
-    assert parsed[CONF_TRACKER_ALLOWLIST] == [
+    serialized = voluptuous_serialize.convert(schema, custom_serializer=cv.custom_serializer)
+    allowlist = next(field for field in serialized if field["name"] == CONF_TRACKER_ALLOWLIST)
+    assert allowlist["type"] == "string"
+    assert allowlist["default"] == ""
+    assert schema({})[CONF_TRACKER_ALLOWLIST] == ""
+
+
+def test_custom_step_parses_tracker_allowlist_on_submit():
+    flow = _flow()
+    flow.data_initial = {
+        **_user_input(),
+        CONF_CLIENT_CLASS: "MockRouter",
+    }
+    result = asyncio.run(
+        flow.async_step_custom(
+            {
+                CONF_SUPPORT_VPN: True,
+                CONF_SUPPORT_TRACKER: True,
+                CONF_TRACKER_AS_DEVICE: False,
+                CONF_SUPPORT_MESH_CLIENTS: False,
+                CONF_SUPPORT_DHCP_RESERVATIONS: True,
+                CONF_SUPPORT_SERVING_CELLS: False,
+                CONF_TRACKER_ALLOWLIST: (
+                    "aa-bb-cc-dd-ee-ff, 11:22:33:44:55:66 AA-BB-CC-DD-EE-FF"
+                ),
+            }
+        )
+    )
+    assert result["type"] == "create_entry"
+    assert result["data"][CONF_TRACKER_ALLOWLIST] == [
         "aa:bb:cc:dd:ee:ff",
         "11:22:33:44:55:66",
     ]
-    with pytest.raises(vol.Invalid):
-        schema({CONF_TRACKER_ALLOWLIST: "not-a-mac"})
+
+
+def test_custom_step_rejects_invalid_tracker_allowlist():
+    flow = _flow()
+    flow.data_initial = {
+        **_user_input(),
+        CONF_CLIENT_CLASS: "MockRouter",
+    }
+    result = asyncio.run(
+        flow.async_step_custom(
+            {
+                CONF_SUPPORT_VPN: True,
+                CONF_SUPPORT_TRACKER: True,
+                CONF_TRACKER_AS_DEVICE: False,
+                CONF_SUPPORT_MESH_CLIENTS: False,
+                CONF_SUPPORT_DHCP_RESERVATIONS: True,
+                CONF_SUPPORT_SERVING_CELLS: False,
+                CONF_TRACKER_ALLOWLIST: "not-a-mac",
+            }
+        )
+    )
+    assert result["type"] == "form"
+    assert result["step_id"] == "custom"
+    assert result["errors"][CONF_TRACKER_ALLOWLIST] == "invalid_mac"
+    assert flow.data_initial[CONF_TRACKER_ALLOWLIST] == "not-a-mac"
+    assert _tracker_allowlist_text(flow.data_initial) == "not-a-mac"
 
 
 def test_options_schema_round_trips_stored_allowlist():
-    """Stored list becomes form text, then coerces back to the same MACs.
+    """Stored list becomes form text; schema stays serializable string field.
 
     Avoid constructing OptionsFlow: newer Home Assistant raises until hass is attached.
     """
@@ -213,16 +265,17 @@ def test_options_schema_round_trips_stored_allowlist():
             vol.Optional(
                 CONF_TRACKER_ALLOWLIST,
                 default=_tracker_allowlist_text(data),
-            ): _coerce_tracker_allowlist,
+            ): cv.string,
         }
     )
-    assert schema({})[CONF_TRACKER_ALLOWLIST] == [
-        "aa:bb:cc:dd:ee:ff",
-        "11:22:33:44:55:66",
-    ]
+    assert schema({})[CONF_TRACKER_ALLOWLIST] == "aa:bb:cc:dd:ee:ff, 11:22:33:44:55:66"
+    serialized = voluptuous_serialize.convert(schema, custom_serializer=cv.custom_serializer)
+    assert serialized[0]["type"] == "string"
     source = inspect.getsource(OptionsFlow.async_step_init)
     assert "_tracker_allowlist_text(data)" in source
     assert "CONF_TRACKER_ALLOWLIST" in source
+    assert "_parse_tracker_allowlist_field(user_input)" in source
+    assert "cv.string" in source
 
 
 def test_tracker_allowlist_is_in_every_locale():
@@ -239,3 +292,6 @@ def test_tracker_allowlist_is_in_every_locale():
         options = data["options"]["step"]["init"]["data"]["tracker_allowlist"]
         assert custom
         assert custom == options
+        assert data["config"]["error"]["invalid_mac"]
+        assert data["options"]["error"]["invalid_mac"]
+        assert data["config"]["error"]["invalid_mac"] == data["options"]["error"]["invalid_mac"]
