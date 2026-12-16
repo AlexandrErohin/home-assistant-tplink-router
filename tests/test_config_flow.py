@@ -6,9 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
+import probatio
 import pytest
 import voluptuous as vol
-import voluptuous_serialize
 from homeassistant.data_entry_flow import AbortFlow
 from homeassistant.helpers import config_validation as cv
 
@@ -190,7 +190,7 @@ def test_custom_step_schema_serializes_tracker_allowlist_as_string():
     flow = _flow()
     flow.data_initial = {}
     schema = asyncio.run(flow.async_step_custom())["data_schema"]
-    serialized = voluptuous_serialize.convert(schema, custom_serializer=cv.custom_serializer)
+    serialized = probatio.to_field_list(schema, custom_serializer=cv.custom_serializer)
     allowlist = next(field for field in serialized if field["name"] == CONF_TRACKER_ALLOWLIST)
     assert allowlist["type"] == "string"
     assert allowlist["default"] == ""
@@ -269,7 +269,7 @@ def test_options_schema_round_trips_stored_allowlist():
         }
     )
     assert schema({})[CONF_TRACKER_ALLOWLIST] == "aa:bb:cc:dd:ee:ff, 11:22:33:44:55:66"
-    serialized = voluptuous_serialize.convert(schema, custom_serializer=cv.custom_serializer)
+    serialized = probatio.to_field_list(schema, custom_serializer=cv.custom_serializer)
     assert serialized[0]["type"] == "string"
     source = inspect.getsource(OptionsFlow.async_step_init)
     assert "_tracker_allowlist_text(data)" in source
