@@ -1,6 +1,6 @@
 # Tp-Link router integration for Home Assistant (supports also Mercusys router)
 [![version](https://img.shields.io/github/manifest-json/v/AlexandrErohin/home-assistant-tplink-router?filename=custom_components%2Ftplink_router%2Fmanifest.json&color=slateblue)](https://github.com/AlexandrErohin/home-assistant-tplink-router/releases/latest)
-[![HACS](https://img.shields.io/badge/HACS-Default-orange.svg?logo=HomeAssistantCommunityStore&logoColor=white)](https://github.com/hacs/integration)
+[![Marketplace](https://img.shields.io/badge/Marketplace-Default-orange.svg?logo=HomeAssistantCommunityStore&logoColor=white)](https://www.home-assistant.io/integrations/marketplace/)
 [![Community Forum](https://img.shields.io/static/v1.svg?label=Community&message=Forum&color=41bdf5&logo=HomeAssistant&logoColor=white)](https://community.home-assistant.io/t/custom-component-tp-link-router-integration)
 ![Stars](https://img.shields.io/github/stars/AlexandrErohin/home-assistant-tplink-router?style=social)
 ![Downloads](https://img.shields.io/github/downloads/AlexandrErohin/home-assistant-tplink-router/total)
@@ -15,7 +15,21 @@ Home Assistant component for TP-Link and Mercusys routers administration based o
 
 See [Supported routers](#supports)
 
-<img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/sensors.png" width="48%"> <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/switches.png" width="48%">
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/sensors.jpg" alt="Flightradar24 map card" width="100%">
+    </td>
+    <td width="50%" valign="top">
+      <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/configuration.jpg" alt="Flightradar24 tracking card" width="100%">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/diagnostic.jpg" alt="Flightradar24 sensors" width="100%">
+    </td>
+  </tr>
+</table>
 
 ## Components
 ### Events
@@ -226,13 +240,19 @@ You can get the ID from the URL when you visit the tplink device page
 
 ## Installation
 
-### HACS (recommended)
+### Marketplace (recommended)
 
-Have [HACS](https://hacs.xyz/) installed, this will allow you to update easily.
+Starting with Home Assistant 2026.11, the Home Assistant Community Store (HACS) is built into Home Assistant as the [Marketplace](https://www.home-assistant.io/integrations/marketplace/). Nothing needs to be downloaded or installed first. On earlier Home Assistant versions, the same store is still provided by [HACS](https://hacs.xyz/), which must be installed first, or the integration can be installed [manually](#manual).
 
-<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=AlexandrErohin&repository=home-assistant-tplink-router&category=integration" target="_blank"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Home Assistant Community Store." /></a>
+Installing via the Marketplace (or HACS) is recommended because it tracks new releases and shows them in the Home Assistant Updates dashboard.
 
-or go to <b>Hacs</b> and search for `TP-Link Router`.
+<a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=AlexandrErohin&repository=home-assistant-tplink-router&category=integration" target="_blank"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open a repository inside the Marketplace." /></a>
+
+Or install from the UI:
+
+1. Go to <b>Settings</b> → <b>Marketplace</b> (on Home Assistant 2026.10 or older: open <b>HACS</b>).
+2. Search for `TP-Link Router` and open it.
+3. Click <b>Install</b> (or <b>Download</b> in HACS), then restart Home Assistant if prompted.
 
 ### Manual
 
@@ -245,7 +265,16 @@ TP-Link Router is configured via the GUI. See [the HA docs](https://www.home-ass
 
 The default data is preset already.
 
-<img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/config_flow.png" width="48%">
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/config_flow_step_1.jpg" alt="Flightradar24 map card" width="100%">
+    </td>
+    <td width="50%" valign="top">
+      <img src="https://raw.githubusercontent.com/AlexandrErohin/home-assistant-tplink-router/master/docs/media/config_flow_step_2.jpg" alt="Flightradar24 tracking card" width="100%">
+    </td>
+  </tr>
+</table>
 
 1. Go to the <b>Settings</b>-><b>Devices & services</b>.
 2. Click on `+ ADD INTEGRATION`, search for `TP-Link Router`.
