@@ -1355,4 +1355,5 @@ class TPLinkWifiPasswordSensor(
             "band": info.band,
             "enabled": net.get("enabled"),
             "hidden": net.get("hidden"),
+            "channel": net.get("channel"),
         }
