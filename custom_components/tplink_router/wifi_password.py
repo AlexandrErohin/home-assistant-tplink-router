@@ -64,6 +64,32 @@ WIFI_NETWORKS: tuple[WifiNetworkDef, ...] = (
 WIFI_NETWORK_BY_KEY = {n.key: n for n in WIFI_NETWORKS}
 
 
+def _fixed_channel(value: Any) -> int | None:
+    """The radio channel the router reports, or None for Auto / no value.
+
+    ``get_wifi`` returns the configured channel; with Auto selection the router
+    sends ``auto`` or ``0`` and the library gives ``None`` or ``0``.
+    """
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        return None
+    return value
+
+
+def band_channels(networks: dict[str, dict[str, Any]] | None) -> dict[str, int]:
+    """Channel per band (``2G`` / ``5G`` / ``6G``) of the router's own radios.
+
+    Guest and IoT networks share the radio of their band, and the radio
+    settings belong to the main network, so only the main networks are read.
+    A band whose channel is Auto or unknown is left out.
+    """
+    channels: dict[str, int] = {}
+    for key, band in (("host_2g", "2G"), ("host_5g", "5G"), ("host_6g", "6G")):
+        channel = (networks or {}).get(key, {}).get("channel")
+        if isinstance(channel, int) and not isinstance(channel, bool) and channel > 0:
+            channels[band] = channel
+    return channels
+
+
 def supports_wifi_passwords(router: AbstractRouter) -> bool:
     return callable(getattr(router, "get_wifi", None))
 
@@ -233,6 +259,7 @@ def collect_wifi_passwords(
             "hidden": wifi.hidden,
             "encryption": wifi.encryption,
             "enabled": wifi.enable,
+            "channel": _fixed_channel(getattr(wifi, "channel", None)),
         }
     # Every network this status reports is unreadable and nothing was kept.
     reported = [
