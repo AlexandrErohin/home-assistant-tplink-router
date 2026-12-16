@@ -97,7 +97,8 @@ def _scf(cells, nt, field):
     c = _sc(cells, nt)
     if c is None:
         return None
-    return getattr(c, field)
+    # pci / cell_id exist only in newer tplinkrouterc6u releases
+    return getattr(c, field, None)
 
 
 def _active_bands(cells):
@@ -531,6 +532,22 @@ SERVING_CELL_SENSOR_TYPES = (
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS,
+        ),
+    ),
+    TPLinkRouterServingCellSensorConfig(
+        value=lambda cells: _scf(cells, _NT_LTE, 'pci'),
+        description=SensorEntityDescription(
+            key="cell_lte_anchor_pci",
+            translation_key="cell_lte_anchor_pci",
+            icon="mdi:antenna",
+        ),
+    ),
+    TPLinkRouterServingCellSensorConfig(
+        value=lambda cells: _scf(cells, _NT_LTE, 'cell_id'),
+        description=SensorEntityDescription(
+            key="cell_lte_anchor_cell_id",
+            translation_key="cell_lte_anchor_cell_id",
+            icon="mdi:antenna",
         ),
     ),
     # LTE CA secondary cell (networkType 7, LTE+)

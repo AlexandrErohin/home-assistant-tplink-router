@@ -291,6 +291,12 @@
       "cell_lte_anchor_rsrq": {
         "name": "RSRQ kotwicy LTE"
       },
+      "cell_lte_anchor_pci": {
+        "name": "PCI kotwicy LTE"
+      },
+      "cell_lte_anchor_cell_id": {
+        "name": "ID komórki kotwicy LTE"
+      },
       "cell_lte_ca_band": {
         "name": "Pasmo LTE CA"
       },

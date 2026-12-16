@@ -5,6 +5,7 @@ from homeassistant.const import EntityCategory
 from tplinkrouterc6u import PortStatus, RepeaterStatus, RouterPortStatus
 
 from custom_components.tplink_router.sensor import (
+    SERVING_CELL_SENSOR_TYPES,
     TPLinkRouterPortLinkSpeedSensor,
     TPLinkWifiClientsSensor,
     _status_sensor_types,
@@ -32,6 +33,33 @@ def _status(**overrides):
     }
     fields.update(overrides)
     return SimpleNamespace(**fields)
+
+
+def _serving_cell_values(cells, *keys):
+    by_key = {sensor.description.key: sensor for sensor in SERVING_CELL_SENSOR_TYPES}
+    return [by_key[key].value(cells) for key in keys]
+
+
+def test_serving_cell_sensors_lte_anchor_pci_and_cell_id():
+    # MR series: one LTE cell from LTE_NET_STATUS + LTE_CELL_LOCK (made-up values)
+    cells = [SimpleNamespace(network_type=3, band=20, arfcn=6300, rsrp=-98, rsrq=-12, pci=211, cell_id=0x1A2B3C)]
+
+    assert _serving_cell_values(
+        cells, "cell_active_bands", "cell_lte_anchor_band", "cell_lte_anchor_arfcn",
+        "cell_lte_anchor_rsrp", "cell_lte_anchor_rsrq", "cell_lte_anchor_pci", "cell_lte_anchor_cell_id",
+    ) == ["B20", 20, 6300, -98, -12, 211, 1715004]
+
+
+def test_serving_cell_sensors_identity_unknown():
+    # EX series cells, or an MR firmware without a cell lock, carry no PCI / cell ID
+    cells = [SimpleNamespace(network_type=3, band=3, arfcn=1300, rsrp=-100, rsrq=-10, pci=None, cell_id=None)]
+    assert _serving_cell_values(cells, "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
+
+    # ServingCell from a tplinkrouterc6u release without these fields
+    cells = [SimpleNamespace(network_type=3, band=3, arfcn=1300, rsrp=-100, rsrq=-10)]
+    assert _serving_cell_values(cells, "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
+
+    assert _serving_cell_values([], "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
 
 
 def test_status_sensors_include_only_non_none_values():
