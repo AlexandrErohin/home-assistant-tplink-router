@@ -696,6 +696,60 @@ def test_mesh_tracker_can_be_constructed_for_restore_without_a_live_node():
     assert tracker.extra_state_attributes == {}
 
 
+def test_offline_client_tracker_drops_restored_scanner_managed_attributes():
+    """Restored in_zones would make person treat a not_home scanner as in a zone."""
+    tracker = build_tracker()
+    tracker._restored_attributes = {
+        "connection": "wifi",
+        "band": "5g",
+        "in_zones": ["zone.home"],
+        "source_type": "router",
+        "tracking_type": "connection",
+        "ip_address": "192.168.1.50",
+        "host_name": "phone",
+    }
+
+    attrs = tracker.extra_state_attributes
+    assert attrs == {
+        "connection": "wifi",
+        "band": "5g",
+        "ip_address": "192.168.1.50",
+        "host_name": "phone",
+    }
+    assert "in_zones" not in attrs
+    assert "source_type" not in attrs
+    assert "tracking_type" not in attrs
+    # Hostname/IP restore still uses the full last-state dict.
+    assert tracker._restored_attributes["in_zones"] == ["zone.home"]
+
+
+def test_offline_mesh_tracker_drops_restored_scanner_managed_attributes():
+    tracker = TPLinkMeshTracker.__new__(TPLinkMeshTracker)
+    tracker.coordinator = FakeCoordinator()
+    tracker.node = None
+    tracker._mac = "24-00-00-00-00-02"
+    tracker._name = "Satellite"
+    tracker._is_main_router = False
+    tracker._model = "Archer AX55"
+    tracker._vendor = "TP-Link"
+    tracker._parent_macaddr = "24-00-00-00-00-01"
+    tracker._last_ip_address = ""
+    tracker._restored_attributes = {
+        "status": "disconnected",
+        "device_model": "Archer AX55",
+        "in_zones": ["zone.home"],
+        "source_type": "router",
+        "tracking_type": "connection",
+    }
+
+    attrs = tracker.extra_state_attributes
+    assert attrs == {
+        "status": "disconnected",
+        "device_model": "Archer AX55",
+    }
+    assert "in_zones" not in attrs
+
+
 def test_update_items_skips_macs_outside_allowlist():
     listed = FakeDevice(macaddr="AA-BB-CC-DD-EE-01", hostname="phone", ip="192.168.1.10", active=True)
 

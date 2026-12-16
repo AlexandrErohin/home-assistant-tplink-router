@@ -34,6 +34,24 @@ MAC_ADDR: TypeAlias = str
 # Keeps mesh node unique_ids from colliding with client ones, which are the bare MAC.
 MESH_ID_MARKER = "mesh_"
 
+# ScannerEntity / BaseScannerEntity write these after RestoreEntity reloads the last
+# state. Returning them from extra_state_attributes would override the live values
+# (empty in_zones when offline) and make person treat the tracker as connected.
+_SCANNER_MANAGED_ATTRIBUTES = frozenset({
+    "in_zones",
+    "source_type",
+    "tracking_type",
+})
+
+
+def _restored_integration_attributes(restored: dict) -> dict:
+    """Return restored attributes that belong to this integration, not HA's scanner."""
+    return {
+        key: value
+        for key, value in restored.items()
+        if key not in _SCANNER_MANAGED_ATTRIBUTES
+    }
+
 
 def resolve_via_device_id(
     hass: HomeAssistant | None, config_entry_id: str, mac: str | None
@@ -470,7 +488,7 @@ class TPLinkMeshTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
     def extra_state_attributes(self) -> dict:
         if self.node is not None:
             return self._attrs_from_node(self.node)
-        return dict(self._restored_attributes)
+        return _restored_integration_attributes(self._restored_attributes)
 
     @property
     def entity_registry_enabled_default(self) -> bool:
@@ -651,7 +669,7 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
     @property
     def extra_state_attributes(self) -> dict[str, str]:
         if self.device is None:
-            return self._restored_attributes
+            return _restored_integration_attributes(self._restored_attributes)
         attributes = {
             'connection': self.device.type.get_type(),
             'band': self.device.type.get_band(),

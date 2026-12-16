@@ -5,6 +5,7 @@
 ### Fixed
 
 - Config and options flows no longer crash with `ValueError: unable to serialize schema` before the customization panel. `tracker_allowlist` is a normal string field; MAC parsing runs after submit ([#482](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/482))
+- Offline client and mesh trackers no longer restore `in_zones` / `source_type` / `tracking_type` from the last state. Those belong to `ScannerEntity`; keeping a stale `in_zones: [zone.home]` made `person` prefer the router tracker over GPS after a restart ([#483](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/483))
 
 ## [2.52.0] - 2026-12-14
 
