@@ -178,6 +178,8 @@ def test_wifi_clients_summary_excludes_wired_and_inactive_clients():
 
 
 def test_wifi_client_entities_discover_late_metrics_and_drop_stale_values():
+    from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
+
     client = _wifi_client()
     coordinator = SimpleNamespace(
         unique_id="router", device_info=None, last_update_success=True,
@@ -192,6 +194,9 @@ def test_wifi_client_entities_discover_late_metrics_and_drop_stale_values():
     assert sensors["rx_rate"].unique_id == "router_tplink_router_02:00:00:00:00:01_rx_rate"
     assert sensors["rx_rate"].translation_key == "wifi_client_rx_rate"
     assert not sensors["rx_rate"].entity_registry_enabled_default
+    assert sensors["rx_rate"].device_info == DeviceInfo(
+        connections={(CONNECTION_NETWORK_MAC, "02-00-00-00-00-01")},
+    )
     assert sensors["packets_sent"].native_value == 0
     assert sensors["packets_sent"].entity_description.state_class is SensorStateClass.TOTAL_INCREASING
 

@@ -1196,11 +1196,10 @@ class TPLinkWifiClientSensor(
         super().__init__(coordinator)
         self._mac = format_mac(client.macaddr)
         self.entity_description = description
+        # Join the client device the tracker owns (MAC connection only). Parent
+        # nesting is tracker_as_device / resolve_via_device_id — not via_device.
         self._attr_device_info = DeviceInfo(
-            connections={(CONNECTION_NETWORK_MAC, self._mac)},
-            identifiers={(DOMAIN, self._mac)},
-            name=client.hostname or self._mac,
-            via_device=(DOMAIN, coordinator.unique_id),
+            connections={(CONNECTION_NETWORK_MAC, client.macaddr)},
         )
         self._attr_unique_id = (
             f"{coordinator.unique_id}_{DOMAIN}_{self._mac}_{description.key}"

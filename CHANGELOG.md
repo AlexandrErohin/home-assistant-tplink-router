@@ -1,5 +1,11 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Fixed
+
+- Wi-Fi client diagnostic sensors no longer pass deprecated `DeviceInfo.via_device`; they join the client device by MAC connection only, same as the tracker ([#486](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/486))
+
 ## [2.52.1] - 2026-12-16
 
 ### Fixed
