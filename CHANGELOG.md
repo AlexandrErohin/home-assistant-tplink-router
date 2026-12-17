@@ -10,6 +10,7 @@
 ### Fixed
 
 - Wi-Fi client diagnostic sensors no longer pass deprecated `DeviceInfo.via_device`; they join the client device by MAC connection only, same as the tracker ([#486](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/486))
+- Saving a client MAC allowlist no longer warns that `remove_config_entry_id` is deprecated. An empty client device is removed directly ([#487](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/487))
 
 ## [2.52.1] - 2026-12-16
 

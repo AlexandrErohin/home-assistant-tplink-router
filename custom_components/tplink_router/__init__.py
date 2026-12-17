@@ -362,7 +362,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     # Drop client entities outside the MAC allowlist before platforms restore them.
-    # A device is unlinked only when one of those entities belonged to it.
+    # A device is removed only when one of those entities belonged to it and none remain.
     async_prune_unlisted_clients(hass, entry, coordinator)
 
     platforms = list(PLATFORMS)

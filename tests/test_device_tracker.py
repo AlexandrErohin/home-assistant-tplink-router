@@ -847,7 +847,7 @@ def _registry_entry(domain, unique_id, entity_id, device_id, config_entry_id):
     )
 
 
-def test_prune_removes_unlisted_clients_and_unlinks_empty_devices():
+def test_prune_removes_unlisted_clients_and_empty_devices():
     entry_id = "entry"
     prefix = f"{entry_id}_{DOMAIN}_"
     keep = "aa:bb:cc:dd:ee:01"
@@ -893,10 +893,10 @@ def test_prune_removes_unlisted_clients_and_unlinks_empty_devices():
 
     class DevReg:
         def __init__(self):
-            self.updated = []
+            self.removed = []
 
-        def async_update_device(self, device_id, remove_config_entry_id=None):
-            self.updated.append((device_id, remove_config_entry_id))
+        def async_remove_device(self, device_id):
+            self.removed.append(device_id)
 
     dev_reg = DevReg()
     entry = SimpleNamespace(entry_id=entry_id, data={CONF_TRACKER_ALLOWLIST: [keep]})
@@ -910,7 +910,7 @@ def test_prune_removes_unlisted_clients_and_unlinks_empty_devices():
         async_prune_unlisted_clients(None, entry, coordinator)
 
     assert removed == ["device_tracker.drop", "sensor.drop_rx", "device_tracker.blocked"]
-    assert dev_reg.updated == [("dev-drop", entry_id)]
+    assert dev_reg.removed == ["dev-drop"]
 
 
 def test_prune_keeps_every_client_when_allowlist_is_empty():

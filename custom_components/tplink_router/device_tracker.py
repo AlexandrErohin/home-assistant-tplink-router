@@ -156,7 +156,7 @@ def async_prune_unlisted_clients(
 ) -> None:
     """Drop client trackers, Wi-Fi client sensors, and Blocked switches outside the allowlist.
 
-    Called on the event loop before platforms restore entities. A device is unlinked
+    Called on the event loop before platforms restore entities. A device is removed
     when a removed entity belonged to it and no entity for this config entry remains,
     disabled entities included. Mesh nodes and the router stay in place.
     """
@@ -199,7 +199,8 @@ def async_prune_unlisted_clients(
         )
         if any(item.config_entry_id == entry.entry_id for item in remaining):
             continue
-        dev_reg.async_update_device(device_id, remove_config_entry_id=entry.entry_id)
+        # HA 2026.8+ gives this device to one config entry, so remove the device itself.
+        dev_reg.async_remove_device(device_id)
 
 
 def mark_offline_if_expired(tracker: "TPLinkTracker", now: datetime, timeout_seconds: int) -> bool:
