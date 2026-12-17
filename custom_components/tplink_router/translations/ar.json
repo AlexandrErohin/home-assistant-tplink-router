@@ -295,7 +295,7 @@
         "name": "LTE Anchor PCI"
       },
       "cell_lte_anchor_cell_id": {
-        "name": "LTE Anchor Cell ID"
+        "name": "معرّف خلية الارتكاز LTE"
       },
       "cell_lte_ca_band": {
         "name": "نطاق LTE CA"

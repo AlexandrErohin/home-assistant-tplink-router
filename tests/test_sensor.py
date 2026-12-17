@@ -41,7 +41,7 @@ def _serving_cell_values(cells, *keys):
 
 
 def test_serving_cell_sensors_lte_anchor_pci_and_cell_id():
-    # MR series: one LTE cell from LTE_NET_STATUS + LTE_CELL_LOCK (made-up values)
+    # Made-up LTE anchor cell with optional pci / cell_id filled
     cells = [SimpleNamespace(network_type=3, band=20, arfcn=6300, rsrp=-98, rsrq=-12, pci=211, cell_id=0x1A2B3C)]
 
     assert _serving_cell_values(
@@ -50,8 +50,8 @@ def test_serving_cell_sensors_lte_anchor_pci_and_cell_id():
     ) == ["B20", 20, 6300, -98, -12, 211, 1715004]
 
 
-def test_serving_cell_sensors_identity_unknown():
-    # EX series cells, or an MR firmware without a cell lock, carry no PCI / cell ID
+def test_serving_cell_sensors_identity_unavailable():
+    # Routers that omit PCI / cell ID leave the sensors unavailable (native_value None)
     cells = [SimpleNamespace(network_type=3, band=3, arfcn=1300, rsrp=-100, rsrq=-10, pci=None, cell_id=None)]
     assert _serving_cell_values(cells, "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
 

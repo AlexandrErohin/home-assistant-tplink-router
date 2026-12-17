@@ -103,11 +103,11 @@ For LTE Routers
 - LTE SNR
 - LTE ISP Name
 
-LTE serving cell, when "Include LTE serving cells sensors" is on (routers with `get_lte_serving_cells`: EX/NX and MR series)
+LTE serving cell, when "Include LTE serving cells sensors" is on (routers with `get_lte_serving_cells`; currently EX/NX in the pinned library)
 - Active Bands
-- LTE Anchor Band, E-ARFCN, RSRP, RSRQ; DL bandwidth and frequency where the router reports them (EX/NX)
-- LTE Anchor PCI and Cell ID (decimal ECI: eNodeB ID × 256 + cell). MR series: firmwares with a cell lock (e.g. TL-MR110 v3 1.7.0), shown only while the lock is off
-- 5G NR and LTE CA cell sensors (EX/NX)
+- LTE Anchor Band, E-ARFCN, RSRP, RSRQ; DL bandwidth and frequency where the router reports them
+- LTE Anchor PCI and Cell ID (decimal ECI: eNodeB ID × 256 + cell). Unavailable when the library does not fill `pci` / `cell_id`
+- 5G NR and LTE CA cell sensors
 
 ### Binary Sensors
 For devices with `get_port_status` (e.g. TL-SG108E, Archer C5400X):

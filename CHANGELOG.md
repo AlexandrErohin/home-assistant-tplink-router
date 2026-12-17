@@ -2,6 +2,10 @@
 
 ## [UNRELEASED]
 
+### Added
+
+- LTE Anchor PCI and Cell ID serving-cell sensors (`cell_lte_anchor_pci`, `cell_lte_anchor_cell_id`). They stay unavailable when `ServingCell` has no `pci` / `cell_id` (older `tplinkrouterc6u` or routers that do not report them) ([#484](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/484))
+
 ### Fixed
 
 - Wi-Fi client diagnostic sensors no longer pass deprecated `DeviceInfo.via_device`; they join the client device by MAC connection only, same as the tracker ([#486](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/486))
