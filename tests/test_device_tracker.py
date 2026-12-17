@@ -944,9 +944,10 @@ def _wifi_client(band="2G", ap_name=None, networks=None):
 
 def test_client_on_the_router_gets_the_channel_of_its_band():
     networks = {"host_2g": {"channel": 6}, "host_5g": {"channel": 149}}
+    # No ap_name: mesh client collection off, or a non-mesh router.
     assert _wifi_client("2G", networks=networks).extra_state_attributes["channel"] == 6
     assert _wifi_client("5G", networks=networks).extra_state_attributes["channel"] == 149
-    # The main node carries a leading "*" in ap_name.
+    # Main node name with leading "*" from EasyMesh client collection.
     main = _wifi_client("5G", ap_name="*Archer AX72", networks=networks)
     assert main.extra_state_attributes["channel"] == 149
 
@@ -957,5 +958,6 @@ def test_no_channel_when_unknown_auto_wired_or_on_a_satellite():
     assert "channel" not in _wifi_client("2G", networks=None).extra_state_attributes
     assert "channel" not in _wifi_client(None, networks=networks).extra_state_attributes
     assert "channel" not in _wifi_client("MLO", networks=networks).extra_state_attributes
+    # Satellite only when mesh enrich set ap_name without a leading "*".
     satellite = _wifi_client("2G", ap_name="Deco X50 Hall", networks=networks)
     assert "channel" not in satellite.extra_state_attributes

@@ -35,6 +35,7 @@ from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
 from .wifi_password import (
     WIFI_NETWORK_BY_KEY,
     WifiChangeStore,
+    band_channels,
     password_fingerprint,
     wifi_qr,
 )
@@ -1358,6 +1359,7 @@ class TPLinkWifiPasswordSensor(
         if net is None:
             return None
         info = WIFI_NETWORK_BY_KEY[self.network_key]
+        # Guest / IoT share the band radio; channel always comes from the main network.
         return {
             "ssid": net.get("ssid"),
             "password": net.get("password"),
@@ -1371,5 +1373,7 @@ class TPLinkWifiPasswordSensor(
             "band": info.band,
             "enabled": net.get("enabled"),
             "hidden": net.get("hidden"),
-            "channel": net.get("channel"),
+            "channel": band_channels(self.coordinator.wifi_passwords).get(
+                info.connection.get_band()
+            ),
         }

@@ -699,9 +699,11 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
     def _radio_channel(self) -> int | None:
         """Channel of the router radio this Wi-Fi client is on, if fixed.
 
-        Only clients on the router itself: a mesh satellite (``ap_name``
-        without the ``*`` the main node gets) runs its own radios, and their
-        channel is not reported.
+        Mesh satellites are skipped only when EasyMesh client collection has
+        filled ``ap_name`` and that name does not start with ``*`` (the marker
+        some firmwares put on the main node). Without that option ``ap_name``
+        stays unset, so clients on a satellite can still show the main
+        router's channel.
         """
         band = self.device.type.get_band()
         if band not in ("2G", "5G", "6G"):

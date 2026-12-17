@@ -485,3 +485,19 @@ def test_sensor_shows_the_channel():
     sensor, _ = _sensor({"host_2g": {"ssid": "Home", "password": "secret123", "hidden": False,
                                      "enabled": True, "channel": 6}}, key="host_2g")
     assert sensor.extra_state_attributes["channel"] == 6
+
+
+def test_guest_and_iot_sensors_use_the_main_network_channel():
+    """Guest / IoT forms often omit channel; the attribute is the band's main radio."""
+    networks = {
+        "host_2g": {"ssid": "Home", "password": "secret123", "hidden": False,
+                    "enabled": True, "channel": 6},
+        "guest_2g": {"ssid": "Guest", "password": "guestpass", "hidden": False,
+                     "enabled": True, "channel": 11},
+        "iot_2g": {"ssid": "IoT", "password": "iotpass12", "hidden": False,
+                   "enabled": True, "channel": None},
+    }
+    guest, _ = _sensor(networks, key="guest_2g")
+    iot, _ = _sensor(networks, key="iot_2g")
+    assert guest.extra_state_attributes["channel"] == 6
+    assert iot.extra_state_attributes["channel"] == 6

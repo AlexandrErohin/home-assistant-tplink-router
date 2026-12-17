@@ -84,8 +84,8 @@ def band_channels(networks: dict[str, dict[str, Any]] | None) -> dict[str, int]:
     """
     channels: dict[str, int] = {}
     for key, band in (("host_2g", "2G"), ("host_5g", "5G"), ("host_6g", "6G")):
-        channel = (networks or {}).get(key, {}).get("channel")
-        if isinstance(channel, int) and not isinstance(channel, bool) and channel > 0:
+        channel = _fixed_channel((networks or {}).get(key, {}).get("channel"))
+        if channel is not None:
             channels[band] = channel
     return channels
 
