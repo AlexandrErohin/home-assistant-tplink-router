@@ -97,7 +97,8 @@ def _scf(cells, nt, field):
     c = _sc(cells, nt)
     if c is None:
         return None
-    return getattr(c, field)
+    # pci / cell_id exist only in newer tplinkrouterc6u releases
+    return getattr(c, field, None)
 
 
 def _active_bands(cells):
@@ -531,6 +532,22 @@ SERVING_CELL_SENSOR_TYPES = (
             icon="mdi:antenna",
             state_class=SensorStateClass.MEASUREMENT,
             native_unit_of_measurement=SIGNAL_STRENGTH_DECIBELS,
+        ),
+    ),
+    TPLinkRouterServingCellSensorConfig(
+        value=lambda cells: _scf(cells, _NT_LTE, 'pci'),
+        description=SensorEntityDescription(
+            key="cell_lte_anchor_pci",
+            translation_key="cell_lte_anchor_pci",
+            icon="mdi:antenna",
+        ),
+    ),
+    TPLinkRouterServingCellSensorConfig(
+        value=lambda cells: _scf(cells, _NT_LTE, 'cell_id'),
+        description=SensorEntityDescription(
+            key="cell_lte_anchor_cell_id",
+            translation_key="cell_lte_anchor_cell_id",
+            icon="mdi:antenna",
         ),
     ),
     # LTE CA secondary cell (networkType 7, LTE+)
@@ -1196,11 +1213,10 @@ class TPLinkWifiClientSensor(
         super().__init__(coordinator)
         self._mac = format_mac(client.macaddr)
         self.entity_description = description
+        # Join the client device the tracker owns (MAC connection only). Parent
+        # nesting is tracker_as_device / resolve_via_device_id — not via_device.
         self._attr_device_info = DeviceInfo(
-            connections={(CONNECTION_NETWORK_MAC, self._mac)},
-            identifiers={(DOMAIN, self._mac)},
-            name=client.hostname or self._mac,
-            via_device=(DOMAIN, coordinator.unique_id),
+            connections={(CONNECTION_NETWORK_MAC, client.macaddr)},
         )
         self._attr_unique_id = (
             f"{coordinator.unique_id}_{DOMAIN}_{self._mac}_{description.key}"

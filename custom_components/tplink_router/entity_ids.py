@@ -63,6 +63,8 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "cell_lte_anchor_dl_freq": "LTE Anchor DL Frequency",
     "cell_lte_anchor_rsrp": "LTE Anchor RSRP",
     "cell_lte_anchor_rsrq": "LTE Anchor RSRQ",
+    "cell_lte_anchor_pci": "LTE Anchor PCI",
+    "cell_lte_anchor_cell_id": "LTE Anchor Cell ID",
     "cell_lte_ca_band": "LTE CA Band",
     "cell_lte_ca_arfcn": "LTE CA E-ARFCN",
     "cell_lte_ca_dl_bandwidth": "LTE CA DL Bandwidth",

@@ -291,6 +291,12 @@
       "cell_lte_anchor_rsrq": {
         "name": "LTE опорен RSRQ"
       },
+      "cell_lte_anchor_pci": {
+        "name": "LTE опорен PCI"
+      },
+      "cell_lte_anchor_cell_id": {
+        "name": "LTE опорен ID на клетка"
+      },
       "cell_lte_ca_band": {
         "name": "LTE CA лента"
       },

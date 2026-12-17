@@ -5,6 +5,7 @@ from homeassistant.const import EntityCategory
 from tplinkrouterc6u import PortStatus, RepeaterStatus, RouterPortStatus
 
 from custom_components.tplink_router.sensor import (
+    SERVING_CELL_SENSOR_TYPES,
     TPLinkRouterPortLinkSpeedSensor,
     TPLinkWifiClientsSensor,
     _status_sensor_types,
@@ -32,6 +33,33 @@ def _status(**overrides):
     }
     fields.update(overrides)
     return SimpleNamespace(**fields)
+
+
+def _serving_cell_values(cells, *keys):
+    by_key = {sensor.description.key: sensor for sensor in SERVING_CELL_SENSOR_TYPES}
+    return [by_key[key].value(cells) for key in keys]
+
+
+def test_serving_cell_sensors_lte_anchor_pci_and_cell_id():
+    # Made-up LTE anchor cell with optional pci / cell_id filled
+    cells = [SimpleNamespace(network_type=3, band=20, arfcn=6300, rsrp=-98, rsrq=-12, pci=211, cell_id=0x1A2B3C)]
+
+    assert _serving_cell_values(
+        cells, "cell_active_bands", "cell_lte_anchor_band", "cell_lte_anchor_arfcn",
+        "cell_lte_anchor_rsrp", "cell_lte_anchor_rsrq", "cell_lte_anchor_pci", "cell_lte_anchor_cell_id",
+    ) == ["B20", 20, 6300, -98, -12, 211, 1715004]
+
+
+def test_serving_cell_sensors_identity_unavailable():
+    # Routers that omit PCI / cell ID leave the sensors unavailable (native_value None)
+    cells = [SimpleNamespace(network_type=3, band=3, arfcn=1300, rsrp=-100, rsrq=-10, pci=None, cell_id=None)]
+    assert _serving_cell_values(cells, "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
+
+    # ServingCell from a tplinkrouterc6u release without these fields
+    cells = [SimpleNamespace(network_type=3, band=3, arfcn=1300, rsrp=-100, rsrq=-10)]
+    assert _serving_cell_values(cells, "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
+
+    assert _serving_cell_values([], "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
 
 
 def test_status_sensors_include_only_non_none_values():
@@ -178,6 +206,8 @@ def test_wifi_clients_summary_excludes_wired_and_inactive_clients():
 
 
 def test_wifi_client_entities_discover_late_metrics_and_drop_stale_values():
+    from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo
+
     client = _wifi_client()
     coordinator = SimpleNamespace(
         unique_id="router", device_info=None, last_update_success=True,
@@ -192,6 +222,9 @@ def test_wifi_client_entities_discover_late_metrics_and_drop_stale_values():
     assert sensors["rx_rate"].unique_id == "router_tplink_router_02:00:00:00:00:01_rx_rate"
     assert sensors["rx_rate"].translation_key == "wifi_client_rx_rate"
     assert not sensors["rx_rate"].entity_registry_enabled_default
+    assert sensors["rx_rate"].device_info == DeviceInfo(
+        connections={(CONNECTION_NETWORK_MAC, "02-00-00-00-00-01")},
+    )
     assert sensors["packets_sent"].native_value == 0
     assert sensors["packets_sent"].entity_description.state_class is SensorStateClass.TOTAL_INCREASING
 

@@ -291,6 +291,12 @@
       "cell_lte_anchor_rsrq": {
         "name": "LTE çapa RSRQ"
       },
+      "cell_lte_anchor_pci": {
+        "name": "LTE çapa PCI"
+      },
+      "cell_lte_anchor_cell_id": {
+        "name": "LTE çapa hücre kimliği"
+      },
       "cell_lte_ca_band": {
         "name": "LTE CA bandı"
       },
