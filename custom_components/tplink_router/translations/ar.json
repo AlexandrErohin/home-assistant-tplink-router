@@ -291,6 +291,12 @@
       "cell_lte_anchor_rsrq": {
         "name": "LTE Anchor RSRQ"
       },
+      "cell_lte_anchor_pci": {
+        "name": "LTE Anchor PCI"
+      },
+      "cell_lte_anchor_cell_id": {
+        "name": "LTE Anchor Cell ID"
+      },
       "cell_lte_ca_band": {
         "name": "نطاق LTE CA"
       },

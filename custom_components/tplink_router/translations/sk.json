@@ -291,6 +291,12 @@
       "cell_lte_anchor_rsrq": {
         "name": "Kotviace RSRQ LTE"
       },
+      "cell_lte_anchor_pci": {
+        "name": "Kotviace PCI LTE"
+      },
+      "cell_lte_anchor_cell_id": {
+        "name": "Kotviace ID bunky LTE"
+      },
       "cell_lte_ca_band": {
         "name": "Pásmo LTE CA"
       },

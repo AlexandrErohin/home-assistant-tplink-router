@@ -103,6 +103,12 @@ For LTE Routers
 - LTE SNR
 - LTE ISP Name
 
+LTE serving cell, when "Include LTE serving cells sensors" is on (routers with `get_lte_serving_cells`: EX/NX and MR series)
+- Active Bands
+- LTE Anchor Band, E-ARFCN, RSRP, RSRQ; DL bandwidth and frequency where the router reports them (EX/NX)
+- LTE Anchor PCI and Cell ID (decimal ECI: eNodeB ID Ã— 256 + cell). MR series: firmwares with a cell lock (e.g. TL-MR110 v3 1.7.0), shown only while the lock is off
+- 5G NR and LTE CA cell sensors (EX/NX)
+
 ### Binary Sensors
 For devices with `get_port_status` (e.g. TL-SG108E, Archer C5400X):
  - Per-port connectivity (link up/down)
@@ -476,6 +482,7 @@ If login still fails after that, the library may not support this firmware yet â
 - TL-MR100 (v2.0, v3.0)
 - TL-MR100-Outdoor v1.0
 - TL-MR105
+- TL-MR110 v3.0
 - TL-MR110-Outdoor v1.0
 - TL-MR150 v2
 - TL-MR6400 (v5, v5.3, v7)

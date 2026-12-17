@@ -291,6 +291,12 @@
       "cell_lte_anchor_rsrq": {
         "name": "LTEアンカーRSRQ"
       },
+      "cell_lte_anchor_pci": {
+        "name": "LTEアンカーPCI"
+      },
+      "cell_lte_anchor_cell_id": {
+        "name": "LTEアンカーセルID"
+      },
       "cell_lte_ca_band": {
         "name": "LTE CAバンド"
       },
