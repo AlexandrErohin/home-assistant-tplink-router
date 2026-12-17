@@ -23,6 +23,7 @@ from custom_components.tplink_router.wifi_password import (
     WIFI_PASSWORD_POLL_EVERY,
     WifiChangeStore,
     async_remove_change_store,
+    band_channels,
     collect_wifi_passwords,
     password_fingerprint,
     supports_wifi_passwords,
@@ -445,3 +446,42 @@ async def test_remove_entry_deletes_store(hass, hass_storage):
 def test_sensor_unavailable_without_network():
     sensor, _ = _sensor({})
     assert sensor.extra_state_attributes is None
+
+
+def test_collect_keeps_a_fixed_channel_and_drops_auto():
+    """get_wifi reports the configured channel; Auto (None / 0) is not a channel."""
+    fixed = _wifi("Home")
+    fixed.channel = 6
+    auto = _wifi("Home-5G")
+    auto.channel = None
+    zero = _wifi("Home-IoT", key="iotpass1")
+    zero.channel = 0
+    router = WifiRouter({
+        Connection.HOST_2G: fixed,
+        Connection.HOST_5G: auto,
+        Connection.IOT_2G: zero,
+    })
+    status = _status(wifi_2g_enable=True, wifi_5g_enable=True, iot_2g_enable=True)
+    result = collect_wifi_passwords(router, status, LOG)
+    assert result["host_2g"]["channel"] == 6
+    assert result["host_5g"]["channel"] is None
+    assert result["iot_2g"]["channel"] is None
+
+
+def test_band_channels_reads_the_main_network_of_each_band():
+    networks = {
+        "host_2g": {"channel": 6},
+        "host_5g": {"channel": 149},
+        "host_6g": {"channel": None},
+        # Guest / IoT share the band's radio; their own field is never used.
+        "guest_2g": {"channel": 11},
+    }
+    assert band_channels(networks) == {"2G": 6, "5G": 149}
+    assert band_channels(None) == {}
+    assert band_channels({"host_2g": {"channel": True}}) == {}
+
+
+def test_sensor_shows_the_channel():
+    sensor, _ = _sensor({"host_2g": {"ssid": "Home", "password": "secret123", "hidden": False,
+                                     "enabled": True, "channel": 6}}, key="host_2g")
+    assert sensor.extra_state_attributes["channel"] == 6

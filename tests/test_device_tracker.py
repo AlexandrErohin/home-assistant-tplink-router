@@ -919,3 +919,43 @@ def test_prune_keeps_every_client_when_allowlist_is_empty():
     with patch(f"{module}.entity_registry.async_get") as get_reg:
         async_prune_unlisted_clients(None, entry, SimpleNamespace(blocked_devices=[]))
     get_reg.assert_not_called()
+
+
+class _BandType:
+    def __init__(self, band):
+        self._band = band
+
+    def get_type(self):
+        return "wifi"
+
+    def get_band(self):
+        return self._band
+
+
+def _wifi_client(band="2G", ap_name=None, networks=None):
+    tracker = build_tracker()
+    tracker.coordinator.wifi_passwords = networks
+    device = FakeDevice(macaddr="AA:BB:CC:DD:EE:FF")
+    device.type = _BandType(band)
+    device.ap_name = ap_name
+    tracker.device = device
+    return tracker
+
+
+def test_client_on_the_router_gets_the_channel_of_its_band():
+    networks = {"host_2g": {"channel": 6}, "host_5g": {"channel": 149}}
+    assert _wifi_client("2G", networks=networks).extra_state_attributes["channel"] == 6
+    assert _wifi_client("5G", networks=networks).extra_state_attributes["channel"] == 149
+    # The main node carries a leading "*" in ap_name.
+    main = _wifi_client("5G", ap_name="*Archer AX72", networks=networks)
+    assert main.extra_state_attributes["channel"] == 149
+
+
+def test_no_channel_when_unknown_auto_wired_or_on_a_satellite():
+    networks = {"host_2g": {"channel": 6}, "host_5g": {"channel": None}}
+    assert "channel" not in _wifi_client("5G", networks=networks).extra_state_attributes
+    assert "channel" not in _wifi_client("2G", networks=None).extra_state_attributes
+    assert "channel" not in _wifi_client(None, networks=networks).extra_state_attributes
+    assert "channel" not in _wifi_client("MLO", networks=networks).extra_state_attributes
+    satellite = _wifi_client("2G", ap_name="Deco X50 Hall", networks=networks)
+    assert "channel" not in satellite.extra_state_attributes

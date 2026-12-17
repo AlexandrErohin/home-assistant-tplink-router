@@ -12,6 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
+from .wifi_password import band_channels
 from .utils import (
     allowlist_macs,
     blocked_switch_allowed,
@@ -690,7 +691,26 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
             attributes['signal'] = self.device.signal
         if self.device.ap_name is not None:
             attributes['ap_name'] = self.device.ap_name
+        channel = self._radio_channel()
+        if channel is not None:
+            attributes['channel'] = channel
         return attributes
+
+    def _radio_channel(self) -> int | None:
+        """Channel of the router radio this Wi-Fi client is on, if fixed.
+
+        Only clients on the router itself: a mesh satellite (``ap_name``
+        without the ``*`` the main node gets) runs its own radios, and their
+        channel is not reported.
+        """
+        band = self.device.type.get_band()
+        if band not in ("2G", "5G", "6G"):
+            return None
+        ap_name = self.device.ap_name
+        if ap_name is not None and not str(ap_name).startswith("*"):
+            return None
+        networks = getattr(self.coordinator, "wifi_passwords", None)
+        return band_channels(networks).get(band)
 
     @property
     def data(self) -> dict[str, str]:

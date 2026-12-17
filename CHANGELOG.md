@@ -5,6 +5,7 @@
 ### Added
 
 - LTE Anchor PCI and Cell ID serving-cell sensors (`cell_lte_anchor_pci`, `cell_lte_anchor_cell_id`). They stay unavailable when `ServingCell` has no `pci` / `cell_id` (older `tplinkrouterc6u` or routers that do not report them) ([#484](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/484))
+- Wi-Fi clients on the router get a `channel` attribute: the channel of the router radio for their band (2.4 / 5 / 6 GHz). It comes from the `get_wifi` read the Wi-Fi password sensors already make, so there are no extra router requests, and it needs that option on. The Wi-Fi password sensors also show `channel`. Left out when the band is set to Auto (the router reports the configured channel, not the one picked automatically), for clients on a mesh satellite, and for wired clients.
 
 ### Fixed
 
