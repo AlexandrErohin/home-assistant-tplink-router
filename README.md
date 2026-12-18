@@ -459,7 +459,7 @@ If login still fails after that, the library may not support this firmware yet â
 - EX511 v2.0
 - EX920 v1.0
 - HB810 v2.6
-- HX510 v1.0
+- HX510 (v1.0, v2.0)
 - M8550 v1
 - NE200-Outdoor v1.0
 - NE211-Outdoor v1.0
@@ -469,6 +469,7 @@ If login still fails after that, the library may not support this firmware yet â
 - RE200 v3.0
 - RE235BE v1.0
 - RE305 4.0
+- RE300 2.0
 - RE315 1.0
 - RE330 v1
 - RE365 v1.0
