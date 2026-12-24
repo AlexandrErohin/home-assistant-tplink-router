@@ -37,7 +37,8 @@ from tplinkrouterc6u import AbstractRouter, Connection, Status
 
 from .const import DOMAIN
 
-# Default scan interval is 30 s, so this is roughly every 5 minutes.
+# get_wifi is one request per reported network; every 10th poll keeps that off the
+# normal scan. With the default 30 s interval this is roughly every 5 minutes.
 WIFI_PASSWORD_POLL_EVERY = 10
 
 
@@ -117,7 +118,7 @@ def wifi_qr(
     hidden: bool | None = None,
     encryption: Any = None,
 ) -> str:
-    """Return the standard Wi-Fi QR payload (``WIFI:T:WPA;S:..;P:..;;``)."""
+    """Escape ``\\ ; , : "`` so SSIDs and passwords with those characters stay scannable."""
 
     def esc(value: str) -> str:
         for ch in ("\\", ";", ",", ":", '"'):
@@ -141,7 +142,7 @@ _STORE_SAVE_DELAY = 10
 
 
 def password_fingerprint(salt: bytes, ssid: str | None, password: str | None) -> str:
-    """Salted PBKDF2 hash of name and password that detects a change."""
+    """The store must not hold the password; the hash is enough to notice a change."""
     raw = f"{ssid or ''}\x00{password or ''}".encode()
     return hashlib.pbkdf2_hmac("sha256", raw, salt, FINGERPRINT_ROUNDS).hex()
 
@@ -186,14 +187,12 @@ class WifiChangeStore:
         return bytes.fromhex(self._loaded()["salt"])
 
     def get(self, unique_id: str) -> tuple[str | None, datetime | None]:
-        """Stored fingerprint and change time of a sensor."""
         record = self._loaded()["sensors"].get(unique_id)
         if not isinstance(record, dict):
             return None, None
         return record.get("fingerprint"), dt_util.parse_datetime(str(record.get("changed_at", "")))
 
     def set(self, unique_id: str, fingerprint: str, changed_at: datetime) -> None:
-        """Remember a sensor's fingerprint and change time."""
         self._loaded()["sensors"][unique_id] = {
             "fingerprint": fingerprint,
             "changed_at": changed_at.isoformat(),
@@ -202,7 +201,7 @@ class WifiChangeStore:
 
 
 async def async_remove_change_store(hass: HomeAssistant, entry_id: str) -> None:
-    """Delete the store of a config entry that is being removed."""
+    """The private store is not removed with the config entry unless this runs."""
     await Store[dict[str, Any]](hass, _STORE_VERSION, _store_key(entry_id), private=True).async_remove()
 
 
@@ -241,7 +240,7 @@ def collect_wifi_passwords(
                 net.key,
                 err,
             )
-            # No previous reading: this connection does not work. Stop asking.
+            # A band that never succeeded is treated as unsupported for this firmware.
             if net.key not in (default or {}):
                 unsupported.add(net.key)
                 result.pop(net.key, None)
@@ -261,7 +260,7 @@ def collect_wifi_passwords(
             "enabled": wifi.enable,
             "channel": _fixed_channel(getattr(wifi, "channel", None)),
         }
-    # Every network this status reports is unreadable and nothing was kept.
+    # Stop only when every reported network failed before any password was kept.
     reported = [
         net for net in WIFI_NETWORKS
         if getattr(status, net.status_property, None) is not None

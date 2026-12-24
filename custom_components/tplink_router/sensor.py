@@ -82,7 +82,6 @@ class TPLinkRouterMeshNodeSensorConfig(TPLinkRouterSensorConfigBase[MeshNode]):
     sensor_type: str = "mesh_node"
 
 
-# --- Serving cell helpers ---
 _NT_NR = 8
 _NT_LTE_PLUS = 7
 _NT_LTE = 3
@@ -98,7 +97,7 @@ def _scf(cells, nt, field):
     c = _sc(cells, nt)
     if c is None:
         return None
-    # pci / cell_id exist only in newer tplinkrouterc6u releases
+    # Older tplinkrouterc6u ServingCell objects omit pci and cell_id.
     return getattr(c, field, None)
 
 
@@ -385,7 +384,6 @@ LTE_SENSOR_TYPES = (
 )
 
 SERVING_CELL_SENSOR_TYPES = (
-    # Overview
     TPLinkRouterServingCellSensorConfig(
         value=lambda cells: _active_bands(cells),
         description=SensorEntityDescription(
@@ -394,7 +392,6 @@ SERVING_CELL_SENSOR_TYPES = (
             icon="mdi:antenna",
         ),
     ),
-    # 5G NR cell
     TPLinkRouterServingCellSensorConfig(
         value=lambda cells: _scf(cells, _NT_NR, 'band'),
         description=SensorEntityDescription(
@@ -476,7 +473,6 @@ SERVING_CELL_SENSOR_TYPES = (
             state_class=SensorStateClass.MEASUREMENT,
         ),
     ),
-    # LTE anchor cell
     TPLinkRouterServingCellSensorConfig(
         value=lambda cells: _scf(cells, _NT_LTE, 'band'),
         description=SensorEntityDescription(
@@ -551,7 +547,6 @@ SERVING_CELL_SENSOR_TYPES = (
             icon="mdi:antenna",
         ),
     ),
-    # LTE CA secondary cell (networkType 7, LTE+)
     TPLinkRouterServingCellSensorConfig(
         value=lambda cells: _scf(cells, _NT_LTE_PLUS, 'band'),
         description=SensorEntityDescription(
@@ -716,7 +711,7 @@ MESH_NODE_SENSOR_TYPES = (
 )
 
 
-# Extender uplink (get_repeater_status). Distinct keys from mesh backhaul (mesh_*).
+# repeater_* keys stay separate from mesh_* so extender uplink is not mixed with EasyMesh backhaul.
 REPEATER_SENSOR_TYPES = (
     *(
         TPLinkRouterSensorConfigBase[RepeaterStatus](
@@ -751,7 +746,7 @@ REPEATER_SENSOR_TYPES = (
     ),
 )
 
-# Per-client Wi-Fi link diagnostics when status.devices reports them (any model).
+# Created from fields status.devices reports, not from a router model name.
 WIFI_CLIENT_SENSOR_TYPES = (
     SensorEntityDescription(
         key="band",
@@ -824,7 +819,7 @@ def _update_repeater_sensors(
 
 
 def _wifi_clients(coordinator: TPLinkRouterCoordinator) -> list[Device]:
-    """Active Wi-Fi clients (have a radio band); wired / inactive are excluded."""
+    """Wired and inactive clients have no radio band, so they have no link diagnostics."""
     return [
         client
         for client in coordinator.status.devices
@@ -839,13 +834,13 @@ def _wifi_client_value(client: Device, key: str) -> int | float | str | None:
         return client.type.get_band()
     value = getattr(client, key, None)
     if key in ("rx_rate", "tx_rate"):
-        # Same scale as the router / RE web UI: kbit/s → Mbit/s.
+        # The library reports kbit/s; the router and RE web UIs show Mbit/s.
         return round(value / 1000, 3) if value is not None and value >= 0 else None
     return value
 
 
 def _has_wifi_client_diagnostics(coordinator: TPLinkRouterCoordinator) -> bool:
-    """True when any Wi-Fi client reports link diagnostics (model-agnostic)."""
+    """Gate on reported fields so any model that fills them gets the sensors."""
     for client in _wifi_clients(coordinator):
         if any(getattr(client, attr, None) is not None for attr in _WIFI_CLIENT_DIAG_ATTRS):
             return True
@@ -859,7 +854,7 @@ def update_wifi_client_sensors(
     tracked: set[tuple[str, str]],
     allowed: set[str] | None = None,
 ) -> None:
-    """Register each per-client diagnostic after the router first reports its metric."""
+    """Create a sensor only after its metric appears, so missing fields stay absent."""
     new_entities = []
     for client in _wifi_clients(coordinator):
         if not mac_allowed(allowed, client.macaddr):
@@ -875,7 +870,7 @@ def update_wifi_client_sensors(
 
 
 def _status_sensor_types(status) -> tuple[TPLinkRouterSensorConfig, ...]:
-    """Return status sensors whose value is reported (not None) for this device."""
+    """Omit sensors whose value is None so unsupported status fields stay absent."""
     return tuple(sensor for sensor in SENSOR_TYPES if sensor.value(status) is not None)
 
 
@@ -911,7 +906,7 @@ async def async_setup_entry(
     tracked_repeater: set[str] = set()
     tracked_wifi_clients: set[tuple[str, str]] = set()
     wifi_summary_added = False
-    # Mesh / per-client Wi-Fi sensors attach to client devices the tracker owns.
+    # These sensors join devices the tracker platform creates.
     support_tracker = entry.data.get(CONF_SUPPORT_TRACKER, True)
 
     @callback
@@ -951,7 +946,7 @@ async def async_setup_entry(
 
     entry.async_on_unload(coordinator.async_add_listener(coordinator_updated))
     coordinator_updated()
-    # None: option off, no get_wifi, or the setup probe raised.
+    # Setup leaves this None when the option is off, get_wifi is missing, or the probe raised.
     if coordinator.wifi_passwords is not None:
         tracked_wifi_passwords: set[str] = set()
         wifi_changes = WifiChangeStore(hass, entry.entry_id)
@@ -993,13 +988,11 @@ class TPLinkRouterSensor(
 
     @property
     def native_value(self):
-        """Return the sensor value from current coordinator data."""
         coordinator_data = getattr(self.coordinator, self.sensor.sensor_type)
         return self.sensor.value(coordinator_data)
 
     @property
     def available(self) -> bool:
-        """Return True if entity is available."""
         return self.native_value is not None
 
 
@@ -1017,7 +1010,7 @@ class TPLinkRouterRepeaterSensor(TPLinkRouterSensor):
 class TPLinkRouterPortLinkSpeedSensor(
     TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
 ):
-    """One per router port; share translation_key ``port_link_speed`` (not unique alone)."""
+    """Ports share translation_key ``port_link_speed``; the port placeholder separates them."""
 
     _attr_has_entity_name = True
 
@@ -1048,7 +1041,6 @@ class TPLinkRouterPortLinkSpeedSensor(
 
     @property
     def native_value(self):
-        """Return the sensor value from current coordinator data."""
         port_status = self._current_port_status
         if port_status is None:
             return None
@@ -1059,7 +1051,7 @@ class TPLinkRouterPortLinkSpeedSensor(
         port_status = self._current_port_status
         if port_status is None:
             return None
-        # Router ports (RouterPortStatus) only have link, speed and duplex; switch ports (PortStatus) have the rest
+        # RouterPortStatus exposes only link, speed and duplex; PortStatus has the rest.
         names = (
             "negotiated_duplex", "enabled", "auto_negotiation", "configured_speed", "configured_duplex",
             "flow_control_enabled", "flow_control_active", "lag", "tx_good_packets", "tx_bad_packets",
@@ -1069,7 +1061,6 @@ class TPLinkRouterPortLinkSpeedSensor(
 
     @property
     def available(self) -> bool:
-        """Return True if entity is available."""
         return super().available and self._current_port_status is not None
 
 
@@ -1115,10 +1106,7 @@ class TPLinkRouterReservationsSensor(
 class TPLinkRouterMeshNodeSensor(
     TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
 ):
-    """One backhaul metric of one mesh node, shown on that node's device.
-
-    Mesh nodes share translation keys (e.g. ``mesh_signal_2g``); disambiguate by device.
-    """
+    """Mesh nodes share translation keys; the node device separates the entities."""
 
     _attr_has_entity_name = True
 
@@ -1149,14 +1137,13 @@ class TPLinkRouterMeshNodeSensor(
 
     @property
     def available(self) -> bool:
-        """Return True if entity is available."""
         return super().available and self._current_node is not None
 
 
 class TPLinkWifiClientsSensor(
     TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
 ):
-    """Count of Wi-Fi clients that report a radio band."""
+    """The client list is large and changes often, so it is left out of the recorder."""
 
     _attr_has_entity_name = True
     _unrecorded_attributes = frozenset({"clients"})
@@ -1200,7 +1187,7 @@ class TPLinkWifiClientsSensor(
 class TPLinkWifiClientSensor(
     TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SensorEntity
 ):
-    """One diagnostic metric for one Wi-Fi client (device is that client)."""
+    """Disabled by default: one metric per client would flood the entity list."""
 
     _attr_has_entity_name = True
     _attr_entity_registry_enabled_default = False
@@ -1214,8 +1201,8 @@ class TPLinkWifiClientSensor(
         super().__init__(coordinator)
         self._mac = format_mac(client.macaddr)
         self.entity_description = description
-        # Join the client device the tracker owns (MAC connection only). Parent
-        # nesting is tracker_as_device / resolve_via_device_id — not via_device.
+        # Client devices are MAC-only. Nesting under the router would attach every
+        # diagnosed client there; parent links stay on the tracker.
         self._attr_device_info = DeviceInfo(
             connections={(CONNECTION_NETWORK_MAC, client.macaddr)},
         )
@@ -1337,7 +1324,7 @@ class TPLinkWifiPasswordSensor(
         current = self._current()
         if current is not None and current != self._seen:
             if self._seen is None:
-                # The password was first read after the sensor was added.
+                # async_added_to_hass ran before the first successful get_wifi.
                 self._schedule(self._async_late_first_seen(current))
             else:
                 self._changed_at = dt_util.utcnow()
@@ -1359,7 +1346,7 @@ class TPLinkWifiPasswordSensor(
         if net is None:
             return None
         info = WIFI_NETWORK_BY_KEY[self.network_key]
-        # Guest / IoT share the band radio; channel always comes from the main network.
+        # Guest and IoT forms often omit channel; the radio belongs to the main network.
         return {
             "ssid": net.get("ssid"),
             "password": net.get("password"),

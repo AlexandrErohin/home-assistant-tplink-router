@@ -108,7 +108,6 @@ REMOVAL_RELOAD_DELAY = 10
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
-    # Construct the device
     host = entry.data[CONF_HOST]
     if not (host.startswith('http://') or host.startswith('https://')):
         host = "http://{}".format(host)
@@ -150,7 +149,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         def callback():
             firm = client.get_firmware()
             stat = client.get_status()
-            # Check if router is lte_status compatible
             lte_stat = None
             if hasattr(client, "get_lte_status"):
                 try:
@@ -161,11 +159,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         client.__class__.__name__,
                         err,
                     )
-            # Check router VPN compatibility, if needed
             vpn_server_stat = None
             vpn_client_stat = None
             if support_vpn:
-                # Check if router is vpn_server compatible
                 if hasattr(client, "get_vpn_status"):
                     try:
                         vpn_server_stat = client.get_vpn_status()
@@ -175,7 +171,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                             client.__class__.__name__,
                             err,
                         )
-                # Check if router is vpn_client compatible
                 if hasattr(client, "get_vpn_client_status"):
                     try:
                         vpn_client_stat = client.get_vpn_client_status()
@@ -185,10 +180,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                             client.__class__.__name__,
                             err,
                         )
-            # Check router serving_cells compatibility, if needed
             serving_cells = None
             if support_serving_cells:
-                # Check if router is serving_cells compatible
                 if hasattr(client, "get_lte_serving_cells"):
                     try:
                         serving_cells = client.get_lte_serving_cells()
@@ -198,7 +191,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                             client.__class__.__name__,
                             err,
                         )
-            # Check if router is port_status compatible
             port_status = None
             if hasattr(client, "get_port_status"):
                 try:
@@ -229,10 +221,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         client.__class__.__name__,
                         err,
                     )
-            # Probe EasyMesh once so node trackers exist before the first poll.
-            # None = unsupported (stop asking); a list (even empty) keeps polling.
+            # Setup must probe once: node trackers are created from this result before the first interval.
+            # None means unsupported and stops later polls; a list, including [], keeps polling.
             mesh_nodes = collect_mesh_nodes(client, _LOGGER)
-            # Optional: per-AP client lists for ap_name/signal (costly; user opt-in).
+            # Each get_mesh_clients call may hit the router once per AP, so this stays opt-in.
             mesh_ap_list = None
             if support_mesh_clients:
                 mesh_ap_list = collect_mesh_clients(client, _LOGGER)
@@ -265,9 +257,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         client.__class__.__name__,
                         err,
                     )
-            # Same contract as LTE: probe get_wifi once in this login. None means
-            # the method is missing or every call raised — do not poll it again
-            # and do not add password sensors. A dict (even empty) keeps polling.
+            # Same optional-read contract as LTE: probe get_wifi in this login.
+            # None stops polling and skips password sensors; a dict (even empty) keeps polling.
             wifi_passwords = None
             if support_wifi_passwords and hasattr(client, "get_wifi"):
                 wifi_passwords = collect_wifi_passwords(
@@ -329,7 +320,6 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             exc_info=True,
         )
         return False
-    # Create device coordinator and fetch data
     coordinator = TPLinkRouterCoordinator(hass, client, entry.data[CONF_SCAN_INTERVAL], firmware, status,
                                           lte_status, _LOGGER, entry.entry_id, vpn_server_stat, vpn_client_status,
                                           serving_cells, port_status,
@@ -355,14 +345,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     _async_add_listeners(hass, coordinator)
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator
 
-    # Register the router device before platforms so client/mesh via_device_id
-    # lookups can resolve the parent (via_device tuples are deprecated).
+    # Parent links use via_device_id, which resolves only after the router device exists.
     device_registry.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id, **coordinator.device_info_kwargs
     )
 
-    # Drop client entities outside the MAC allowlist before platforms restore them.
-    # A device is removed only when one of those entities belonged to it and none remain.
+    # Platforms restore client entities from the registry, so the allowlist has to
+    # run first or dropped entities would come back on this setup.
     async_prune_unlisted_clients(hass, entry, coordinator)
 
     platforms = list(PLATFORMS)
@@ -642,7 +631,8 @@ def _async_add_listeners(hass: HomeAssistant, coord: TPLinkRouterCoordinator) ->
 def _fire_sms_event(hass: HomeAssistant, coord: TPLinkRouterCoordinator) -> None:
     if not coord.new_sms:
         return
-    # Same device id the send_sms action takes in `device`, scoped to this entry.
+    # Match the device id send_sms accepts, and scope the lookup: MAC identifiers
+    # are unique only per config entry.
     mac = getattr(coord.status, "lan_macaddr", None)
     device_id = resolve_via_device_id(hass, coord.unique_id, mac)
     for sms in coord.new_sms:

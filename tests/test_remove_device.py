@@ -203,7 +203,6 @@ async def test_several_deletions_reload_once_after_the_last(hass, freezer: Froze
         await _advance(hass, freezer, 3)
         reload.assert_not_called()
 
-        # Past the second deletion's delay.
         await _advance(hass, freezer, REMOVAL_RELOAD_DELAY)
 
     reload.assert_called_once_with(ENTRY_ID)

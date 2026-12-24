@@ -105,7 +105,6 @@ def test_update_mesh_sensor_items_tracks_node_and_metric_separately():
         (MASTER_MAC, "signal_5g"), (SLAVE_MAC, "signal_5g"),
     }
 
-    # A second pass must not duplicate anything.
     update_mesh_sensor_items(
         coordinator, add_entities, tracked, lambda c, m: m, key="signal_2g", value=_reported
     )

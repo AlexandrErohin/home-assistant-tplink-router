@@ -309,7 +309,7 @@ def test_blocked_switch_added_for_new_client_on_update():
 
     coordinator.status.devices.append(_client(TV))
     listener()
-    listener()  # a second update must not add duplicates
+    listener()
     assert sorted(e._mac for e in added if isinstance(e, TPLinkBlockedDeviceSwitch)) == [PHONE, TV]
 
 

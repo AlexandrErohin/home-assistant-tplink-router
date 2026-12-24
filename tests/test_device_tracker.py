@@ -291,21 +291,21 @@ def test_mark_offline_if_expired_with_zero_timeout_is_immediate():
 def test_mark_offline_if_expired_respects_timeout():
     tracker = build_tracker()
     tracker.last_seen = datetime(2026, 1, 1, 12, 0, 0)
-    now = datetime(2026, 1, 1, 12, 2, 0)  # 2 minutes later
+    now = datetime(2026, 1, 1, 12, 2, 0)
     assert mark_offline_if_expired(tracker, now, timeout_seconds=300) is False
 
 
 def test_mark_offline_if_expired_fires_after_timeout():
     tracker = build_tracker()
     tracker.last_seen = datetime(2026, 1, 1, 12, 0, 0)
-    now = datetime(2026, 1, 1, 12, 6, 0)  # 6 minutes later
+    now = datetime(2026, 1, 1, 12, 6, 0)
     assert mark_offline_if_expired(tracker, now, timeout_seconds=300) is True
 
 
 def test_mark_offline_if_expired_at_exactly_timeout():
     tracker = build_tracker()
     tracker.last_seen = datetime(2026, 1, 1, 12, 0, 0)
-    now = datetime(2026, 1, 1, 12, 5, 0)  # exactly at the timeout boundary
+    now = datetime(2026, 1, 1, 12, 5, 0)
     assert mark_offline_if_expired(tracker, now, timeout_seconds=300) is True
 
 
@@ -345,13 +345,13 @@ def test_update_items_defers_offline_marking_until_timeout():
     assert tracker.is_connected is True
 
     coord.status.devices = []
-    FakeDT.current = datetime(2026, 1, 1, 12, 2, 0)  # 2 min later, within 300s grace
+    FakeDT.current = datetime(2026, 1, 1, 12, 2, 0)
     with patch("custom_components.tplink_router.device_tracker.datetime", FakeDT):
         update_items(coord, Mock(), tracked)
     assert tracker.is_connected is True
     coord.hass.bus.fire.assert_not_called()
 
-    FakeDT.current = datetime(2026, 1, 1, 12, 6, 0)  # 6 min later, past grace
+    FakeDT.current = datetime(2026, 1, 1, 12, 6, 0)
     with patch("custom_components.tplink_router.device_tracker.datetime", FakeDT):
         update_items(coord, Mock(), tracked)
     assert tracker.is_connected is False
@@ -460,7 +460,6 @@ def test_update_mesh_items_reuses_existing_trackers():
 
     assert tracked["24-00-00-00-00-01"] is first
     assert tracked["24-00-00-00-00-01"].extra_state_attributes["client_num"] == 7
-    # The entity is added once, not on every refresh
     assert add_entities.call_count == 1
 
 
@@ -719,7 +718,7 @@ def test_offline_client_tracker_drops_restored_scanner_managed_attributes():
     assert "in_zones" not in attrs
     assert "source_type" not in attrs
     assert "tracking_type" not in attrs
-    # Hostname/IP restore still uses the full last-state dict.
+    # async_added_to_hass still restores hostname and IP from the full last state.
     assert tracker._restored_attributes["in_zones"] == ["zone.home"]
 
 

@@ -1,4 +1,3 @@
-# tests/test_utils.py
 from unittest.mock import Mock
 
 import pytest

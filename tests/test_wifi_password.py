@@ -189,7 +189,7 @@ def test_coordinator_polls_passwords_every_nth_cycle_in_same_session():
     for _ in range(WIFI_PASSWORD_POLL_EVERY + 1):
         asyncio.run(coord._async_update_data())
 
-    assert len(router.calls) == 2  # first poll and poll N+1
+    assert len(router.calls) == 2
     assert router.authorize.call_count == WIFI_PASSWORD_POLL_EVERY + 1
     assert coord.wifi_passwords["host_2g"]["ssid"] == "Home"
 

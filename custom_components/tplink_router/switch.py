@@ -155,7 +155,7 @@ STATUS_SWITCH_TYPES = (
     ),
 )
 
-# 5G/6G MLO — only created when get_status reported both fields (multi-band EX).
+# 5G/6G MLO switches exist only on multi-band EX firmware that reports those fields.
 MLO_SWITCH_TYPES = (
     TPLinkRouterStatusSwitchConfig(
         property='wifi_mlo_5g_enable',
@@ -278,7 +278,7 @@ LED_SWITCH_TYPES = (
 
 
 def _status_switch_types(status) -> tuple[TPLinkRouterStatusSwitchConfig, ...]:
-    """Return Wi‑Fi/IoT switches whose status property is reported (not None)."""
+    """A None status field means this firmware does not expose that network."""
     return tuple(
         switch
         for switch in STATUS_SWITCH_TYPES
@@ -287,7 +287,7 @@ def _status_switch_types(status) -> tuple[TPLinkRouterStatusSwitchConfig, ...]:
 
 
 def _mlo_switch_types(status) -> tuple[TPLinkRouterStatusSwitchConfig, ...]:
-    """Return MLO 5G/6G switches whose status property is reported (not None)."""
+    """5G/6G MLO exist only when get_status reported those fields."""
     return tuple(
         switch
         for switch in MLO_SWITCH_TYPES
@@ -310,7 +310,7 @@ async def async_setup_entry(
     for switch in _mlo_switch_types(coordinator.status):
         switches.append(TPLinkRouterSwitch(coordinator, switch))
 
-    # Scan entity has has different turn_on/off logic from the rest of the switches
+    # Pausing scans is local coordinator state, not a router setting.
     switches.append(TPLinkRouterScanEntity(coordinator))
 
     if coordinator.vpn_server_status is not None:
@@ -320,7 +320,7 @@ async def async_setup_entry(
     if coordinator.vpn_client_status is not None:
         for switch in VPN_CLIENT_SWITCH_TYPES:
             switches.append(TPLinkRouterSwitch(coordinator, switch))
-        # Dynamically register VPN Client devices & servers available on the router
+        # Server and device lists change between polls, so those switches are added later.
         vpn_client.setup_vpn_entities(coordinator, entry, async_add_entities)
 
     if hasattr(coordinator.router, "set_ipv4_dhcps"):
@@ -342,7 +342,7 @@ async def async_setup_entry(
         for switch in ACCESS_CONTROL_SWITCH_TYPES:
             switches.append(TPLinkRouterAccessControlSwitch(coordinator, switch))
 
-    # Per-client "Blocked" switches belong on the client devices the trackers create.
+    # Blocked switches join client devices that the tracker platform owns.
     if coordinator.blocked_devices is not None and entry.data.get(CONF_SUPPORT_TRACKER, True):
         access_control.setup_blocked_device_entities(hass, coordinator, entry, async_add_entities)
 
@@ -368,28 +368,24 @@ class TPLinkRouterSwitch(
 
     @property
     def coordinator_attr(self):
-        """Получаем актуальный атрибут координатора."""
         return getattr(self.coordinator, self.switch.coordinator_key)
 
     @property
     def _value(self):
-        """Nested field, or the coordinator_key value itself when property is empty (scalar)."""
+        # LED status is a scalar on the coordinator; other switches read a nested field.
         if self.switch.property:
             return getattr(self.coordinator_attr, self.switch.property)
         return self.coordinator_attr
 
     @property
     def is_on(self) -> bool:
-        """Return true if switch is on."""
         return self._value
 
     @property
     def available(self) -> bool:
-        """Return True if entity is available."""
         return self._value is not None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Turn the entity on."""
         await self.switch.method(self.coordinator, True)
         if self.switch.property:
             setattr(self.coordinator_attr, self.switch.property, True)
@@ -398,7 +394,6 @@ class TPLinkRouterSwitch(
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn the entity off."""
         await self.switch.method(self.coordinator, False)
         if self.switch.property:
             setattr(self.coordinator_attr, self.switch.property, False)
@@ -442,15 +437,12 @@ class TPLinkRouterScanEntity(
 
     @property
     def is_on(self) -> bool:
-        """Return true if switch is on."""
         return self.coordinator.scan_stopped_at is None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        """Turn the entity on."""
         self.coordinator.scan_stopped_at = None
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        """Turn the entity off."""
         self.coordinator.scan_stopped_at = datetime.now()
         self.async_write_ha_state()

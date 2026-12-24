@@ -20,7 +20,7 @@ def setup_blocked_device_entities(
     entry: ConfigEntry,
     async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Add a "Blocked" switch for each client device the router reports or has blocked."""
+    """Blocked clients are often missing from the online list, so both sources are used."""
     tracked: dict[str, TPLinkBlockedDeviceSwitch] = {}
     unique_id_prefix = f"{coordinator.unique_id}_{DOMAIN}_blocked_"
 
@@ -41,7 +41,7 @@ def setup_blocked_device_entities(
                 tracked[key] = entity
                 new_entities.append(entity)
             else:
-                # Prefer the library/tracker MAC string once it appears.
+                # Device connections must use the same MAC string as the tracker.
                 tracked[key].prefer_library_mac(mac)
         if new_entities:
             async_add_entities(new_entities)
@@ -94,12 +94,10 @@ class TPLinkBlockedDeviceSwitch(
         self._attr_unique_id = f"{coordinator.unique_id}_{DOMAIN}_blocked_{format_mac(mac)}"
 
     def prefer_library_mac(self, mac: str) -> None:
-        """Update the stored MAC when the router reports the tracker form."""
         if format_mac(mac) == format_mac(self._mac):
             self._mac = mac
 
     def _resolve_library_mac(self, mac: str) -> str | None:
-        """Return the MAC string used by status/blocked lists when known."""
         key = format_mac(mac)
         for device in self.coordinator.status.devices:
             if format_mac(device.macaddr) == key:
@@ -122,7 +120,6 @@ class TPLinkBlockedDeviceSwitch(
         )
 
     def _device_name(self) -> str:
-        """Client hostname, else the existing device name, else the blacklist name, else the MAC."""
         if hostname := self._hostname():
             return hostname
         if self.hass is not None:
@@ -144,7 +141,7 @@ class TPLinkBlockedDeviceSwitch(
         return ""
 
     def _block_name(self) -> str:
-        """Name to store on the blacklist: live hostname, else existing blacklist name."""
+        """Keep the existing blacklist name when the client is offline and has no hostname."""
         if hostname := self._hostname():
             return hostname
         blocked = self._blocked_entry()

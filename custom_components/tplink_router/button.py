@@ -1,4 +1,3 @@
-"""Component providing support for TPLinkRouter button entities."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -28,7 +27,7 @@ class TPLinkRouterButtonEntityDescriptionMixin:
 class TPLinkButtonEntityDescription(
     ButtonEntityDescription, TPLinkRouterButtonEntityDescriptionMixin
 ):
-    """A class that describes button entities for the host."""
+    pass
 
 
 BUTTON_TYPES = (

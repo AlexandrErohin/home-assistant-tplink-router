@@ -41,7 +41,6 @@ def _serving_cell_values(cells, *keys):
 
 
 def test_serving_cell_sensors_lte_anchor_pci_and_cell_id():
-    # Made-up LTE anchor cell with optional pci / cell_id filled
     cells = [SimpleNamespace(network_type=3, band=20, arfcn=6300, rsrp=-98, rsrq=-12, pci=211, cell_id=0x1A2B3C)]
 
     assert _serving_cell_values(
@@ -51,11 +50,11 @@ def test_serving_cell_sensors_lte_anchor_pci_and_cell_id():
 
 
 def test_serving_cell_sensors_identity_unavailable():
-    # Routers that omit PCI / cell ID leave the sensors unavailable (native_value None)
+    # TPLinkRouterSensor.available is native_value is not None.
     cells = [SimpleNamespace(network_type=3, band=3, arfcn=1300, rsrp=-100, rsrq=-10, pci=None, cell_id=None)]
     assert _serving_cell_values(cells, "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
 
-    # ServingCell from a tplinkrouterc6u release without these fields
+    # Older tplinkrouterc6u ServingCell objects have no pci or cell_id attributes.
     cells = [SimpleNamespace(network_type=3, band=3, arfcn=1300, rsrp=-100, rsrq=-10)]
     assert _serving_cell_values(cells, "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
 
@@ -110,7 +109,7 @@ def _port_coordinator(ports):
 
 
 def test_port_link_speed_sensor_router_port():
-    # Router ports (Archer C5400X) come as RouterPortStatus: only link, speed and duplex
+    # RouterPortStatus has no enabled/auto_negotiation/packet counters.
     ports = [RouterPortStatus(port=0, link_up=True, negotiated_speed=1000, negotiated_duplex="full")]
     sensor = TPLinkRouterPortLinkSpeedSensor(_port_coordinator(ports), 0)
     assert sensor.native_value == 1000
@@ -118,7 +117,7 @@ def test_port_link_speed_sensor_router_port():
 
 
 def test_port_link_speed_sensor_switch_port():
-    # Switch ports (TL-SG108E) come as PortStatus and keep all their attributes
+    # PortStatus carries the extra switch-port fields.
     port = PortStatus(
         port=1, enabled=True, link_up=True, auto_negotiation=True, configured_speed=1000, configured_duplex="full",
         negotiated_speed=1000, negotiated_duplex="full", flow_control_enabled=False, flow_control_active=False,

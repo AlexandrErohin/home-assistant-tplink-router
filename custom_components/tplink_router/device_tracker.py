@@ -204,7 +204,7 @@ def async_prune_unlisted_clients(
 
 
 def mark_offline_if_expired(tracker: "TPLinkTracker", now: datetime, timeout_seconds: int) -> bool:
-    """Return True when a missing device should be marked offline after the grace period."""
+    """Timeout 0 marks the client offline as soon as the router stops listing it."""
     if timeout_seconds == 0:
         return True
     return now - tracker.last_seen >= timedelta(seconds=timeout_seconds)
@@ -215,7 +215,6 @@ async def async_setup_entry(
         entry: ConfigEntry,
         async_add_entities: AddEntitiesCallback,
 ) -> None:
-    """Add entities from coordinator, otherwise restore."""
     if not entry.data.get(CONF_SUPPORT_TRACKER, True):
         return
     coordinator = hass.data[DOMAIN][entry.entry_id]
@@ -230,7 +229,6 @@ async def async_setup_entry(
 
     @callback
     def coordinator_updated():
-        """Update the status of the device."""
         update_items(
             coordinator, async_add_entities, tracked, as_device, allowlist_macs(entry.data)
         )
@@ -267,10 +265,7 @@ def update_items(
         as_device: bool = False,
         allowed: set[str] | None = None,
 ) -> None:
-    """Update tracked device state from the hub.
-
-    When ``allowed`` is a set of normalized MACs, other clients stay untracked.
-    """
+    """When ``allowed`` is a set of normalized MACs, other clients stay untracked."""
     new_tracked: list[TPLinkTracker] = []
     active: list[MAC_ADDR] = []
     fire_event = tracked != {}
@@ -311,7 +306,6 @@ def update_mesh_items(
         async_add_entities: AddEntitiesCallback,
         tracked: dict[MAC_ADDR, "TPLinkMeshTracker"],
 ) -> None:
-    """Create or refresh one tracker per EasyMesh node reported by the main router."""
     new_tracked: list[TPLinkMeshTracker] = []
     seen: set[MAC_ADDR] = set()
     for node in _mesh_nodes_parent_first(list(coordinator.mesh_nodes or [])):
@@ -341,15 +335,12 @@ def update_mesh_items(
 
 
 class TPLinkMeshTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
-    """Representation of an EasyMesh node, the main router included."""
-
     def __init__(
             self,
             coordinator: TPLinkRouterCoordinator,
             node: MeshNode | None,
             mac: MAC_ADDR | None = None,
     ) -> None:
-        """Initialize from a live MeshNode, or restore later from the last HA state."""
         self.node = node
         self._mac = mac or (node.macaddr if node else None)
         self._name = self._mac
@@ -384,7 +375,6 @@ class TPLinkMeshTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
 
     @staticmethod
     def _attrs_from_node(node: MeshNode) -> dict:
-        """Build the attribute dict shared by live and offline (remembered) states."""
         attributes = {
             # device_type/device_model/connection_type follow the attribute names
             # ha-tplink-deco already uses, so dashboards written for one work for both.
@@ -451,7 +441,6 @@ class TPLinkMeshTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
 
     @property
     def is_connected(self) -> bool:
-        """Return true while the main router still reports the node as connected."""
         return self.node is not None and self.node.status == "connected"
 
     @property
@@ -497,7 +486,6 @@ class TPLinkMeshTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
         return True
 
     async def async_added_to_hass(self) -> None:
-        """Restore name/model/parent/attrs when the entity was revived from the registry."""
         await super().async_added_to_hass()
         if self.node is not None:
             return
@@ -522,9 +510,7 @@ class TPLinkMeshTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
 
 
 class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
-    """Representation of network device."""
-
-    # Tracker is the main feature of the client device: name lives on the device.
+    # The tracker is the client's primary entity, so the device carries the name.
     _attr_has_entity_name = True
     _attr_name = None
 
@@ -535,12 +521,11 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
             mac: MAC_ADDR | None = None,
             as_device: bool = False,
     ) -> None:
-        """Initialize the device (tracked by the router or restored from Home Assistant)."""
         self.device = data
         self._mac = mac or (data.macaddr if data else None)
         self.active = data.active if data else False
-        # When True, nest the client device under the router via via_device_id.
-        # Device info with the MAC connection is always provided (HA 2026.11+).
+        # ScannerEntity needs the MAC connection even when the client is not
+        # nested under the router (HA 2026.11+).
         self._as_device = as_device
         self._restored_attributes: dict[str, str] = {}
         self._last_hostname = ""
@@ -558,7 +543,6 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
             self._last_ip_address = str(data.ipaddr)
 
     def _existing_registry_devices(self) -> list:
-        """Return devices already registered for this client's MAC on this entry."""
         if self.hass is None or not self._mac:
             return []
         try:
@@ -588,7 +572,6 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
         return self._mac
 
     def _maybe_rename_device(self) -> None:
-        """Keep the device name in sync when the router reports a hostname."""
         name = self.hostname
         if not name or self.hass is None:
             return
@@ -599,17 +582,14 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
 
     @property
     def is_connected(self) -> bool:
-        """Return true if the client is connected to the network."""
         return self.active
 
     @property
     def source_type(self) -> str:
-        """Return the source type of the client."""
         return SourceType.ROUTER
 
     @property
     def hostname(self) -> str:
-        """Return the hostname of the client."""
         if self.device is not None:
             return (
                 self.device.hostname
@@ -621,12 +601,10 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
 
     @property
     def mac_address(self) -> MAC_ADDR:
-        """Return the mac address of the client."""
         return self._mac
 
     @property
     def ip_address(self) -> str:
-        """Return the ip address of the client."""
         restored_ip = self._restored_attributes.get("ip_address") or ""
         if self.device is not None:
             return prefer(
@@ -638,7 +616,6 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
 
     @property
     def unique_id(self) -> str:
-        """Return an unique identifier for this device."""
         return f"{self.coordinator.unique_id}_{DOMAIN}_{self.mac_address}"
 
     @property
@@ -665,7 +642,6 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
 
     @property
     def icon(self) -> str:
-        """Return device icon."""
         return "mdi:lan-connect" if self.is_connected else "mdi:lan-disconnect"
 
     @property
@@ -728,7 +704,6 @@ class TPLinkTracker(CoordinatorEntity, RestoreEntity, ScannerEntity):
         return True
 
     async def async_added_to_hass(self) -> None:
-        """Restore entity attributes if not already updated."""
         await super().async_added_to_hass()
         if self.device is not None:
             self._maybe_rename_device()

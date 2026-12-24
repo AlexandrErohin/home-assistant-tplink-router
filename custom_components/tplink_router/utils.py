@@ -99,7 +99,7 @@ def safe_call(
         default: Any = None,
         level: int = logging.WARNING,
 ) -> Any:
-    """Run a blocking callback, returning default instead of raising on failure."""
+    """Optional polls must not fail the whole update; pass the last reading as *default*."""
     try:
         return callback()
     except Exception:
@@ -109,7 +109,7 @@ def safe_call(
 
 
 def prefer(current: Any, last_known: Any, fallback: Any = "") -> Any:
-    """Return current when meaningful, else last known, else fallback."""
+    """Routers report missing hostname/IP as blank or ``0.0.0.0``; keep the last real value."""
     if current is not None and current != "" and str(current) != "0.0.0.0":
         return current
     if last_known:
@@ -121,7 +121,6 @@ _MAC_HEX_RE = re.compile(r"^[0-9A-Fa-f]{12}$")
 
 
 def validate_mac_address(value: str) -> str:
-    """Validate a MAC address in common colon/dash/plain formats."""
     cleaned = value.strip().replace("-", "").replace(":", "").replace(".", "")
     if not _MAC_HEX_RE.fullmatch(cleaned):
         raise ValueError(f"Invalid MAC address: {value}")
@@ -129,7 +128,7 @@ def validate_mac_address(value: str) -> str:
 
 
 def normalize_mac(value: str) -> str:
-    """Return a MAC as lowercase colon-separated form, or raise ValueError."""
+    """Compare MACs only after this form; the router and the registry use different separators."""
     cleaned = value.strip().replace("-", "").replace(":", "").replace(".", "")
     if not _MAC_HEX_RE.fullmatch(cleaned):
         raise ValueError(f"Invalid MAC address: {value}")
@@ -229,7 +228,6 @@ def normalized_macs(devices: Any) -> set[str]:
 
 
 def validate_ipv4_address(value: str) -> str:
-    """Validate an IPv4 address string."""
     import ipaddress
 
     try:

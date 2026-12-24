@@ -24,7 +24,7 @@ def find_mesh_node(
 def mesh_device_info(
     coordinator: TPLinkRouterCoordinator, node: MeshNode
 ) -> DeviceInfo:
-    """Link to the node's device, which the mesh node tracker owns and describes."""
+    """The mesh tracker owns the node device; sensors only attach to it."""
     if node.is_main_router:
         return coordinator.device_info
     return DeviceInfo(identifiers={(DOMAIN, node.macaddr)})
@@ -40,7 +40,7 @@ def update_mesh_sensor_items(
     key: str,
     value: Callable[[MeshNode], Any],
 ) -> None:
-    """Add one entity per mesh node for this metric, once the node reports a value for it."""
+    """Skip metrics the node does not report, so EasyMesh nodes get no always-unknown sensors."""
     if coordinator.mesh_nodes is None:
         return
     new_entities = []
@@ -48,7 +48,7 @@ def update_mesh_sensor_items(
         mac = node.macaddr
         if not mac:
             continue
-        # Keyed by (node, metric): one node yields several entities.
+        # One node produces several metric entities, so the node MAC is not enough.
         marker = (mac, key)
         if marker in tracked or value(node) is None:
             continue

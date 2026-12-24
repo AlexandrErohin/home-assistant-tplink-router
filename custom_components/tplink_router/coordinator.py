@@ -111,7 +111,7 @@ def collect_mesh_clients(
 def enrich_status_with_mesh_clients(
     status: Status, mesh_ap_list: list[MeshApClients] | None
 ) -> None:
-    """Copy EasyMesh AP name and client signal onto matching get_status() devices."""
+    """get_status() no longer carries ap_name/signal on tplinkrouterc6u 5.44+."""
     if not mesh_ap_list:
         return
     devices_by_mac = {device.macaddr: device for device in status.devices}
@@ -255,8 +255,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             wifi_password_unsupported: set[str] | None = None,
     ) -> None:
         self.router = router
-        # ConfigEntry.entry_id (not the flow unique_id / LAN MAC). Used in entity
-        # unique_ids and as config_entry_id for device-registry lookups.
+        # ConfigEntry.entry_id, not the flow unique_id (LAN MAC). Entity unique_ids
+        # and device-registry lookups are scoped to this value.
         self.unique_id = unique_id
         self.status = status
         self.tracked = {}
@@ -267,27 +267,26 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self.backoff_seconds = backoff_seconds
         self.scan_pause_minutes = scan_pause_minutes
         self.offline_timeout_seconds = offline_timeout_seconds
-        # list (incl. []) means "ask each poll"; None means the client cannot provide
-        # a node list. Setup probes once so entities exist before the first interval.
+        # A list (including []) means poll each cycle; None means the client cannot
+        # provide a node list. Setup probes once so entities exist before the first interval.
         self.mesh_nodes: list[MeshNode] | None = mesh_nodes
-        # Same None/list contract for optional EasyMesh client enrichment (ap_name/signal).
+        # Same None/list contract as mesh_nodes.
         self.mesh_ap_list: list[MeshApClients] | None = mesh_ap_list
-        # None when the client has no repeater API; otherwise last successful reading.
+        # None when the client has no repeater API; otherwise the last successful reading.
         self.repeater_status = repeater_status
         self.led_status: bool | None = led_status
-        # None means the client has no Access Control support (no entities, no polling).
+        # None means Access Control is unsupported: no entities and no polling.
         self.access_control: AccessControlStatus | None = access_control
         self.blocked_devices: list[BlockedDevice] | None = blocked_devices
         self._access_control_poll_count = 0
-        # Opt-in probe from setup. None: option off, no get_wifi, or the probe
-        # raised — do not poll and do not add sensors. A dict (even empty) keeps
-        # polling. Keys in _wifi_password_unsupported raised before any successful
-        # read and are not called again.
+        # Setup probe. None means do not poll and do not add password sensors.
+        # A dict (even empty) keeps polling. Keys in _wifi_password_unsupported
+        # raised before any successful read and are not called again.
         self.wifi_passwords = wifi_passwords
         self._wifi_password_unsupported: set[str] = set(wifi_password_unsupported or ())
         self._wifi_password_poll_count = 0
-        # Plain keyword arguments to register the device at setup: reading a
-        # DeviceInfo as a dict is deprecated since it became a dataclass.
+        # async_get_or_create takes these keywords; iterating DeviceInfo as a dict
+        # is deprecated since it became a dataclass.
         self.device_info_kwargs: dict[str, Any] = {
             "configuration_url": router.host,
             "connections": {(CONNECTION_NETWORK_MAC, self.status.lan_macaddr)},
@@ -306,14 +305,13 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self.support_dhcp_reservations = support_dhcp_reservations
 
         self.scan_stopped_at: datetime | None = None
-        # Cancels the reload scheduled after a client device was deleted.
         self.removal_reload_unsub: CALLBACK_TYPE | None = None
         self._last_update_time: datetime | None = None
         self._sms_hashes: set[str] = set()
         self.new_sms: list[SMS] = []
         self._lock = asyncio.Lock()
-        # Set by async_stop() on unload/reload so in-flight polls skip new
-        # authorize/request cycles and retries instead of blocking shutdown.
+        # async_stop sets this so an in-flight poll skips further authorize/request
+        # cycles and retries instead of holding unload or shutdown.
         self._shutting_down = False
 
         super().__init__(
@@ -350,7 +348,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             try:
                 router.logout()
             except Exception:
-                # Do not block updates if logout fails.
+                # A failed logout must not fail the request that already finished.
                 pass
 
     async def _run_router_request(self, callback: Callable) -> Any:
@@ -459,7 +457,6 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         await self._run_router_request(callback)
 
     async def _async_update_data(self):
-        """Asynchronous update of all data."""
         retries = max(1, int(self.retries))
         last_error: Exception | None = None
 
@@ -474,7 +471,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                 self._access_control_poll_count % ACCESS_CONTROL_STATUS_POLL_EVERY == 1
             )
             poll_wifi_passwords = False
-            # getattr: tests build bare coordinators without __init__.
+            # Tests construct coordinators without calling __init__.
             if getattr(self, "wifi_passwords", None) is not None:
                 if not wifi_poll_counted:
                     wifi_poll_counted = True
@@ -502,12 +499,11 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                     repeater_status=self.repeater_status,
                 )
                 if poll_wifi_passwords:
-                    # getattr: tests build bare coordinators without __init__.
+                    # Tests construct coordinators without calling __init__.
                     skip = getattr(self, "_wifi_password_unsupported", None)
                     if not isinstance(skip, set):
                         skip = set()
                         self._wifi_password_unsupported = skip
-                    # None stops polling: get_wifi is missing or every call raised.
                     self.wifi_passwords = collect_wifi_passwords(
                         self.router,
                         collected[0],

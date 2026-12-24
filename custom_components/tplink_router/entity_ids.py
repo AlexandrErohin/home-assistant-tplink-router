@@ -15,7 +15,6 @@ from typing import Any
 # translation_key -> English name previously passed as EntityDescription.name.
 # HA slugifies this (with the device name) into the entity_id.
 STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
-    # sensors — status
     "guest_wifi_clients_total": "Total guest wifi clients",
     "wifi_clients_total": "Total main wifi clients",
     "wired_clients_total": "Total wired clients",
@@ -30,7 +29,6 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "wan_ipv6_enabled": "WAN IPv6 Enabled",
     "wan_ipv6_addr": "WAN IPv6 Address",
     "internet_status": "Internet status",
-    # sensors — LTE
     "lte_enabled": "LTE Enabled",
     "lte_connect_status": "LTE Connection Status",
     "lte_network_type": "LTE Network Type",
@@ -46,7 +44,6 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "lte_rsrq": "LTE RSRQ",
     "lte_snr": "LTE SNR",
     "lte_isp_name": "LTE ISP Name",
-    # sensors — serving cell
     "cell_active_bands": "Active Bands",
     "cell_nr_band": "NR Band",
     "cell_nr_arfcn": "NR-ARFCN",
@@ -71,7 +68,6 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "cell_lte_ca_dl_freq": "LTE CA DL Frequency",
     "cell_lte_ca_rsrp": "LTE CA RSRP",
     "cell_lte_ca_rsrq": "LTE CA RSRQ",
-    # sensors — VPN / DHCP / mesh
     "openvpn_clients_total": "Total OpenVPN clients",
     "pptpvpn_clients_total": "Total PPTP clients",
     "dhcp_reservations": "DHCP Reservations",
@@ -82,14 +78,12 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "mesh_rx_rate_5g": "Backhaul RX rate 5GHz",
     "mesh_tx_rate_5g": "Backhaul TX rate 5GHz",
     "mesh_internet_status": "Internet status",
-    # sensors — repeater uplink (extender's own backhaul; distinct from mesh_*)
     "repeater_2g_rx_rate": "Repeater RX rate 2.4GHz",
     "repeater_2g_tx_rate": "Repeater TX rate 2.4GHz",
     "repeater_5g_rx_rate": "Repeater RX rate 5GHz",
     "repeater_5g_tx_rate": "Repeater TX rate 5GHz",
     "repeater_2g_rssi": "Repeater signal 2.4GHz",
     "repeater_5g_rssi": "Repeater signal 5GHz",
-    # sensors — per-client Wi-Fi link diagnostics (any model that reports them)
     "wifi_clients": "Wi-Fi clients",
     "wifi_client_band": "Wi-Fi band",
     "wifi_client_rx_rate": "Wi-Fi RX link rate",
@@ -98,12 +92,11 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "wifi_client_packets_sent": "Packets sent",
     "wifi_client_packets_received": "Packets received",
     "wifi_client_online_time": "Online time",
-    # Shared kinds (one key, many entities) — object_id still includes the instance
-    # via placeholders / _stable_object_id on the entity (port number, VPN name).
+    # One translation_key covers many entities; the object_id still needs the
+    # instance (port number, VPN name) from the placeholder.
     "port_connectivity": "Port {port} connectivity",
     "port_link_speed": "Port {port} link speed",
     "wifi_password": "{network} Wi-Fi password",
-    # switches
     "wifi_guest_24g": "Guest WIFI 2.4G",
     "wifi_guest_5g": "Guest WIFI 5G",
     "wifi_guest_6g": "Guest WIFI 6G",
@@ -128,7 +121,6 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "blocked": "Blocked",
     "vpn_server": "VPN Server {name}",
     "vpn_device": "VPN Routing {name}",
-    # button
     "reboot": "Reboot",
 }
 
@@ -154,6 +146,5 @@ class TPLinkStableObjectIdMixin:
 
 
 def stable_object_id(key: str, **placeholders: Any) -> str:
-    """Format the English object-id template for *key*."""
     template = STABLE_ENTITY_OBJECT_IDS[key]
     return template.format(**placeholders) if placeholders else template

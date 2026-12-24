@@ -51,10 +51,7 @@ def setup_vpn_entities(
 class TPLinkVpnServerSwitch(
     TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity
 ):
-    """Switch for enabling/disabling a VPN server.
-
-    Servers share translation_key ``vpn_server``; disambiguate by placeholder name / unique_id.
-    """
+    """Servers share translation_key ``vpn_server``; the name placeholder separates them."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "vpn_server"
@@ -121,10 +118,7 @@ class TPLinkVpnServerSwitch(
 class TPLinkVpnDeviceSwitch(
     TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], SwitchEntity
 ):
-    """Switch for toggling VPN routing for a specific device.
-
-    Devices share translation_key ``vpn_device``; disambiguate by placeholder name / unique_id.
-    """
+    """Devices share translation_key ``vpn_device``; the name placeholder separates them."""
 
     _attr_has_entity_name = True
     _attr_translation_key = "vpn_device"

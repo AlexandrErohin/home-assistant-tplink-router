@@ -46,7 +46,7 @@ OFFLINE_TIMEOUT_SCHEMA = vol.All(
 
 
 def _tracker_allowlist_text(data: dict[str, Any]) -> str:
-    """Form text for a stored allowlist (a list of normalized MACs, or already a string)."""
+    """The schema field must stay ``cv.string``: a callable cannot be serialized by the form."""
     stored = data.get(CONF_TRACKER_ALLOWLIST) or []
     if isinstance(stored, str):
         return stored
@@ -54,7 +54,7 @@ def _tracker_allowlist_text(data: dict[str, Any]) -> str:
 
 
 def _parse_tracker_allowlist_field(user_input: dict[str, Any]) -> None:
-    """Replace the form string with a normalized MAC list in place."""
+    """Parse after submit; putting this in the schema raises when the form is serialized."""
     user_input[CONF_TRACKER_ALLOWLIST] = parse_tracker_allowlist(
         user_input.get(CONF_TRACKER_ALLOWLIST)
     )
@@ -102,12 +102,10 @@ def _user_schema(data: dict[str, Any] | None = None) -> vol.Schema:
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
-        """Initialize the config flow."""
         super().__init__()
         self.data_initial: dict[str, Any] = {}
 
     async def async_step_user(self, user_input=None):
-        """Handle the initial step: connection settings and router auth."""
         errors = {}
         if user_input is not None:
             try:
@@ -143,7 +141,6 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_custom(self, user_input=None):
-        """Handle functional customization options after a successful auth."""
         errors = {}
         if user_input is not None:
             try:

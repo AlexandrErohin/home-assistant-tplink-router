@@ -36,7 +36,7 @@ async def async_setup_entry(
 class TPLinkRouterPortConnectivitySensor(
     TPLinkStableObjectIdMixin, CoordinatorEntity[TPLinkRouterCoordinator], BinarySensorEntity
 ):
-    """One per router port; share translation_key ``port_connectivity`` (not unique alone)."""
+    """Ports share translation_key ``port_connectivity``; the port placeholder separates them."""
 
     _attr_has_entity_name = True
 
@@ -65,7 +65,6 @@ class TPLinkRouterPortConnectivitySensor(
 
     @property
     def is_on(self) -> bool | None:
-        """Return true if the binary sensor is on."""
         port_status = self._current_port_status
         if port_status is None:
             return None
@@ -73,5 +72,4 @@ class TPLinkRouterPortConnectivitySensor(
 
     @property
     def available(self) -> bool:
-        """Return True if entity is available."""
         return super().available and self._current_port_status is not None
