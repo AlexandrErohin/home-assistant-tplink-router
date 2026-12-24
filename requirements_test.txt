@@ -1,2 +1,4 @@
 pytest-homeassistant==2026.11.1
+# pytest-homeassistant 2026.11.1 patches habluetooth.util.recover_adapter, which 10.0.0 removed.
+habluetooth==9.0.0
 tplinkrouterc6u==5.46.0
