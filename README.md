@@ -422,7 +422,7 @@ If login still fails after that, the library may not support this firmware yet â
 - Archer MR515 1.0
 - Archer MR550 v1
 - Archer MR600 (v1, v2, v3, v5.0)
-- Archer NX500 v2.0
+- Archer NX500 (v1.0, v2.0)
 - Archer NX200 (v1.0, v2.0)
 - Archer VR1200v (v1, v2)
 - Archer VR1600v v1
@@ -494,6 +494,7 @@ If login still fails after that, the library may not support this firmware yet â
 - TL-SG108E v6.0
 - TL-WA1201 3.0
 - TL-WA3001 v1.0
+- TL-WA850RE v5.0
 - TL-WR841N v14
 - TL-WR844N v1.0
 - TL-WR3002X v1.0
