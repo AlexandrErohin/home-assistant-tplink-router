@@ -107,6 +107,7 @@ LTE serving cell, when "Include LTE serving cells sensors" is on (routers with `
 - Active Bands
 - LTE Anchor Band, E-ARFCN, RSRP, RSRQ; DL bandwidth and frequency where the router reports them
 - LTE Anchor PCI and Cell ID (decimal ECI: eNodeB ID × 256 + cell). Unavailable when the library does not fill `pci` / `cell_id`
+- NR PCI and Cell ID (NCI). Unavailable when the library does not fill `pci` / `cell_id`
 - 5G NR and LTE CA cell sensors
 
 ### Binary Sensors

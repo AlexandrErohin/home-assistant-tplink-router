@@ -273,6 +273,12 @@
       "cell_nr_num_rbs": {
         "name": "Blocs de ressources NR"
       },
+      "cell_nr_pci": {
+        "name": "PCI NR"
+      },
+      "cell_nr_cell_id": {
+        "name": "ID de cellule NR"
+      },
       "cell_lte_anchor_band": {
         "name": "Bande d’ancrage LTE"
       },

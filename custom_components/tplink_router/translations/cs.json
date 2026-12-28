@@ -273,6 +273,12 @@
       "cell_nr_num_rbs": {
         "name": "Resource bloky NR"
       },
+      "cell_nr_pci": {
+        "name": "NR PCI"
+      },
+      "cell_nr_cell_id": {
+        "name": "NR ID buňky"
+      },
       "cell_lte_anchor_band": {
         "name": "Kotvicí pásmo LTE"
       },

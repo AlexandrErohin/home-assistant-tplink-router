@@ -273,6 +273,12 @@
       "cell_nr_num_rbs": {
         "name": "كتل موارد NR"
       },
+      "cell_nr_pci": {
+        "name": "NR PCI"
+      },
+      "cell_nr_cell_id": {
+        "name": "معرّف خلية NR"
+      },
       "cell_lte_anchor_band": {
         "name": "نطاق الارتكاز LTE"
       },

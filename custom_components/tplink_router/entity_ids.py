@@ -54,6 +54,8 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "cell_nr_cqi": "NR CQI",
     "cell_nr_ri": "NR RI",
     "cell_nr_num_rbs": "NR Resource Blocks",
+    "cell_nr_pci": "NR PCI",
+    "cell_nr_cell_id": "NR Cell ID",
     "cell_lte_anchor_band": "LTE Anchor Band",
     "cell_lte_anchor_arfcn": "LTE Anchor E-ARFCN",
     "cell_lte_anchor_dl_bandwidth": "LTE Anchor DL Bandwidth",

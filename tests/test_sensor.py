@@ -61,6 +61,29 @@ def test_serving_cell_sensors_identity_unavailable():
     assert _serving_cell_values([], "cell_lte_anchor_pci", "cell_lte_anchor_cell_id") == [None, None]
 
 
+def test_serving_cell_sensors_nr_pci_and_cell_id():
+    cells = [
+        SimpleNamespace(network_type=3, band=3, pci=211, cell_id=1715004),
+        SimpleNamespace(network_type=8, band=41, pci=541, cell_id=5322932396),
+    ]
+    assert _serving_cell_values(cells, "cell_nr_pci", "cell_nr_cell_id", "cell_lte_anchor_pci") == [
+        541, 5322932396, 211,
+    ]
+
+
+def test_serving_cell_sensors_nr_identity_unavailable():
+    cells = [SimpleNamespace(network_type=8, band=41, pci=None, cell_id=None)]
+    assert _serving_cell_values(cells, "cell_nr_pci", "cell_nr_cell_id") == [None, None]
+
+    cells = [SimpleNamespace(network_type=8, band=41)]
+    assert _serving_cell_values(cells, "cell_nr_pci", "cell_nr_cell_id") == [None, None]
+
+    cells = [SimpleNamespace(network_type=3, band=3, pci=211, cell_id=1715004)]
+    assert _serving_cell_values(cells, "cell_nr_pci", "cell_nr_cell_id") == [None, None]
+
+    assert _serving_cell_values([], "cell_nr_pci", "cell_nr_cell_id") == [None, None]
+
+
 def test_status_sensors_include_only_non_none_values():
     status = _status(
         wired_total=8,

@@ -5,6 +5,7 @@
 ### Added
 - Basque (`eu`) UI translations for config flow, options, services, and entity names ([#492](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/492))
 - Archer AX23 v2.0 to the supported router list ([TP-Link-Archer-C6U#317](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/317))
+- NR PCI and Cell ID serving-cell sensors (`cell_nr_pci`, `cell_nr_cell_id`). They stay unavailable when `ServingCell` has no `pci` / `cell_id` (older `tplinkrouterc6u` or routers that do not report them) ([#318](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/318))
 
 ## [2.54.0] - 2026-12-25
 

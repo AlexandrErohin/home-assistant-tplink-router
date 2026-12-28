@@ -273,6 +273,12 @@
       "cell_nr_num_rbs": {
         "name": "NRリソースブロック"
       },
+      "cell_nr_pci": {
+        "name": "NR PCI"
+      },
+      "cell_nr_cell_id": {
+        "name": "NRセルID"
+      },
       "cell_lte_anchor_band": {
         "name": "LTEアンカーバンド"
       },

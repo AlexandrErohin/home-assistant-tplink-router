@@ -474,6 +474,22 @@ SERVING_CELL_SENSOR_TYPES = (
         ),
     ),
     TPLinkRouterServingCellSensorConfig(
+        value=lambda cells: _scf(cells, _NT_NR, 'pci'),
+        description=SensorEntityDescription(
+            key="cell_nr_pci",
+            translation_key="cell_nr_pci",
+            icon="mdi:antenna",
+        ),
+    ),
+    TPLinkRouterServingCellSensorConfig(
+        value=lambda cells: _scf(cells, _NT_NR, 'cell_id'),
+        description=SensorEntityDescription(
+            key="cell_nr_cell_id",
+            translation_key="cell_nr_cell_id",
+            icon="mdi:antenna",
+        ),
+    ),
+    TPLinkRouterServingCellSensorConfig(
         value=lambda cells: _scf(cells, _NT_LTE, 'band'),
         description=SensorEntityDescription(
             key="cell_lte_anchor_band",

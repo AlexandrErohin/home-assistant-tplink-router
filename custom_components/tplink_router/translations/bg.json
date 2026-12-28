@@ -273,6 +273,12 @@
       "cell_nr_num_rbs": {
         "name": "NR ресурсни блокове"
       },
+      "cell_nr_pci": {
+        "name": "NR PCI"
+      },
+      "cell_nr_cell_id": {
+        "name": "NR ID на клетка"
+      },
       "cell_lte_anchor_band": {
         "name": "LTE опорна лента"
       },
