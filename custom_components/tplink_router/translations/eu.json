@@ -1,0 +1,493 @@
+{
+  "config": {
+    "error": {
+      "invalid_mac": "Sartu baliozko MAC helbideak, komaz edo zuriunez bereizita, edo utzi eremua hutsik."
+    },
+    "step": {
+      "user": {
+        "description": "Integrazioaren konfigurazioa",
+        "data": {
+          "host": "Ostalaria",
+          "username": "Saio-izena",
+          "password": "Pasahitza",
+          "scan_interval": "Eguneratzeak egiteko arakatze-tartea segundotan",
+          "scan_retries": "Datuen eguneratze bakoitzeko saiakera kopurua",
+          "scan_backoff": "Berriz saiatzeko ahaleginen arteko segundoak",
+          "scan_pause": "Datuak eskuratzea automatikoki berriro gaitu aurreko minutuak (0 = inoiz ez)",
+          "offline_timeout": "Detektatzen ez den gailuak 'etxean' egoeran zenbat segundo ematen dituen lineaz kanpo geratu aurretik (0 = berehala)",
+          "verify_ssl": "Egiaztatu SSL https konexiorako"
+        }
+      },
+      "custom": {
+        "description": "Funtzionalitatearen pertsonalizazioa",
+        "data": {
+          "support_vpn": "Gehitu VPN zerbitzariaren eta bezeroaren euskarria",
+          "support_tracker": "Gehitu gailu-aztarnariak (desgaitu sarbide-puntu ez diren routerretan bikoizketak saihesteko)",
+          "tracker_as_device": "Kokatu jarraitutako bezero bakoitza routerraren gailuaren barruan (lehenespenez desaktibatuta; bezeroek beti dute MAC bidez lotutako gailu bat)",
+          "support_mesh_clients": "Bildu EasyMesh bezeroen ap_name/seinalea (HTTP eskaera gehigarri bat mesh AP bakoitzeko galdeketa bakoitzean)",
+          "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
+          "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
+          "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
+          "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat."
+        }
+      }
+    }
+  },
+  "options": {
+    "error": {
+      "invalid_mac": "Sartu baliozko MAC helbideak, komaz edo zuriunez bereizita, edo utzi eremua hutsik."
+    },
+    "step": {
+      "init": {
+        "description": "Editatu routerraren parametroak.",
+        "data": {
+          "host": "Ostalaria",
+          "username": "Saio-izena",
+          "password": "Pasahitza",
+          "scan_interval": "Eguneratzeak egiteko arakatze-tartea segundotan",
+          "scan_retries": "Datuen eguneratze bakoitzeko saiakera kopurua",
+          "scan_backoff": "Berriz saiatzeko ahaleginen arteko segundoak",
+          "scan_pause": "Datuak eskuratzea automatikoki berriro gaitu aurreko minutuak (0 = inoiz ez)",
+          "offline_timeout": "Detektatzen ez den gailuak 'etxean' egoeran zenbat segundo ematen dituen lineaz kanpo geratu aurretik (0 = berehala)",
+          "verify_ssl": "Egiaztatu SSL https konexiorako",
+          "support_vpn": "Gehitu VPN zerbitzariaren eta bezeroaren euskarria",
+          "support_tracker": "Gehitu gailu-aztarnariak (desgaitu sarbide-puntu ez diren routerretan bikoizketak saihesteko)",
+          "tracker_as_device": "Kokatu jarraitutako bezero bakoitza routerraren gailuaren barruan (lehenespenez desaktibatuta; bezeroek beti dute MAC bidez lotutako gailu bat)",
+          "support_mesh_clients": "Bildu EasyMesh bezeroen ap_name/seinalea (HTTP eskaera gehigarri bat mesh AP bakoitzeko galdeketa bakoitzean)",
+          "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
+          "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
+          "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
+          "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat."
+        }
+      }
+    }
+  },
+  "services": {
+    "send_sms": {
+      "name": "Bidali SMS bat",
+      "description": "Bidali SMS bat",
+      "fields": {
+        "number": {
+          "name": "Telefonoa",
+          "description": "Telefono zenbakia"
+        },
+        "text": {
+          "name": "Mezua",
+          "description": "Testua"
+        },
+        "device": {
+          "name": "Routerra",
+          "description": "Hautatu SMSa bidaliko duen TP-Link routerra"
+        }
+      }
+    },
+    "add_reservation": {
+      "name": "Gehitu DHCP erreserba",
+      "description": "Erreserbatu IPv4 helbide estatiko bat routerreko gailu baterako.",
+      "fields": {
+        "device": {
+          "name": "Routerra",
+          "description": "Hautatu TP-Link routerra"
+        },
+        "mac": {
+          "name": "MAC helbidea",
+          "description": "Gailuaren MAC helbidea (bi puntuz bereizita, marratxoz bereizita edo bereizlerik gabeko formatu hamaseitarrean)"
+        },
+        "ip": {
+          "name": "IP helbidea",
+          "description": "Esleituko den IPv4 helbide estatikoa"
+        },
+        "comment": {
+          "name": "Deskribapena",
+          "description": "Aukerako gailu-izena edo iruzkina"
+        },
+        "enable": {
+          "name": "Gaituta",
+          "description": "Gaitu edo desgaitu erreserba hau"
+        }
+      }
+    },
+    "delete_reservation": {
+      "name": "Ezabatu DHCP erreserba",
+      "description": "Kendu IPv4 helbide estatikoko erreserba bat routerretik.",
+      "fields": {
+        "device": {
+          "name": "Routerra",
+          "description": "Hautatu TP-Link routerra"
+        },
+        "mac": {
+          "name": "MAC helbidea",
+          "description": "Ezabatuko den erreserbaren MAC helbidea"
+        }
+      }
+    },
+    "block_device": {
+      "name": "Blokeatu gailua",
+      "description": "Gehitu gailu bat routerreko Sarbide Kontrolaren zerrenda beltzera. Ez du Sarbide Kontrola aktibatzen, ezta bere modua aldatzen ere.",
+      "fields": {
+        "device": {
+          "name": "Routerra",
+          "description": "Hautatu TP-Link routerra"
+        },
+        "mac": {
+          "name": "MAC helbidea",
+          "description": "Gailuaren MAC helbidea (bi puntuz bereizita, marratxoz bereizita edo bereizlerik gabeko formatu hamaseitarrean)"
+        },
+        "name": {
+          "name": "Izena",
+          "description": "Zerrenda beltzeko sarrerarekin gordetzen den aukerako izena"
+        }
+      }
+    },
+    "unblock_device": {
+      "name": "Desblokeatu gailua",
+      "description": "Kendu gailu bat routerreko Sarbide Kontrolaren zerrenda beltzetik.",
+      "fields": {
+        "device": {
+          "name": "Routerra",
+          "description": "Hautatu TP-Link routerra"
+        },
+        "mac": {
+          "name": "MAC helbidea",
+          "description": "Desblokeatuko den gailuaren MAC helbidea"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "guest_wifi_clients_total": {
+        "name": "Gonbidatuen Wi-Fi sareko bezeroak guztira"
+      },
+      "wifi_clients_total": {
+        "name": "Wi-Fi nagusiaren bezeroak guztira"
+      },
+      "wired_clients_total": {
+        "name": "Kable bidezko bezeroak guztira"
+      },
+      "iot_clients_total": {
+        "name": "IoT bezeroak guztira"
+      },
+      "clients_total": {
+        "name": "Bezeroak guztira"
+      },
+      "cpu_used": {
+        "name": "CPU erabilera"
+      },
+      "memory_used": {
+        "name": "Memoria erabilera"
+      },
+      "conn_type": {
+        "name": "Konexio mota"
+      },
+      "wan_ipv4_uptime": {
+        "name": "WAN konexio-denbora"
+      },
+      "wan_ipv4_addr": {
+        "name": "WAN IPv4 helbidea"
+      },
+      "lan_ipv4_addr": {
+        "name": "LAN IPv4 helbidea"
+      },
+      "wan_ipv6_enabled": {
+        "name": "WAN IPv6 gaituta"
+      },
+      "wan_ipv6_addr": {
+        "name": "WAN IPv6 helbidea"
+      },
+      "internet_status": {
+        "name": "Interneten egoera"
+      },
+      "lte_enabled": {
+        "name": "LTE gaituta"
+      },
+      "lte_connect_status": {
+        "name": "LTE konexioaren egoera"
+      },
+      "lte_network_type": {
+        "name": "LTE sare mota"
+      },
+      "lte_network_type_info": {
+        "name": "LTE sare motaren informazioa"
+      },
+      "lte_sim_status": {
+        "name": "LTE SIM egoera"
+      },
+      "lte_sim_status_info": {
+        "name": "LTE SIM egoeraren informazioa"
+      },
+      "lte_total_statistics": {
+        "name": "LTE estatistika osoak"
+      },
+      "lte_cur_rx_speed": {
+        "name": "LTE uneko RX abiadura"
+      },
+      "lte_cur_tx_speed": {
+        "name": "LTE uneko TX abiadura"
+      },
+      "lte_sms_unread_count": {
+        "name": "Irakurri gabeko SMSak"
+      },
+      "lte_sig_level": {
+        "name": "LTE seinale-maila"
+      },
+      "lte_rsrp": {
+        "name": "LTE RSRP"
+      },
+      "lte_rsrq": {
+        "name": "LTE RSRQ"
+      },
+      "lte_snr": {
+        "name": "LTE SNR"
+      },
+      "lte_isp_name": {
+        "name": "LTE ISP izena"
+      },
+      "cell_active_bands": {
+        "name": "Banda aktiboak"
+      },
+      "cell_nr_band": {
+        "name": "NR banda"
+      },
+      "cell_nr_arfcn": {
+        "name": "NR-ARFCN"
+      },
+      "cell_nr_dl_bandwidth": {
+        "name": "NR DL banda-zabalera"
+      },
+      "cell_nr_dl_freq": {
+        "name": "NR DL maiztasuna"
+      },
+      "cell_nr_dl_mod": {
+        "name": "NR DL modulazioa"
+      },
+      "cell_nr_ul_mod": {
+        "name": "NR UL modulazioa"
+      },
+      "cell_nr_cqi": {
+        "name": "NR CQI"
+      },
+      "cell_nr_ri": {
+        "name": "NR RI"
+      },
+      "cell_nr_num_rbs": {
+        "name": "NR baliabide-blokeak"
+      },
+      "cell_lte_anchor_band": {
+        "name": "LTE aingura-banda"
+      },
+      "cell_lte_anchor_arfcn": {
+        "name": "LTE aingura E-ARFCN"
+      },
+      "cell_lte_anchor_dl_bandwidth": {
+        "name": "LTE aingura DL banda-zabalera"
+      },
+      "cell_lte_anchor_dl_freq": {
+        "name": "LTE aingura DL maiztasuna"
+      },
+      "cell_lte_anchor_rsrp": {
+        "name": "LTE aingura RSRP"
+      },
+      "cell_lte_anchor_rsrq": {
+        "name": "LTE aingura RSRQ"
+      },
+      "cell_lte_anchor_pci": {
+        "name": "LTE aingura PCI"
+      },
+      "cell_lte_anchor_cell_id": {
+        "name": "LTE aingura-zelularen IDa"
+      },
+      "cell_lte_ca_band": {
+        "name": "LTE CA banda"
+      },
+      "cell_lte_ca_arfcn": {
+        "name": "LTE CA E-ARFCN"
+      },
+      "cell_lte_ca_dl_bandwidth": {
+        "name": "LTE CA DL banda-zabalera"
+      },
+      "cell_lte_ca_dl_freq": {
+        "name": "LTE CA DL maiztasuna"
+      },
+      "cell_lte_ca_rsrp": {
+        "name": "LTE CA RSRP"
+      },
+      "cell_lte_ca_rsrq": {
+        "name": "LTE CA RSRQ"
+      },
+      "openvpn_clients_total": {
+        "name": "OpenVPN bezeroak guztira"
+      },
+      "pptpvpn_clients_total": {
+        "name": "PPTP bezeroak guztira"
+      },
+      "dhcp_reservations": {
+        "name": "DHCP erreserbak"
+      },
+      "mesh_signal_2g": {
+        "name": "Backhaul seinalea 2.4GHz"
+      },
+      "mesh_signal_5g": {
+        "name": "Backhaul seinalea 5GHz"
+      },
+      "mesh_rx_rate_2g": {
+        "name": "Backhaul RX tasa 2.4GHz"
+      },
+      "mesh_tx_rate_2g": {
+        "name": "Backhaul TX tasa 2.4GHz"
+      },
+      "mesh_rx_rate_5g": {
+        "name": "Backhaul RX tasa 5GHz"
+      },
+      "mesh_tx_rate_5g": {
+        "name": "Backhaul TX tasa 5GHz"
+      },
+      "mesh_internet_status": {
+        "name": "Interneten egoera"
+      },
+      "repeater_2g_rx_rate": {
+        "name": "Errepikagailuaren RX tasa 2.4GHz"
+      },
+      "repeater_2g_tx_rate": {
+        "name": "Errepikagailuaren TX tasa 2.4GHz"
+      },
+      "repeater_5g_rx_rate": {
+        "name": "Errepikagailuaren RX tasa 5GHz"
+      },
+      "repeater_5g_tx_rate": {
+        "name": "Errepikagailuaren TX tasa 5GHz"
+      },
+      "repeater_2g_rssi": {
+        "name": "Errepikagailuaren seinalea 2.4GHz"
+      },
+      "repeater_5g_rssi": {
+        "name": "Errepikagailuaren seinalea 5GHz"
+      },
+      "wifi_clients": {
+        "name": "Wi-Fi bezeroak"
+      },
+      "wifi_client_band": {
+        "name": "Wi-Fi banda"
+      },
+      "wifi_client_rx_rate": {
+        "name": "Wi-Fi RX esteka-tasa"
+      },
+      "wifi_client_tx_rate": {
+        "name": "Wi-Fi TX esteka-tasa"
+      },
+      "wifi_client_signal": {
+        "name": "Wi-Fi RSSI"
+      },
+      "wifi_client_packets_sent": {
+        "name": "Bidalitako paketeak"
+      },
+      "wifi_client_packets_received": {
+        "name": "Jasotako paketeak"
+      },
+      "wifi_client_online_time": {
+        "name": "Konexio-denbora"
+      },
+      "port_link_speed": {
+        "name": "{port} atakaren esteka-abiadura"
+      },
+      "wifi_password": {
+        "name": "{network} Wi-Fi pasahitza",
+        "state_attributes": {
+          "ssid": {
+            "name": "SSID"
+          },
+          "password": {
+            "name": "Pasahitza"
+          },
+          "wifi_qr": {
+            "name": "Wi-Fi QR"
+          }
+        }
+      }
+    },
+    "binary_sensor": {
+      "port_connectivity": {
+        "name": "{port} atakaren konektibitatea"
+      }
+    },
+    "switch": {
+      "wifi_guest_24g": {
+        "name": "Gonbidatuen WIFI 2.4G"
+      },
+      "wifi_guest_5g": {
+        "name": "Gonbidatuen WIFI 5G"
+      },
+      "wifi_guest_6g": {
+        "name": "Gonbidatuen WIFI 6G"
+      },
+      "wifi_24g": {
+        "name": "WIFI 2.4G"
+      },
+      "wifi_5g": {
+        "name": "WIFI 5G"
+      },
+      "wifi_6g": {
+        "name": "WIFI 6G"
+      },
+      "wifi_mlo_24g": {
+        "name": "WIFI MLO 2.4G"
+      },
+      "wifi_mlo_5g": {
+        "name": "WIFI MLO 5G"
+      },
+      "wifi_mlo_6g": {
+        "name": "WIFI MLO 6G"
+      },
+      "iot_24g": {
+        "name": "IoT WIFI 2.4G"
+      },
+      "iot_5g": {
+        "name": "IoT WIFI 5G"
+      },
+      "iot_6g": {
+        "name": "IoT WIFI 6G"
+      },
+      "openvpn": {
+        "name": "VPN zerbitzaria - OpenVPN"
+      },
+      "pptpvpn": {
+        "name": "VPN zerbitzaria - PPTP"
+      },
+      "ipsec": {
+        "name": "VPN zerbitzaria - IPSec"
+      },
+      "vpn_client": {
+        "name": "VPN bezeroa"
+      },
+      "lan_ipv4_dhcp_enable": {
+        "name": "LAN IPv4 DHCP zerbitzaria"
+      },
+      "ewan_connect": {
+        "name": "E-WAN konexioa"
+      },
+      "access_control": {
+        "name": "Sarbide kontrola"
+      },
+      "led": {
+        "name": "LEDa"
+      },
+      "scanning": {
+        "name": "Routerraren datuen eskurapena"
+      },
+      "blocked": {
+        "name": "Blokeatuta"
+      },
+      "vpn_server": {
+        "name": "VPN zerbitzaria {name}"
+      },
+      "vpn_device": {
+        "name": "VPN bideratzea {name}"
+      }
+    },
+    "button": {
+      "reboot": {
+        "name": "Berrabiarazi"
+      }
+    }
+  }
+}
