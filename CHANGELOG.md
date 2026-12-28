@@ -1,5 +1,11 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Added
+- Basque (`eu`) UI translations for config flow, options, services, and entity names ([#492](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/492))
+- Archer AX23 v2.0 to the supported router list ([TP-Link-Archer-C6U#317](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/317))
+
 ## [2.54.0] - 2026-12-25
 
 ### Added

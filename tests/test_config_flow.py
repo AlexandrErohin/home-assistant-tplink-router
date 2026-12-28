@@ -282,9 +282,9 @@ def test_tracker_allowlist_is_in_every_locale():
     root = Path("custom_components/tplink_router/translations")
     locales = sorted(root.glob("*.json"))
     assert [path.name for path in locales] == [
-        "ar.json", "bg.json", "cs.json", "en.json", "es.json", "fr.json",
-        "it.json", "ja.json", "nl.json", "pl.json", "pt.json", "sk.json",
-        "sv.json", "tr.json",
+        "ar.json", "bg.json", "cs.json", "en.json", "es.json", "eu.json",
+        "fr.json", "it.json", "ja.json", "nl.json", "pl.json", "pt.json",
+        "sk.json", "sv.json", "tr.json",
     ]
     for path in locales:
         data = json.loads(path.read_text(encoding="utf-8"))

@@ -8,13 +8,13 @@
         "description": "Integrazioaren konfigurazioa",
         "data": {
           "host": "Ostalaria",
-          "username": "Saio-izena",
+          "username": "Erabiltzaile-izena",
           "password": "Pasahitza",
           "scan_interval": "Eguneratzeak egiteko arakatze-tartea segundotan",
           "scan_retries": "Datuen eguneratze bakoitzeko saiakera kopurua",
           "scan_backoff": "Berriz saiatzeko ahaleginen arteko segundoak",
-          "scan_pause": "Datuak eskuratzea automatikoki berriro gaitu aurreko minutuak (0 = inoiz ez)",
-          "offline_timeout": "Detektatzen ez den gailuak 'etxean' egoeran zenbat segundo ematen dituen lineaz kanpo geratu aurretik (0 = berehala)",
+          "scan_pause": "Minutuak datuak eskuratzea automatikoki berriro gaitu aurretik (0 = inoiz ez)",
+          "offline_timeout": "Detektatzen ez den gailuak 'home' egoeran zenbat segundo ematen dituen lineaz kanpo geratu aurretik (0 = berehala)",
           "verify_ssl": "Egiaztatu SSL https konexiorako"
         }
       },
@@ -24,7 +24,7 @@
           "support_vpn": "Gehitu VPN zerbitzariaren eta bezeroaren euskarria",
           "support_tracker": "Gehitu gailu-aztarnariak (desgaitu sarbide-puntu ez diren routerretan bikoizketak saihesteko)",
           "tracker_as_device": "Kokatu jarraitutako bezero bakoitza routerraren gailuaren barruan (lehenespenez desaktibatuta; bezeroek beti dute MAC bidez lotutako gailu bat)",
-          "support_mesh_clients": "Bildu EasyMesh bezeroen ap_name/seinalea (HTTP eskaera gehigarri bat mesh AP bakoitzeko galdeketa bakoitzean)",
+          "support_mesh_clients": "Bildu EasyMesh bezeroen ap_name/signal (HTTP eskaera gehigarri bat mesh AP bakoitzeko galdeketa bakoitzean)",
           "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
           "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
           "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
@@ -42,18 +42,18 @@
         "description": "Editatu routerraren parametroak.",
         "data": {
           "host": "Ostalaria",
-          "username": "Saio-izena",
+          "username": "Erabiltzaile-izena",
           "password": "Pasahitza",
           "scan_interval": "Eguneratzeak egiteko arakatze-tartea segundotan",
           "scan_retries": "Datuen eguneratze bakoitzeko saiakera kopurua",
           "scan_backoff": "Berriz saiatzeko ahaleginen arteko segundoak",
-          "scan_pause": "Datuak eskuratzea automatikoki berriro gaitu aurreko minutuak (0 = inoiz ez)",
-          "offline_timeout": "Detektatzen ez den gailuak 'etxean' egoeran zenbat segundo ematen dituen lineaz kanpo geratu aurretik (0 = berehala)",
+          "scan_pause": "Minutuak datuak eskuratzea automatikoki berriro gaitu aurretik (0 = inoiz ez)",
+          "offline_timeout": "Detektatzen ez den gailuak 'home' egoeran zenbat segundo ematen dituen lineaz kanpo geratu aurretik (0 = berehala)",
           "verify_ssl": "Egiaztatu SSL https konexiorako",
           "support_vpn": "Gehitu VPN zerbitzariaren eta bezeroaren euskarria",
           "support_tracker": "Gehitu gailu-aztarnariak (desgaitu sarbide-puntu ez diren routerretan bikoizketak saihesteko)",
           "tracker_as_device": "Kokatu jarraitutako bezero bakoitza routerraren gailuaren barruan (lehenespenez desaktibatuta; bezeroek beti dute MAC bidez lotutako gailu bat)",
-          "support_mesh_clients": "Bildu EasyMesh bezeroen ap_name/seinalea (HTTP eskaera gehigarri bat mesh AP bakoitzeko galdeketa bakoitzean)",
+          "support_mesh_clients": "Bildu EasyMesh bezeroen ap_name/signal (HTTP eskaera gehigarri bat mesh AP bakoitzeko galdeketa bakoitzean)",
           "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
           "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
           "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
@@ -181,7 +181,7 @@
         "name": "Konexio mota"
       },
       "wan_ipv4_uptime": {
-        "name": "WAN konexio-denbora"
+        "name": "WAN martxan egondako denbora"
       },
       "wan_ipv4_addr": {
         "name": "WAN IPv4 helbidea"
@@ -385,7 +385,7 @@
         "name": "Jasotako paketeak"
       },
       "wifi_client_online_time": {
-        "name": "Konexio-denbora"
+        "name": "Linean egondako denbora"
       },
       "port_link_speed": {
         "name": "{port} atakaren esteka-abiadura"
@@ -412,40 +412,40 @@
     },
     "switch": {
       "wifi_guest_24g": {
-        "name": "Gonbidatuen WIFI 2.4G"
+        "name": "Gonbidatuen Wi-Fi 2.4G"
       },
       "wifi_guest_5g": {
-        "name": "Gonbidatuen WIFI 5G"
+        "name": "Gonbidatuen Wi-Fi 5G"
       },
       "wifi_guest_6g": {
-        "name": "Gonbidatuen WIFI 6G"
+        "name": "Gonbidatuen Wi-Fi 6G"
       },
       "wifi_24g": {
-        "name": "WIFI 2.4G"
+        "name": "Wi-Fi 2.4G"
       },
       "wifi_5g": {
-        "name": "WIFI 5G"
+        "name": "Wi-Fi 5G"
       },
       "wifi_6g": {
-        "name": "WIFI 6G"
+        "name": "Wi-Fi 6G"
       },
       "wifi_mlo_24g": {
-        "name": "WIFI MLO 2.4G"
+        "name": "Wi-Fi MLO 2.4G"
       },
       "wifi_mlo_5g": {
-        "name": "WIFI MLO 5G"
+        "name": "Wi-Fi MLO 5G"
       },
       "wifi_mlo_6g": {
-        "name": "WIFI MLO 6G"
+        "name": "Wi-Fi MLO 6G"
       },
       "iot_24g": {
-        "name": "IoT WIFI 2.4G"
+        "name": "IoT Wi-Fi 2.4G"
       },
       "iot_5g": {
-        "name": "IoT WIFI 5G"
+        "name": "IoT Wi-Fi 5G"
       },
       "iot_6g": {
-        "name": "IoT WIFI 6G"
+        "name": "IoT Wi-Fi 6G"
       },
       "openvpn": {
         "name": "VPN zerbitzaria - OpenVPN"

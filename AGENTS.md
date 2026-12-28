@@ -27,7 +27,7 @@ Local `./venv` is Python 3.12 with Home Assistant 2025.1.4. `pytest-homeassistan
 | `sensor.py`, `switch.py`, `binary_sensor.py`, `button.py`, `device_tracker.py` | Entity platforms |
 | `access_control.py`, `vpn_client.py`, `mesh.py`, `port.py`, `wifi_password.py` | Feature helpers used by platforms |
 | `entity_ids.py` | Stable English `suggested_object_id` map |
-| `translations/*.json` | UI strings for 14 locales |
+| `translations/*.json` | UI strings for 15 locales |
 | `utils.py`, `const.py` | MAC/allowlist helpers, config keys |
 
 Platforms: `device_tracker`, `sensor`, `binary_sensor`, `switch`, `button`. `support_tracker=False` skips the tracker platform and also gates blocked switches and per-client Wi-Fi sensors.

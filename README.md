@@ -377,7 +377,7 @@ If login still fails after that, the library may not support this firmware yet â
 - Archer AX1800 v1.20
 - Archer AX20 (v1.0, v3.0)
 - Archer AX21 (v1.20, v3.0, v4.6)
-- Archer AX23 (v1.0, v1.2)
+- Archer AX23 (v1.0, v1.2, v2.0)
 - Archer AX3000 V1
 - Archer AX50 v1.0
 - Archer AX53 (v1.0, v2)
