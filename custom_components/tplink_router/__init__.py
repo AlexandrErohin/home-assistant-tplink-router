@@ -7,7 +7,7 @@ from homeassistant.const import (
     Platform,
 )
 from datetime import datetime
-from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers.event import async_call_later
@@ -34,6 +34,7 @@ from .const import (
     DEFAULT_OFFLINE_TIMEOUT,
 )
 import logging
+import hashlib
 from .coordinator import (
     TPLinkRouterCoordinator,
     collect_mesh_clients,
@@ -91,7 +92,20 @@ UNBLOCK_DEVICE_SCHEMA = vol.Schema(
         vol.Required("mac"): vol.All(cv.string, _vol_mac),
     }
 )
-SERVICES = ("send_sms", "add_reservation", "delete_reservation", "block_device", "unblock_device")
+GET_SMS_SCHEMA = vol.Schema(
+    {
+        vol.Required("device"): cv.string,
+        vol.Optional("unread_only", default=False): cv.boolean,
+    }
+)
+SERVICES = (
+    "send_sms",
+    "get_sms",
+    "add_reservation",
+    "delete_reservation",
+    "block_device",
+    "unblock_device",
+)
 PLATFORMS: list[Platform] = [
     Platform.DEVICE_TRACKER,
     Platform.SENSOR,
@@ -537,6 +551,41 @@ def get_coordinator_for_device(
 
 
 def register_services(hass: HomeAssistant, coord: TPLinkRouterCoordinator) -> None:
+    if hasattr(coord.router, "get_sms"):
+        async def get_sms_service(service: ServiceCall) -> dict[str, list[dict[str, object]]]:
+            coordinator = get_coordinator_for_device(
+                hass, service.data.get("device"), "get_sms"
+            )
+            if coordinator is None:
+                return {"messages": []}
+            messages = await coordinator.get_sms(service.data.get("unread_only", False))
+            router_scope = coordinator.unique_id
+            records = []
+            for sms in messages:
+                received_at = sms.received_at.isoformat()
+                identity = hashlib.sha256(
+                    f"{router_scope}|{sms.sender}|{received_at}|{sms.content}".encode("utf-8")
+                ).hexdigest()
+                records.append(
+                    {
+                        "message_id": identity,
+                        "sender": sms.sender,
+                        "content": sms.content,
+                        "received_at": received_at,
+                        "unread": sms.unread,
+                    }
+                )
+            return {"messages": records}
+
+        if not hass.services.has_service(DOMAIN, "get_sms"):
+            hass.services.async_register(
+                DOMAIN,
+                "get_sms",
+                get_sms_service,
+                schema=GET_SMS_SCHEMA,
+                supports_response=SupportsResponse.ONLY,
+            )
+
     if hasattr(coord.router, "send_sms") and coord.lte_status is not None:
         async def send_sms_service(service: ServiceCall) -> None:
             coordinator = get_coordinator_for_device(

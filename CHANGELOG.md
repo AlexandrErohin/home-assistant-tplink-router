@@ -4,6 +4,7 @@
 
 ### Added
 
+- `tplink_router.get_sms` response-only action for retrieving a selected router's SMS inbox, with optional unread-only filtering and stable router-scoped message IDs. Inbox retrieval can recover messages received while Home Assistant was offline.
 - Added Archer GE650 v1.0 (firmware 1.3.0 Build 20260331 Rel. 26942(5553)) to supported list.
 
 ## [2.55.0] - 2026-12-28
