@@ -1,11 +1,22 @@
 # Changelog
 
-## [UNRELEASED]
+## [2.55.0] - 2026-12-28
 
 ### Added
 - Basque (`eu`) UI translations for config flow, options, services, and entity names ([#492](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/492))
 - Archer AX23 v2.0 to the supported router list ([TP-Link-Archer-C6U#317](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/317))
 - NR PCI and Cell ID serving-cell sensors (`cell_nr_pci`, `cell_nr_cell_id`). They stay unavailable when `ServingCell` has no `pci` / `cell_id` (older `tplinkrouterc6u` or routers that do not report them) ([#318](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/318))
+- **EX:** LTE Anchor and NR PCI / Cell ID sensors can show values when the firmware reports `PCI` and `cid`. LTE `cell_id` is the decimal ECI; NR `cell_id` is the NCI. Empty strings stay unavailable. If those identity attributes are missing, radio serving-cell fields still update. Attribute names come from an Archer NX200 sample; NE200 was not checked on hardware ([#318](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/318))
+- **Deco / Halo:** opt-in EasyMesh client collection can fill `ap_name` on client trackers. Each mesh unit is asked for its own client list; a failed unit is skipped. Deco client rows have no RSSI, so satellite signal stays empty. Per-node lists were confirmed on a Mercusys Halo mesh (H80X / H85X, firmware 1.2.1) and Deco X50 ([#478](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/478), [TP-Link-Archer-C6U#272](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/272))
+- **C6U / SG / AX72 / V1_11:** LED Enable/Disable switch when the router answers the LED setting. Verified on Archer AX23 v2.0 (firmware 1.1.2 Build 20250814). C5400X / C1200 keep their existing LED methods ([TP-Link-Archer-C6U#318](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/318))
+
+### Fixed
+- **SG:** client detection keeps `TplinkRouterSG` after a successful login even if logout fails. A logout error previously fell through to `TplinkRouter`, whose login then failed ([#491](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/491))
+- **V1_11:** VPN Client entities can appear on Archer AX73 V2.0 firmware 1.3.1. VPN client forms retry as a form-urlencoded body when the JSON transport fails; later VPN client calls on that client stay on the form body ([#494](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/494))
+- **C6U / SG / AX72 / V1_11 / C5400X / C1200:** VPN device switches send the flat `vpn_user_list` fields first, then retry the LuCI `old`/`new` envelope if that write fails. Archer AX73 V2.0 firmware 1.3.1 rejected the flat write; Archer BE550 v1.0 still needs the flat fields ([#494](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/494))
+- **SG:** `add_reservation` works on Archer BE550 v2.0. The insert is sent as JSON when the firmware answers a JSON `load` of the same endpoint; an empty `{}` table is treated as an empty list so the first add still uses the JSON insert. Other firmwares keep the form insert. Live add/delete was verified on firmware 1.3.3 ([#469](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/469), [TP-Link-Archer-C6U#321](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/321))
+- **SG:** LuCI mutations such as reboot and reservation add/delete use the BE-series write body, so Archer BE550 v2.0 stores the change instead of answering a non-JSON body ([#469](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/469))
+- **C6U / SG / AX72 / V1_11 / C5400X / C1200:** the LAN IPv4 DHCP Server switch re-reads the DHCP form after the write and raises if the flag was not stored. A form without the address pool is not written ([TP-Link-Archer-C6U#159](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/159))
 
 ## [2.54.0] - 2026-12-25
 
