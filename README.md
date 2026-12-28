@@ -416,6 +416,7 @@ If login still fails after that, the library may not support this firmware yet â
 - Archer C6U v1.0
 - Archer C7 (v4.0, v5.0)
 - Archer C80 (1.0, 2.20)
+- Archer GE650 v1.0
 - Archer GE800 v1.0
 - Archer GX90 v1.0
 - Archer MR200 (v2, v5, v5.3, v6.0)
