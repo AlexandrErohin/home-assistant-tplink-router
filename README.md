@@ -338,6 +338,7 @@ You may edit configuration data like:
 13. Include DHCP reservations sensor and add/delete services (default on)
 14. Include LTE serving cells sensors (default on; disable to skip probing/polling on routers without this feature)
 15. Read Wi-Fi network names and passwords (default off) — adds the Wi-Fi password sensors above
+16. Stay logged in to the router between updates (default off) — one login is reused by later polls instead of a login and logout every time. Try it if the router's memory use grows or it becomes unreachable while the integration is polling. Home Assistant then counts as the logged-in user all the time; turn "Router data fetching" off to log it out before you open the web interface
 
 Transient poll failures (timeouts, dropped connections, session expiry) are retried automatically. Authorization failures (wrong password / HTTP 401) are not retried. A failing SMS mailbox fetch does not fail the whole update.
 An unreachable router during setup fails only that config entry (`Failed to set up`) and does not block other TP-Link Router entries.

@@ -5,6 +5,7 @@
 ### Added
 
 - Added Archer GE650 v1.0 (firmware 1.3.0 Build 20260331 Rel. 26942(5553)) to supported list.
+- Opt-in "Stay logged in to the router between updates" option. One login is reused by later polls instead of a login and logout on every poll. A lost session is replaced within the same poll. Actions such as reboot, SMS and Wi-Fi switches still start with a new login and are never repeated. Turning "Router data fetching" off, unloading and reloading log out ([#481](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/481)).
 
 ## [2.55.0] - 2026-12-28
 

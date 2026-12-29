@@ -69,7 +69,7 @@ def is_retryable_error(error: Exception) -> bool:
     (bad credentials / HTTP 401) are not retried — that only delays failure
     and may trigger the router's login attempt limit.
     """
-    if _is_network_error(error):
+    if is_network_error(error):
         return True
     message = str(error)
     if _TRANSIENT_RE.search(message):
@@ -81,7 +81,7 @@ def is_retryable_error(error: Exception) -> bool:
     return True
 
 
-def _is_network_error(error: BaseException | None) -> bool:
+def is_network_error(error: BaseException | None) -> bool:
     """Return whether the router could not be reached, even when a client wrapped the error."""
     while error is not None:
         if isinstance(error, OSError) and not isinstance(error, requests_exceptions.RequestException):

@@ -286,6 +286,12 @@ def test_async_setup_entry_keeps_wifi_passwords_when_get_wifi_works():
     assert coordinator.wifi_passwords["host_2g"]["password"] == "secret"
 
 
+def test_async_setup_entry_passes_keep_session_option():
+    get_wifi = Mock()
+    assert _setup_wifi_probe(_entry(), _WifiProbeClient(get_wifi)).keep_session is False
+    assert _setup_wifi_probe(_entry(keep_session=True), _WifiProbeClient(get_wifi)).keep_session is True
+
+
 def test_async_unload_entry_stops_coordinator_before_platforms():
     call_order: list[str] = []
 

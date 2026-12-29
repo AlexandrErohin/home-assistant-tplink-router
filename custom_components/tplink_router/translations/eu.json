@@ -28,6 +28,7 @@
           "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
           "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
           "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
+          "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
           "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat."
         }
       }
@@ -57,6 +58,7 @@
           "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
           "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
           "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
+          "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
           "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat."
         }
       }

@@ -24,6 +24,7 @@ from .const import (
     CONF_SUPPORT_DHCP_RESERVATIONS,
     CONF_SUPPORT_WIFI_PASSWORDS,
     CONF_SUPPORT_SERVING_CELLS,
+    CONF_KEEP_SESSION,
     CONF_SCAN_RETRIES,
     CONF_SCAN_BACKOFF,
     CONF_SCAN_PAUSE,
@@ -337,7 +338,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                           blocked_devices=blocked_devices,
                                           repeater_status=repeater_status,
                                           wifi_passwords=wifi_passwords,
-                                          wifi_password_unsupported=wifi_password_unsupported)
+                                          wifi_password_unsupported=wifi_password_unsupported,
+                                          keep_session=entry.data.get(CONF_KEEP_SESSION, False))
 
     if sms_list is not None:
         coordinator._process_sms_list(sms_list)

@@ -36,7 +36,7 @@ from .const import (
     DEFAULT_SCAN_PAUSE,
     DEFAULT_OFFLINE_TIMEOUT,
 )
-from .utils import safe_call, is_retryable_error
+from .utils import safe_call, is_network_error, is_retryable_error
 from .wifi_password import (
     WIFI_PASSWORD_POLL_EVERY,
     collect_wifi_passwords,
@@ -225,6 +225,10 @@ def collect_status(
 
 
 class TPLinkRouterCoordinator(DataUpdateCoordinator):
+    # Class defaults: tests construct coordinators without calling __init__.
+    keep_session: bool = False
+    _session_open: bool = False
+
     def __init__(
             self,
             hass: HomeAssistant,
@@ -253,8 +257,10 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             repeater_status: RepeaterStatus | None = None,
             wifi_passwords: dict[str, dict[str, Any]] | None = None,
             wifi_password_unsupported: set[str] | None = None,
+            keep_session: bool = False,
     ) -> None:
         self.router = router
+        self.keep_session = keep_session
         # ConfigEntry.entry_id, not the flow unique_id (LAN MAC). Entity unique_ids
         # and device-registry lookups are scoped to this value.
         self.unique_id = unique_id
@@ -328,6 +334,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         """Stop scheduled polls and skip further router requests (unload/reload)."""
         self._shutting_down = True
         await self.async_shutdown()
+        await self.async_release_session()
 
     @staticmethod
     async def get_client(hass: HomeAssistant, host: str, password: str, username: str, logger: Logger,
@@ -351,11 +358,58 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                 # A failed logout must not fail the request that already finished.
                 pass
 
+    def _request(self, callback: Callable, *, replay: bool = False) -> Any:
+        """Run *callback* logged in to the router. The caller holds ``_lock``.
+
+        With ``keep_session`` the login is reused by later polls. *replay* allows a second
+        call after a new login when the kept session turns out to be dead, so only reads may
+        set it: an action can raise after the router carried it out, and a repeat would send
+        the SMS twice. Actions start with a new login instead.
+        """
+        # While fetching is paused the user is expected to be in the web interface.
+        if not self.keep_session or self.scan_stopped_at is not None:
+            self._close_session()
+            return TPLinkRouterCoordinator.request(self.router, callback)
+
+        if self._session_open and replay:
+            try:
+                return callback()
+            except Exception as error:
+                self._close_session()
+                if is_network_error(error):
+                    raise
+                self.logger.debug("TPLink Router session was lost, logging in again: %s", error)
+        else:
+            self._close_session()
+
+        self.router.authorize()
+        self._session_open = True
+        try:
+            return callback()
+        except Exception:
+            self._close_session()
+            raise
+
+    def _close_session(self) -> None:
+        if not self._session_open:
+            return
+        self._session_open = False
+        try:
+            self.router.logout()
+        except Exception:
+            # The session may already be gone; the next request logs in again.
+            pass
+
+    async def async_release_session(self) -> None:
+        """Log out of a kept session, after the request in progress if there is one."""
+        if not self.keep_session:
+            return
+        async with self._lock:
+            await self.hass.async_add_executor_job(self._close_session)
+
     async def _run_router_request(self, callback: Callable) -> Any:
         async with self._lock:
-            return await self.hass.async_add_executor_job(
-                TPLinkRouterCoordinator.request, self.router, callback
-            )
+            return await self.hass.async_add_executor_job(self._request, callback)
 
     async def reboot(self) -> None:
         await self._run_router_request(self.router.reboot)
@@ -513,7 +567,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                     )
                 return collected
 
-            return TPLinkRouterCoordinator.request(self.router, collect)
+            return self._request(collect, replay=True)
 
         for attempt in range(retries):
             if self._should_stop_polling():

@@ -10,7 +10,7 @@ from .const import (
     CONF_SUPPORT_VPN, CONF_SUPPORT_TRACKER, CONF_TRACKER_AS_DEVICE, CONF_TRACKER_ALLOWLIST,
     CONF_SUPPORT_MESH_CLIENTS,
     CONF_SUPPORT_DHCP_RESERVATIONS, CONF_SUPPORT_SERVING_CELLS, CONF_SUPPORT_WIFI_PASSWORDS,
-    CONF_SCAN_RETRIES, CONF_SCAN_BACKOFF,
+    CONF_KEEP_SESSION, CONF_SCAN_RETRIES, CONF_SCAN_BACKOFF,
     CONF_SCAN_PAUSE, CONF_OFFLINE_TIMEOUT, DEFAULT_SCAN_RETRIES, DEFAULT_SCAN_BACKOFF,
     DEFAULT_SCAN_PAUSE, DEFAULT_OFFLINE_TIMEOUT, MAX_SCAN_RETRIES, MAX_SCAN_BACKOFF,
     MAX_SCAN_PAUSE, MAX_OFFLINE_TIMEOUT,
@@ -184,6 +184,10 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_SUPPORT_WIFI_PASSWORDS,
                         default=self.data_initial.get(CONF_SUPPORT_WIFI_PASSWORDS, False),
                     ): cv.boolean,
+                    vol.Required(
+                        CONF_KEEP_SESSION,
+                        default=self.data_initial.get(CONF_KEEP_SESSION, False),
+                    ): cv.boolean,
                     vol.Optional(
                         CONF_TRACKER_ALLOWLIST,
                         default=_tracker_allowlist_text(self.data_initial),
@@ -276,6 +280,10 @@ class OptionsFlow(config_entries.OptionsFlowWithConfigEntry):
                 vol.Required(
                     CONF_SUPPORT_WIFI_PASSWORDS,
                     default=data.get(CONF_SUPPORT_WIFI_PASSWORDS, False),
+                ): cv.boolean,
+                vol.Required(
+                    CONF_KEEP_SESSION,
+                    default=data.get(CONF_KEEP_SESSION, False),
                 ): cv.boolean,
                 vol.Optional(
                     CONF_TRACKER_ALLOWLIST,

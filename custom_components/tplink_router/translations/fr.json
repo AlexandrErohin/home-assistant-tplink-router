@@ -28,6 +28,7 @@
           "support_dhcp_reservations": "Inclure le capteur de réservations DHCP et les services d'ajout/suppression",
           "support_serving_cells": "Inclure les capteurs LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
+          "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
           "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
         }
       }
@@ -57,6 +58,7 @@
           "support_dhcp_reservations": "Inclure le capteur de réservations DHCP et les services d'ajout/suppression",
           "support_serving_cells": "Inclure les capteurs LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
+          "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
           "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
         }
       }
