@@ -28,7 +28,11 @@
           "support_dhcp_reservations": "Rezerwacje DHCP (czujnik i usługi dodaj/usuń)",
           "support_serving_cells": "Czujniki komórek LTE (serving cells)",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Usuwanie klientów offline z lokalnie administrowanymi adresami MAC (tylko Home Assistant)",
+          "cleanup_observed_absence": "Zezwalaj na czyszczenie na podstawie obserwowanej nieobecności (kompletność listy i odwołania dynamiczne nie są gwarantowane)",
+          "cleanup_simulation": "Tryb symulacji",
+          "cleanup_offline_seconds": "Czas offline w sekundach (86400 = 24 godziny)"
         }
       }
     }
@@ -57,7 +61,11 @@
           "support_dhcp_reservations": "Rezerwacje DHCP (czujnik i usługi dodaj/usuń)",
           "support_serving_cells": "Czujniki komórek LTE (serving cells)",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Usuwanie klientów offline z lokalnie administrowanymi adresami MAC (tylko Home Assistant)",
+          "cleanup_observed_absence": "Zezwalaj na czyszczenie na podstawie obserwowanej nieobecności (kompletność listy i odwołania dynamiczne nie są gwarantowane)",
+          "cleanup_simulation": "Tryb symulacji",
+          "cleanup_offline_seconds": "Czas offline w sekundach (86400 = 24 godziny)"
         }
       }
     }
@@ -426,6 +434,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Usunięci klienci"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Wykluczeni klienci"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Wykluczeni klienci obecnie online"
       }
     },
     "binary_sensor": {
@@ -505,12 +522,33 @@
       },
       "vpn_device": {
         "name": "Routing VPN {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Zezwalaj na ponowne wykrywanie usuniętych klientów"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Automatyczne czyszczenie klientów"
       }
     },
     "button": {
       "reboot": {
         "name": "Uruchom ponownie"
+      },
+      "cleanup_run": {
+        "name": "Wyczyść klientów"
       }
+    }
+  },
+  "common": {
+    "cleanup_feedback": {
+      "title": "TP-Link Router — Czyszczenie klientów",
+      "simulation": "Symulacja usunięcia {count} urządzeń. Bez rzeczywistego usuwania.",
+      "simulation_unknown": "Symulacja czyszczenia: nie można określić liczby kwalifikujących się urządzeń. Bez rzeczywistego usuwania.",
+      "removed": "Usunięto {count} urządzeń z Home Assistant.",
+      "no_removal": "Nie usunięto żadnego urządzenia z Home Assistant.",
+      "incomplete": "Nie można zakończyć czyszczenia. Sprawdź diagnostykę. Stan: {status}.",
+      "observations": "Zgłoszone online: {online}; nieaktywne: {inactive}; nieaktywne lokalne MAC: {local_inactive}.",
+      "indicative": "Orientacyjna symulacja usunięcia {count} urządzeń. Kolejne {waiting} urządzeń nie przekroczyło ustawionego czasu. Przy założeniu pełnej listy klientów online i braku niewykrytych zabezpieczeń. Bez rzeczywistego usuwania."
     }
   }
 }

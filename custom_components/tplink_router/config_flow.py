@@ -15,6 +15,11 @@ from .const import (
     DEFAULT_SCAN_PAUSE, DEFAULT_OFFLINE_TIMEOUT, MAX_SCAN_RETRIES, MAX_SCAN_BACKOFF,
     MAX_SCAN_PAUSE, MAX_OFFLINE_TIMEOUT,
 )
+from .cleanup_preferences import (
+    CONF_CLEANUP_RULE1, CONF_CLEANUP_RULE2, CONF_CLEANUP_SIMULATION,
+    CONF_CLEANUP_OFFLINE_SECONDS, DEFAULT_CLEANUP_OFFLINE_SECONDS, preserve_cleanup_switches,
+    CONF_CLEANUP_OBSERVED_ABSENCE, prepare_rollout_preferences,
+)
 from .coordinator import TPLinkRouterCoordinator
 from .utils import parse_tracker_allowlist
 from homeassistant.const import (
@@ -43,6 +48,24 @@ OFFLINE_TIMEOUT_SCHEMA = vol.All(
     vol.Coerce(int),
     vol.Range(min=0, max=MAX_OFFLINE_TIMEOUT),
 )
+
+
+def _cleanup_fields(data):
+    return {
+        vol.Optional(CONF_CLEANUP_RULE1, default=data.get(CONF_CLEANUP_RULE1, False)): cv.boolean,
+        vol.Optional(
+            CONF_CLEANUP_OBSERVED_ABSENCE, default=data.get(CONF_CLEANUP_OBSERVED_ABSENCE, False),
+        ): cv.boolean,
+        vol.Optional(
+            CONF_CLEANUP_SIMULATION,
+            default=(data.get(CONF_CLEANUP_SIMULATION, True)
+                     if data.get(CONF_CLEANUP_OBSERVED_ABSENCE) is True else True),
+        ): cv.boolean,
+        vol.Optional(
+            CONF_CLEANUP_OFFLINE_SECONDS,
+            default=data.get(CONF_CLEANUP_OFFLINE_SECONDS, DEFAULT_CLEANUP_OFFLINE_SECONDS),
+        ): vol.All(vol.Coerce(int), vol.Range(min=1)),
+    }
 
 
 def _tracker_allowlist_text(data: dict[str, Any]) -> str:
@@ -150,6 +173,8 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors[CONF_TRACKER_ALLOWLIST] = "invalid_mac"
             else:
                 data = {**self.data_initial, **user_input}
+                data.pop(CONF_CLEANUP_RULE2, None)
+                data = prepare_rollout_preferences(data, {})
                 return self.async_create_entry(title=data[CONF_HOST], data=data)
 
         return self.async_show_form(
@@ -188,6 +213,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_TRACKER_ALLOWLIST,
                         default=_tracker_allowlist_text(self.data_initial),
                     ): cv.string,
+                    **_cleanup_fields(self.data_initial),
                 },
                 extra=vol.ALLOW_EXTRA,
             ),
@@ -225,6 +251,9 @@ class OptionsFlow(config_entries.OptionsFlowWithConfigEntry):
                         TPLinkRouterCoordinator.request, router, router.get_status
                     )
                     user_input[CONF_CLIENT_CLASS] = router.__class__.__name__
+                    user_input = preserve_cleanup_switches(user_input, self.config_entry.data)
+                    user_input.pop(CONF_CLEANUP_RULE2, None)
+                    user_input = prepare_rollout_preferences(user_input, self.config_entry.data)
                     self.hass.config_entries.async_update_entry(self.config_entry, data=user_input)
                     return self.async_create_entry(title=user_input[CONF_HOST], data=user_input)
                 except AbortFlow:
@@ -281,6 +310,7 @@ class OptionsFlow(config_entries.OptionsFlowWithConfigEntry):
                     CONF_TRACKER_ALLOWLIST,
                     default=_tracker_allowlist_text(data),
                 ): cv.string,
+                **_cleanup_fields(data),
             },
             extra=vol.ALLOW_EXTRA
         )

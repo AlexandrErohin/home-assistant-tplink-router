@@ -28,7 +28,11 @@
           "support_dhcp_reservations": "Include DHCP reservations sensor and add/delete services",
           "support_serving_cells": "Include LTE serving cells sensors",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Clean up offline clients with locally administered MAC addresses (Home Assistant only)",
+          "cleanup_observed_absence": "Allow cleanup based on observed absence (list completeness and dynamic references not guaranteed)",
+          "cleanup_simulation": "Simulation mode",
+          "cleanup_offline_seconds": "Offline delay in seconds (86400 = 24 hours)"
         }
       }
     }
@@ -57,7 +61,11 @@
           "support_dhcp_reservations": "Include DHCP reservations sensor and add/delete services",
           "support_serving_cells": "Include LTE serving cells sensors",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Clean up offline clients with locally administered MAC addresses (Home Assistant only)",
+          "cleanup_observed_absence": "Allow cleanup based on observed absence (list completeness and dynamic references not guaranteed)",
+          "cleanup_simulation": "Simulation mode",
+          "cleanup_offline_seconds": "Offline delay in seconds (86400 = 24 hours)"
         }
       }
     }
@@ -426,6 +434,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Cleaned clients"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Excluded clients"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Excluded clients currently online"
       }
     },
     "binary_sensor": {
@@ -505,12 +522,33 @@
       },
       "vpn_device": {
         "name": "VPN Routing {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Allow rediscovery of removed clients"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Automatic client cleanup"
       }
     },
     "button": {
       "reboot": {
         "name": "Reboot"
+      },
+      "cleanup_run": {
+        "name": "Clean up clients"
       }
+    }
+  },
+  "common": {
+    "cleanup_feedback": {
+      "title": "TP-Link Router — Client cleanup",
+      "simulation": "Simulation of removal of {count} devices. No actual deletion.",
+      "simulation_unknown": "Cleanup simulation: the number of eligible devices could not be determined. No actual deletion.",
+      "removed": "{count} device(s) removed from Home Assistant.",
+      "no_removal": "No device removed from Home Assistant.",
+      "incomplete": "Cleanup could not be completed. Review the diagnostics. Status: {status}.",
+      "observations": "Reported online: {online}; reported inactive: {inactive}; inactive local MACs: {local_inactive}.",
+      "indicative": "Indicative simulation of removal of {count} device(s). {waiting} additional device(s) below the configured delay. Assuming complete online coverage and no undetected protections. No actual deletion."
     }
   }
 }

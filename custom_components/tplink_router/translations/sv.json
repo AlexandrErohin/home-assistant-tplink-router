@@ -28,7 +28,11 @@
           "support_dhcp_reservations": "Inkludera DHCP-reservationssensor och lägg till/ta bort-tjänster",
           "support_serving_cells": "Inkludera LTE serving cells-sensorer",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Rensa offlineklienter med lokalt administrerade MAC-adresser (endast Home Assistant)",
+          "cleanup_observed_absence": "Tillåt rensning baserat på observerad frånvaro (listans fullständighet och dynamiska referenser garanteras inte)",
+          "cleanup_simulation": "Simuleringsläge",
+          "cleanup_offline_seconds": "Offlinetid i sekunder (86400 = 24 timmar)"
         }
       }
     }
@@ -57,7 +61,11 @@
           "support_dhcp_reservations": "Inkludera DHCP-reservationssensor och lägg till/ta bort-tjänster",
           "support_serving_cells": "Inkludera LTE serving cells-sensorer",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Rensa offlineklienter med lokalt administrerade MAC-adresser (endast Home Assistant)",
+          "cleanup_observed_absence": "Tillåt rensning baserat på observerad frånvaro (listans fullständighet och dynamiska referenser garanteras inte)",
+          "cleanup_simulation": "Simuleringsläge",
+          "cleanup_offline_seconds": "Offlinetid i sekunder (86400 = 24 timmar)"
         }
       }
     }
@@ -426,6 +434,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Rensade klienter"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Uteslutna klienter"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Uteslutna klienter som är online nu"
       }
     },
     "binary_sensor": {
@@ -505,12 +522,33 @@
       },
       "vpn_device": {
         "name": "VPN-dirigering {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Tillåt återupptäckt av borttagna klienter"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Automatisk rensning av klienter"
       }
     },
     "button": {
       "reboot": {
         "name": "Starta om"
+      },
+      "cleanup_run": {
+        "name": "Rensa klienter"
       }
+    }
+  },
+  "common": {
+    "cleanup_feedback": {
+      "title": "TP-Link Router — Rensning av klienter",
+      "simulation": "Simulering av borttagning av {count} enheter. Ingen faktisk borttagning.",
+      "simulation_unknown": "Simulering av rensning: antalet lämpliga enheter kunde inte fastställas. Ingen faktisk borttagning.",
+      "removed": "{count} enheter togs bort från Home Assistant.",
+      "no_removal": "Ingen enhet togs bort från Home Assistant.",
+      "incomplete": "Rensningen kunde inte slutföras. Kontrollera diagnostiken. Status: {status}.",
+      "observations": "Rapporterade online: {online}; inaktiva: {inactive}; inaktiva lokala MAC-adresser: {local_inactive}.",
+      "indicative": "Indikativ simulering av borttagning av {count} enheter. Ytterligare {waiting} enheter har ännu inte passerat den inställda tidsgränsen. Förutsätter en komplett lista över anslutna klienter och inga oupptäckta skydd. Ingen faktisk borttagning."
     }
   }
 }

@@ -29,6 +29,9 @@ import homeassistant.util.dt as dt_util
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from .utils import allowlist_macs, mac_allowed
 from .coordinator import TPLinkRouterCoordinator
+from .cleanup_discovery import client_discovery_allowed
+from .cleanup_entities import CLEANUP_SENSOR_DESCRIPTIONS, CleanupDiagnosticSensor
+from .cleanup_platforms import register_client_cache
 from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
@@ -886,7 +889,7 @@ def update_wifi_client_sensors(
     """Create a sensor only after its metric appears, so missing fields stay absent."""
     new_entities = []
     for client in _wifi_clients(coordinator):
-        if not mac_allowed(allowed, client.macaddr):
+        if not mac_allowed(allowed, client.macaddr) or not client_discovery_allowed(coordinator, client.macaddr):
             continue
         mac = format_mac(client.macaddr)
         for description in WIFI_CLIENT_SENSOR_TYPES:
@@ -925,22 +928,29 @@ async def async_setup_entry(
         for sensor in VPN_SERVER_SENSOR_TYPES:
             sensors.append(TPLinkRouterSensor(coordinator, sensor))
 
-    if coordinator.reservations is not None:
+    reservations_added = coordinator.reservations is not None
+    if reservations_added:
         sensors.append(TPLinkRouterReservationsSensor(coordinator))
 
+    if getattr(coordinator, "cleanup_runtime", None) is not None:
+        sensors.extend(CleanupDiagnosticSensor(coordinator, desc) for desc in CLEANUP_SENSOR_DESCRIPTIONS)
     async_add_entities(sensors, False)
 
     tracked: set[int] = set()
     tracked_mesh: set[tuple[str, str]] = set()
     tracked_repeater: set[str] = set()
     tracked_wifi_clients: set[tuple[str, str]] = set()
+    register_client_cache(coordinator, entry, tracked_wifi_clients)
     wifi_summary_added = False
     # These sensors join devices the tracker platform creates.
     support_tracker = entry.data.get(CONF_SUPPORT_TRACKER, True)
 
     @callback
     def coordinator_updated():
-        nonlocal wifi_summary_added
+        nonlocal wifi_summary_added, reservations_added
+        if not reservations_added and coordinator.reservations is not None:
+            reservations_added = True
+            async_add_entities([TPLinkRouterReservationsSensor(coordinator)])
         update_port_items(
             coordinator,
             async_add_entities,

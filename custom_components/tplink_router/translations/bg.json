@@ -28,7 +28,11 @@
           "support_dhcp_reservations": "Включи сензор и услуги за DHCP резервации (добавяне/изтриване)",
           "support_serving_cells": "Включи сензори за LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Почистване на офлайн клиенти с локално администрирани MAC адреси (само в Home Assistant)",
+          "cleanup_observed_absence": "Разрешаване на почистване при наблюдавано отсъствие (пълнотата на списъка и динамичните препратки не са гарантирани)",
+          "cleanup_simulation": "Режим на симулация",
+          "cleanup_offline_seconds": "Време офлайн в секунди (86400 = 24 часа)"
         }
       }
     }
@@ -57,7 +61,11 @@
           "support_dhcp_reservations": "Включи сензор и услуги за DHCP резервации (добавяне/изтриване)",
           "support_serving_cells": "Включи сензори за LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Почистване на офлайн клиенти с локално администрирани MAC адреси (само в Home Assistant)",
+          "cleanup_observed_absence": "Разрешаване на почистване при наблюдавано отсъствие (пълнотата на списъка и динамичните препратки не са гарантирани)",
+          "cleanup_simulation": "Режим на симулация",
+          "cleanup_offline_seconds": "Време офлайн в секунди (86400 = 24 часа)"
         }
       }
     }
@@ -426,6 +434,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Почистени клиенти"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Изключени клиенти"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Изключени клиенти, които са онлайн"
       }
     },
     "binary_sensor": {
@@ -505,12 +522,33 @@
       },
       "vpn_device": {
         "name": "VPN маршрутизация {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Разрешаване на повторно откриване на премахнати клиенти"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Автоматично почистване на клиенти"
       }
     },
     "button": {
       "reboot": {
         "name": "Рестартиране"
+      },
+      "cleanup_run": {
+        "name": "Почистване на клиенти"
       }
+    }
+  },
+  "common": {
+    "cleanup_feedback": {
+      "title": "TP-Link Router — Почистване на клиенти",
+      "simulation": "Симулация на премахване на {count} устройства. Няма действително изтриване.",
+      "simulation_unknown": "Симулация на почистване: броят на подходящите устройства не може да бъде определен. Няма действително изтриване.",
+      "removed": "{count} устройства премахнати от Home Assistant.",
+      "no_removal": "Няма премахнати устройства от Home Assistant.",
+      "incomplete": "Почистването не завърши. Проверете диагностиката. Състояние: {status}.",
+      "observations": "Отчетени онлайн: {online}; неактивни: {inactive}; неактивни локални MAC: {local_inactive}.",
+      "indicative": "Ориентировъчна симулация на премахване на {count} устройства. Още {waiting} устройства не са надхвърлили зададения срок. При пълен списък на онлайн клиентите и липса на неоткрити защити. Няма действително изтриване."
     }
   }
 }

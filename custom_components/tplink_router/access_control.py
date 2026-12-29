@@ -10,6 +10,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .coordinator import TPLinkRouterCoordinator
+from .cleanup_discovery import client_discovery_allowed
+from .cleanup_platforms import register_client_cache
 from .entity_ids import TPLinkStableObjectIdMixin
 from .utils import allowlist_macs, blocked_switch_allowed, normalized_macs
 
@@ -22,6 +24,7 @@ def setup_blocked_device_entities(
 ) -> None:
     """Blocked clients are often missing from the online list, so both sources are used."""
     tracked: dict[str, TPLinkBlockedDeviceSwitch] = {}
+    register_client_cache(coordinator, entry, tracked)
     unique_id_prefix = f"{coordinator.unique_id}_{DOMAIN}_blocked_"
 
     @callback
@@ -33,7 +36,8 @@ def setup_blocked_device_entities(
         macs += [device.macaddr for device in coordinator.blocked_devices or []]
         new_entities = []
         for mac in macs:
-            if not mac or not blocked_switch_allowed(allowlist, mac, blocked):
+            if (not mac or not blocked_switch_allowed(allowlist, mac, blocked)
+                    or not client_discovery_allowed(coordinator, mac)):
                 continue
             key = format_mac(mac)
             if key not in tracked:
@@ -57,7 +61,7 @@ def setup_blocked_device_entities(
         if reg_entry.domain != "switch" or not reg_entry.unique_id.startswith(unique_id_prefix):
             continue
         mac = reg_entry.unique_id[len(unique_id_prefix):]
-        if not blocked_switch_allowed(allowlist, mac, blocked):
+        if not blocked_switch_allowed(allowlist, mac, blocked) or not client_discovery_allowed(coordinator, mac):
             continue
         key = format_mac(mac)
         if key in tracked:

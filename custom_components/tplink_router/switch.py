@@ -6,11 +6,12 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity, SwitchEntityDescription
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
+from .cleanup_entities import CleanupAutomaticSwitch, CleanupRediscoverySwitch
 from .entity_ids import TPLinkStableObjectIdMixin
 from tplinkrouterc6u import VPN, Connection
 from . import access_control, vpn_client
@@ -312,6 +313,8 @@ async def async_setup_entry(
 
     # Pausing scans is local coordinator state, not a router setting.
     switches.append(TPLinkRouterScanEntity(coordinator))
+    if getattr(coordinator, "cleanup_runtime", None) is not None:
+        switches.extend((CleanupAutomaticSwitch(coordinator, entry), CleanupRediscoverySwitch(coordinator, entry)))
 
     if coordinator.vpn_server_status is not None:
         for switch in VPN_SERVER_SWITCH_TYPES:
@@ -343,8 +346,20 @@ async def async_setup_entry(
             switches.append(TPLinkRouterAccessControlSwitch(coordinator, switch))
 
     # Blocked switches join client devices that the tracker platform owns.
-    if coordinator.blocked_devices is not None and entry.data.get(CONF_SUPPORT_TRACKER, True):
-        access_control.setup_blocked_device_entities(hass, coordinator, entry, async_add_entities)
+    if entry.data.get(CONF_SUPPORT_TRACKER, True):
+        if coordinator.blocked_devices is not None:
+            access_control.setup_blocked_device_entities(hass, coordinator, entry, async_add_entities)
+        else:
+            blocked_added = False
+
+            @callback
+            def blocked_recovered():
+                nonlocal blocked_added
+                if not blocked_added and coordinator.blocked_devices is not None:
+                    blocked_added = True
+                    access_control.setup_blocked_device_entities(hass, coordinator, entry, async_add_entities)
+
+            entry.async_on_unload(coordinator.async_add_listener(blocked_recovered))
 
     async_add_entities(switches, False)
 

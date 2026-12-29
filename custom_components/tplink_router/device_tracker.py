@@ -12,6 +12,8 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
+from .cleanup_discovery import client_discovery_allowed
+from .cleanup_platforms import register_client_cache
 from .wifi_password import band_channels
 from .utils import (
     allowlist_macs,
@@ -221,6 +223,7 @@ async def async_setup_entry(
     as_device = entry.data.get(CONF_TRACKER_AS_DEVICE, False)
     registry = entity_registry.async_get(hass)
     tracked: dict[MAC_ADDR, TPLinkTracker] = {}
+    register_client_cache(coordinator, entry, tracked)
     tracked_nodes: dict[MAC_ADDR, TPLinkMeshTracker] = {}
     to_restore: list[TPLinkTracker | TPLinkMeshTracker] = []
     unique_id_prefix = f"{coordinator.unique_id}_{DOMAIN}_"
@@ -249,7 +252,8 @@ async def async_setup_entry(
             to_restore.append(tracked_nodes[mac])
             continue
         mac = reg_entry.unique_id[len(unique_id_prefix):]
-        if mac in tracked or not mac_allowed(client_allowlist, mac):
+        if (mac in tracked or not mac_allowed(client_allowlist, mac)
+                or not client_discovery_allowed(coordinator, mac)):
             continue
         tracked[mac] = TPLinkTracker(coordinator, None, mac=mac, as_device=as_device)
         to_restore.append(tracked[mac])
@@ -272,7 +276,7 @@ def update_items(
     now = datetime.now()
     timeout = coordinator.offline_timeout_seconds
     for device in coordinator.status.devices:
-        if not mac_allowed(allowed, device.macaddr):
+        if not mac_allowed(allowed, device.macaddr) or not client_discovery_allowed(coordinator, device.macaddr):
             continue
         active.append(device.macaddr)
         if device.macaddr not in tracked:
