@@ -80,6 +80,7 @@ STABLE_ENTITY_OBJECT_IDS: dict[str, str] = {
     "mesh_rx_rate_5g": "Backhaul RX rate 5GHz",
     "mesh_tx_rate_5g": "Backhaul TX rate 5GHz",
     "mesh_internet_status": "Internet status",
+    "mesh_client_num": "Connected clients",
     "repeater_2g_rx_rate": "Repeater RX rate 2.4GHz",
     "repeater_2g_tx_rate": "Repeater TX rate 2.4GHz",
     "repeater_5g_rx_rate": "Repeater RX rate 5GHz",
