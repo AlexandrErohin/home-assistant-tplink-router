@@ -457,7 +457,11 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         await self._run_router_request(callback)
 
     async def get_sms(self, unread_only: bool = False) -> list[SMS]:
-        """Read the router inbox through the authenticated, locked request path."""
+        """Return the library inbox listing; MR clients still expose only the first page.
+
+        Filtering unread messages happens after that listing, so an unread
+        message on a later MR page is not included.
+        """
         sms_list = await self._run_router_request(self.router.get_sms)
         if unread_only:
             sms_list = [sms for sms in sms_list if sms.unread]

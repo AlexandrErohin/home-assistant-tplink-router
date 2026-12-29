@@ -4,7 +4,7 @@
 
 ### Added
 
-- `tplink_router.get_sms` response-only action for retrieving a selected router's SMS inbox, with optional unread-only filtering and stable router-scoped message IDs. Inbox retrieval can recover messages received while Home Assistant was offline.
+- `tplink_router.get_sms` response-only action for retrieving a selected LTE router's SMS inbox, with optional unread-only filtering and router-scoped message IDs derived from sender, content, and received time. Inbox retrieval can recover messages received while Home Assistant was offline. EX / NX routers return every inbox page; MR routers still return only the first page, and `unread_only` filters that page ([#499](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/499))
 - Added Archer GE650 v1.0 (firmware 1.3.0 Build 20260331 Rel. 26942(5553)) to supported list.
 - Per-node Connected clients diagnostic sensor when a mesh node reports `client_num`. Zero is a valid count. The sensor is skipped when the field is missing (for example Deco) and when device tracking is disabled ([#498](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/498))
 

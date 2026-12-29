@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Hämta SMS-inkorg",
+      "description": "Hämta SMS-meddelanden som lagrats på den valda routern.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "Välj TP-Link-router"
+        },
+        "unread_only": {
+          "name": "Endast olästa",
+          "description": "Returnera endast meddelanden som inte har lästs på routern."
+        }
+      }
+    },
     "send_sms": {
       "name": "Skicka SMS",
       "description": "Skicka SMS",

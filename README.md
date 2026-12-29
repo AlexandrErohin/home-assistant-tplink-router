@@ -144,7 +144,8 @@ Optional client MAC allowlist (empty by default) creates a client device, Wi‑F
 It will also fire Home Assistant event when a device connects to router
 
 ### Services
- - Send SMS message - Available only for MR LTE routers
+ - Send SMS message - Available for MR and EX LTE routers
+ - Read SMS inbox (`tplink_router.get_sms`) — same LTE routers; response-only action
  - Add DHCP Reservation (`tplink_router.add_reservation`) — available on c6u-family routers that implement `add_ipv4_reservation` (when enabled in options)
  - Delete DHCP Reservation (`tplink_router.delete_reservation`) — same routers with `delete_ipv4_reservation`
  - Block device (`tplink_router.block_device`) — adds a MAC address (and an optional name) to the Access Control blacklist; it does not turn Access Control on or change its mode
@@ -205,7 +206,7 @@ actions:
 ```
 The condition skips the first state after a restart or reload, when Home Assistant has no previous state. `not_from` does not cover that case: the old state is `none`, not `unavailable` or `unknown`. The message leaves the password out on purpose: a push notification passes through an outside service.
 
-#### SMS events only for MR LTE routers
+#### SMS events for MR and EX LTE routers
 To receive notifications of receiving a new sms add following lines to your `configuration.yaml` file:
 ```yaml
 automation:
@@ -232,7 +233,7 @@ All available fields in `trigger.event.data`:
 - device_id: registry id of the router that received the SMS, the same id the `send_sms` action takes in `device`. `null` when that router is not in the device registry
 - config_entry_id: config entry id of that router
 
-### Send SMS only for MR LTE routers
+### Send SMS for MR and EX LTE routers
 To send SMS add following lines to your automation in yaml:
 ```yaml
 ...
@@ -247,8 +248,12 @@ action:
 Device id is required because user may have several routers that could send SMS - so you need to select the needed router.
 You can get the ID from the URL when you visit the tplink device page
 
-### Read SMS inbox
-`tplink_router.get_sms` returns the router's current inbox as a response-only action. The `device` field is required to choose the router; `unread_only` is optional and defaults to `false`. Each message includes a stable `message_id` scoped to its router, sender, content, received time, and unread state. Inbox retrieval also lets automations recover messages received while Home Assistant was stopped.
+### Read SMS inbox for MR and EX LTE routers
+`tplink_router.get_sms` returns the messages the library can list from the selected router, as a response-only action. The `device` field is required to choose the router; `unread_only` is optional and defaults to `false`. Each message includes a `message_id` derived from that router, sender, content, and received time. Marking a message read does not change `message_id`. The id is a content fingerprint, not a unique mailbox key: two messages with the same sender, time, and text share an id. Inbox retrieval also lets automations recover messages received while Home Assistant was stopped.
+
+EX / NX routers return every inbox page. MR routers still return only the first inbox page, and `unread_only` filters that page. An unread message on a later MR page is omitted. A failed lookup or a router that cannot read SMS raises an error; an empty `messages` list means the listed inbox (or the unread subset of it) was empty.
+
+Turning off **Router data fetching** pauses polling only. This action still logs in to the router, so pause automations that call it before opening the router admin page.
 
 ```yaml
 actions:

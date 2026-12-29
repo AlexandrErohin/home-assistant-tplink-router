@@ -9,7 +9,7 @@ from homeassistant.const import (
 from datetime import datetime
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, ServiceValidationError
 from homeassistant.helpers.event import async_call_later
 import homeassistant.helpers.config_validation as cv
 import voluptuous as vol
@@ -531,6 +531,14 @@ def get_coordinator_for_device(
             method_name,
         )
         return None
+    # SMS send/read follow the same LTE probe as polling: a client may expose
+    # get_sms while get_lte_status failed, and that router is not an SMS target.
+    if method_name in ("get_sms", "send_sms") and getattr(coordinator, "lte_status", None) is None:
+        _LOGGER.error(
+            'TplinkRouter Integration Exception - This device does not support %s',
+            method_name,
+        )
+        return None
     if method_name in ("add_ipv4_reservation", "delete_ipv4_reservation") and not getattr(
         coordinator, "support_dhcp_reservations", True
     ):
@@ -551,18 +559,25 @@ def get_coordinator_for_device(
 
 
 def register_services(hass: HomeAssistant, coord: TPLinkRouterCoordinator) -> None:
-    if hasattr(coord.router, "get_sms"):
+    if hasattr(coord.router, "get_sms") and coord.lte_status is not None:
         async def get_sms_service(service: ServiceCall) -> dict[str, list[dict[str, object]]]:
             coordinator = get_coordinator_for_device(
                 hass, service.data.get("device"), "get_sms"
             )
+            # A response-only action must not report a successful empty inbox when
+            # the selected router was never read.
             if coordinator is None:
-                return {"messages": []}
+                raise ServiceValidationError(
+                    "The selected router is not available or does not support reading SMS"
+                )
             messages = await coordinator.get_sms(service.data.get("unread_only", False))
             router_scope = coordinator.unique_id
             records = []
             for sms in messages:
                 received_at = sms.received_at.isoformat()
+                # Content fingerprint, not the library SMS.id: MR ids are the
+                # current page position and change after the inbox shifts.
+                # unread is omitted so marking a message read keeps the same id.
                 identity = hashlib.sha256(
                     f"{router_scope}|{sms.sender}|{received_at}|{sms.content}".encode("utf-8")
                 ).hexdigest()

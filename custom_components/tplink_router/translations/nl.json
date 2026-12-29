@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "SMS-inbox ophalen",
+      "description": "SMS-berichten ophalen die op de geselecteerde router zijn opgeslagen.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "Selecteer de TP-Link-router"
+        },
+        "unread_only": {
+          "name": "Alleen ongelezen",
+          "description": "Alleen berichten teruggeven die op de router nog niet zijn gelezen."
+        }
+      }
+    },
     "send_sms": {
       "name": "Verzend SMS",
       "description": "Een SMS verzenden",

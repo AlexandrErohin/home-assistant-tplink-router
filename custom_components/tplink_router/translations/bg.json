@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Вземи входящите SMS",
+      "description": "Извличане на SMS съобщения, съхранени от избрания рутер.",
+      "fields": {
+        "device": {
+          "name": "Рутер",
+          "description": "Изберете TP-Link рутера"
+        },
+        "unread_only": {
+          "name": "Само непрочетени",
+          "description": "Връща само съобщенията, които не са прочетени на рутера."
+        }
+      }
+    },
     "send_sms": {
       "name": "Изпрати SMS",
       "description": "Изпрати SMS",

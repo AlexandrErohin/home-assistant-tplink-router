@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Pobierz skrzynkę SMS",
+      "description": "Pobierz wiadomości SMS zapisane na wybranym routerze.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "Wybierz router TP-Link"
+        },
+        "unread_only": {
+          "name": "Tylko nieprzeczytane",
+          "description": "Zwróć tylko wiadomości, które nie zostały odczytane na routerze."
+        }
+      }
+    },
     "send_sms": {
       "name": "Wyślij SMS",
       "description": "Wyślij SMS przez router LTE.",

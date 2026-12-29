@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Eskuratu SMS sarrera-ontzia",
+      "description": "Eskuratu hautatutako routerrean gordetako SMS mezuak.",
+      "fields": {
+        "device": {
+          "name": "Routerra",
+          "description": "Hautatu TP-Link routerra"
+        },
+        "unread_only": {
+          "name": "Irakurri gabeak soilik",
+          "description": "Itzuli routerrean irakurri ez diren mezuak soilik."
+        }
+      }
+    },
     "send_sms": {
       "name": "Bidali SMS bat",
       "description": "Bidali SMS bat",

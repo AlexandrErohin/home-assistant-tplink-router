@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Načítať schránku SMS",
+      "description": "Načítať SMS správy uložené vo vybranom smerovači.",
+      "fields": {
+        "device": {
+          "name": "Smerovač",
+          "description": "Vyberte smerovač TP-Link"
+        },
+        "unread_only": {
+          "name": "Len neprečítané",
+          "description": "Vrátiť len správy, ktoré na smerovači ešte neboli prečítané."
+        }
+      }
+    },
     "send_sms": {
       "name": "Pošlite SMS",
       "description": "Pošlite SMS",

@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "SMS受信トレイを取得",
+      "description": "選択したルーターに保存されているSMSを取得します。",
+      "fields": {
+        "device": {
+          "name": "ルーター",
+          "description": "TP-Linkルーターを選択"
+        },
+        "unread_only": {
+          "name": "未読のみ",
+          "description": "ルーター上で未読のメッセージだけを返します。"
+        }
+      }
+    },
     "send_sms": {
       "name": "SMSを送信",
       "description": "SMSを送信",

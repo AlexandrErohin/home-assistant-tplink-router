@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Obtener bandeja de SMS",
+      "description": "Recuperar los SMS almacenados en el router seleccionado.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "Selecciona el router TP-Link"
+        },
+        "unread_only": {
+          "name": "Solo no leídos",
+          "description": "Devolver solo los mensajes que no se han leído en el router."
+        }
+      }
+    },
     "send_sms": {
       "name": "Enviar SMS",
       "description": "Enviar SMS",

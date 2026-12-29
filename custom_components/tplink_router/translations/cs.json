@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Načíst schránku SMS",
+      "description": "Načíst SMS zprávy uložené ve vybraném routeru.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "Vyberte router TP-Link"
+        },
+        "unread_only": {
+          "name": "Jen nepřečtené",
+          "description": "Vrátit jen zprávy, které na routeru ještě nebyly přečteny."
+        }
+      }
+    },
     "send_sms": {
       "name": "Odeslat SMS",
       "description": "Odeslat SMS",

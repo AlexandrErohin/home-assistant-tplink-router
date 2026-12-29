@@ -1,3 +1,16 @@
+get_sms:
+  fields:
+    device:
+      required: true
+      selector:
+        device:
+          integration: tplink_router
+    unread_only:
+      required: false
+      default: false
+      selector:
+        boolean:
+
 send_sms:
   fields:
     number:

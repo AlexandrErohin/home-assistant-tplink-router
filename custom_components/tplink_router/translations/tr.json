@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "SMS gelen kutusunu al",
+      "description": "Seçilen router'da saklanan SMS mesajlarını getir.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "TP-Link Router seçin"
+        },
+        "unread_only": {
+          "name": "Yalnızca okunmamış",
+          "description": "Yalnızca router'da okunmamış mesajları döndür."
+        }
+      }
+    },
     "send_sms": {
       "name": "SMS gönder",
       "description": "SMS gönder",

@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Lire la boîte SMS",
+      "description": "Récupérer les SMS stockés par le routeur sélectionné.",
+      "fields": {
+        "device": {
+          "name": "Routeur",
+          "description": "Sélectionnez le routeur TP-Link"
+        },
+        "unread_only": {
+          "name": "Non lus uniquement",
+          "description": "Renvoyer uniquement les messages non lus sur le routeur."
+        }
+      }
+    },
     "send_sms": {
       "name": "Envoi SMS",
       "description": "Envoi SMS",

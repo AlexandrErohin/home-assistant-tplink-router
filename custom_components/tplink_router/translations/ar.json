@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "جلب صندوق SMS",
+      "description": "استرداد رسائل SMS المخزنة على راوتر محدد.",
+      "fields": {
+        "device": {
+          "name": "الراوتر",
+          "description": "اختر راوتر TP-Link"
+        },
+        "unread_only": {
+          "name": "غير المقروءة فقط",
+          "description": "إرجاع الرسائل التي لم تُقرأ على الراوتر فقط."
+        }
+      }
+    },
     "send_sms": {
       "name": "إرسال رسالة SMS",
       "description": "إرسال رسالة SMS",
