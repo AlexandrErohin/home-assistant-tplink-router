@@ -228,6 +228,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
     # Class defaults: tests construct coordinators without calling __init__.
     keep_session: bool = False
     _session_open: bool = False
+    # A kept session whose logout failed. Polls must not reuse it, but the router may still hold it.
+    _logout_pending: bool = False
 
     def __init__(
             self,
@@ -366,8 +368,9 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         set it: an action can raise after the router carried it out, and a repeat would send
         the SMS twice. Actions start with a new login instead.
         """
-        # While fetching is paused the user is expected to be in the web interface.
-        if not self.keep_session or self.scan_stopped_at is not None:
+        # While fetching is paused the user is expected to be in the web interface. After
+        # async_stop nothing would log out of a session opened by an action still in the queue.
+        if not self.keep_session or self._shutting_down or self.scan_stopped_at is not None:
             self._close_session()
             return TPLinkRouterCoordinator.request(self.router, callback)
 
@@ -384,6 +387,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
 
         self.router.authorize()
         self._session_open = True
+        self._logout_pending = False
         try:
             return callback()
         except Exception:
@@ -394,18 +398,28 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         if not self._session_open:
             return
         self._session_open = False
+        self._logout()
+
+    def _logout(self) -> None:
         try:
             self.router.logout()
         except Exception:
             # The session may already be gone; the next request logs in again.
-            pass
+            self._logout_pending = True
+        else:
+            self._logout_pending = False
+
+    def _release_session(self) -> None:
+        if self._session_open or self._logout_pending:
+            self._session_open = False
+            self._logout()
 
     async def async_release_session(self) -> None:
         """Log out of a kept session, after the request in progress if there is one."""
         if not self.keep_session:
             return
         async with self._lock:
-            await self.hass.async_add_executor_job(self._close_session)
+            await self.hass.async_add_executor_job(self._release_session)
 
     async def _run_router_request(self, callback: Callable) -> Any:
         async with self._lock:

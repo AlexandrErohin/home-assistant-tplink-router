@@ -220,6 +220,54 @@ def test_unload_survives_a_failed_logout():
     assert router.calls[-1] == "logout"
 
 
+def test_unload_retries_a_logout_that_failed():
+    """The router was unreachable during the poll but may still hold the session."""
+    router = FakeRouter()
+    coord = _coordinator(router, async_shutdown=AsyncMock(), retries=1)
+    _poll(coord)
+    logout = router.logout
+    router.logout = Mock(side_effect=requests.exceptions.ConnectTimeout("unreachable"))
+    router.get_status = Mock(side_effect=requests.exceptions.ConnectTimeout("unreachable"))
+    with pytest.raises(requests.exceptions.ConnectTimeout):
+        _poll(coord)
+    assert router.alive is True
+
+    router.logout = logout
+    router.calls.clear()
+    asyncio.run(coord.async_stop())
+    asyncio.run(coord.async_release_session())
+    assert router.calls == ["logout"]
+    assert router.alive is False
+
+
+def test_new_login_replaces_a_failed_logout():
+    router = FakeRouter()
+    coord = _coordinator(router)
+    _poll(coord)
+    router.alive = False
+    _poll(coord)
+    assert coord._logout_pending is False
+
+
+def test_action_queued_behind_unload_does_not_keep_a_session():
+    router = FakeRouter()
+    coord = _coordinator(router, async_shutdown=AsyncMock())
+    _poll(coord)
+    router.calls.clear()
+
+    async def unload_then_action():
+        async with coord._lock:
+            stop = asyncio.create_task(coord.async_stop())
+            await asyncio.sleep(0)
+            action = asyncio.create_task(coord.send_sms("1", "hi"))
+            await asyncio.sleep(0)
+        await asyncio.gather(stop, action)
+
+    asyncio.run(unload_then_action())
+    assert router.calls == ["logout", "authorize", "send_sms", "logout"]
+    assert router.alive is False
+
+
 def test_keep_session_label_is_in_every_locale():
     locales = sorted(Path("custom_components/tplink_router/translations").glob("*.json"))
     assert locales
