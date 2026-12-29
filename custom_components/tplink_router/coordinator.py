@@ -456,6 +456,13 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
 
         await self._run_router_request(callback)
 
+    async def get_sms(self, unread_only: bool = False) -> list[SMS]:
+        """Read the router inbox through the authenticated, locked request path."""
+        sms_list = await self._run_router_request(self.router.get_sms)
+        if unread_only:
+            sms_list = [sms for sms in sms_list if sms.unread]
+        return sms_list
+
     async def _async_update_data(self):
         retries = max(1, int(self.retries))
         last_error: Exception | None = None

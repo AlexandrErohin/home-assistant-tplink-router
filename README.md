@@ -247,6 +247,20 @@ action:
 Device id is required because user may have several routers that could send SMS - so you need to select the needed router.
 You can get the ID from the URL when you visit the tplink device page
 
+### Read SMS inbox
+`tplink_router.get_sms` returns the router's current inbox as a response-only action. The `device` field is required to choose the router; `unread_only` is optional and defaults to `false`. Each message includes a stable `message_id` scoped to its router, sender, content, received time, and unread state. Inbox retrieval also lets automations recover messages received while Home Assistant was stopped.
+
+```yaml
+actions:
+  - action: tplink_router.get_sms
+    data:
+      device: your_router_device_id
+      unread_only: true
+    response_variable: sms_inbox
+```
+
+The response has a `messages` list. Each record contains `message_id`, `sender`, `content`, `received_at`, and `unread`.
+
 ## Installation
 
 ### Marketplace (recommended)

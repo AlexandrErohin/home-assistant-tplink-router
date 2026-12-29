@@ -63,6 +63,20 @@
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Get SMS inbox",
+      "description": "Retrieve SMS messages stored by a selected router.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "Select the TP-Link router"
+        },
+        "unread_only": {
+          "name": "Unread only",
+          "description": "Return only messages that have not been read on the router."
+        }
+      }
+    },
     "send_sms": {
       "name": "Send SMS",
       "description": "Send SMS",
