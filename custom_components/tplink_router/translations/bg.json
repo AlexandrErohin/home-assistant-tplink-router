@@ -351,6 +351,9 @@
       "mesh_internet_status": {
         "name": "Интернет статус"
       },
+      "mesh_client_num": {
+        "name": "Свързани клиенти"
+      },
       "repeater_2g_rx_rate": {
         "name": "RX скорост на ретранслатор 2.4GHz"
       },

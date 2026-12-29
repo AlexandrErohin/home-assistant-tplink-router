@@ -351,6 +351,9 @@
       "mesh_internet_status": {
         "name": "インターネット状態"
       },
+      "mesh_client_num": {
+        "name": "接続中のクライアント"
+      },
       "repeater_2g_rx_rate": {
         "name": "リピーター RX レート 2.4GHz"
       },

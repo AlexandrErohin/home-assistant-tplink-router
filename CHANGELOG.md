@@ -5,6 +5,7 @@
 ### Added
 
 - Added Archer GE650 v1.0 (firmware 1.3.0 Build 20260331 Rel. 26942(5553)) to supported list.
+- Per-node Connected clients diagnostic sensor when a mesh node reports `client_num`. Zero is a valid count. The sensor is skipped when the field is missing (for example Deco) and when device tracking is disabled ([#498](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/498))
 
 ## [2.55.0] - 2026-12-28
 

@@ -351,6 +351,9 @@
       "mesh_internet_status": {
         "name": "Interneten egoera"
       },
+      "mesh_client_num": {
+        "name": "Konektatutako bezeroak"
+      },
       "repeater_2g_rx_rate": {
         "name": "Errepikagailuaren RX tasa 2.4GHz"
       },

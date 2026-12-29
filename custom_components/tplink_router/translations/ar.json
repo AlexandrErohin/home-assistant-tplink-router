@@ -351,6 +351,9 @@
       "mesh_internet_status": {
         "name": "حالة الإنترنت"
       },
+      "mesh_client_num": {
+        "name": "العملاء المتصلون"
+      },
       "repeater_2g_rx_rate": {
         "name": "معدل استقبال المكرِّر 2.4GHz"
       },

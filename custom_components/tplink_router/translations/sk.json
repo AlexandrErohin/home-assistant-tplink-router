@@ -351,6 +351,9 @@
       "mesh_internet_status": {
         "name": "Stav Internetu"
       },
+      "mesh_client_num": {
+        "name": "Pripojení klienti"
+      },
       "repeater_2g_rx_rate": {
         "name": "RX rýchlosť repetítora 2.4GHz"
       },

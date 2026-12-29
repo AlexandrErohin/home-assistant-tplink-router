@@ -351,6 +351,9 @@
       "mesh_internet_status": {
         "name": "İnternet durumu"
       },
+      "mesh_client_num": {
+        "name": "Bağlı istemciler"
+      },
       "repeater_2g_rx_rate": {
         "name": "Tekrarlayıcı RX hızı 2.4GHz"
       },

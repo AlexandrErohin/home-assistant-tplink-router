@@ -724,9 +724,9 @@ MESH_NODE_SENSOR_TYPES = (
             entity_category=EntityCategory.DIAGNOSTIC,
         ),
     ),
-    # Unlike the backhaul metrics above, client_num is reported per node on every
-    # unit (main router included), so this sensor is created wherever the node
-    # reports it. It comes from get_mesh_nodes(), so it adds no extra polling.
+    # client_num is optional: Deco and some controllers omit it. The mesh helper
+    # creates this sensor only after the node reports a count, and 0 is a valid
+    # count. The value is already in get_mesh_nodes(), so this adds no extra poll.
     TPLinkRouterMeshNodeSensorConfig(
         value=lambda node: node.client_num,
         description=SensorEntityDescription(

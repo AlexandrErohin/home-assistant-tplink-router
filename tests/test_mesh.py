@@ -154,8 +154,57 @@ def test_update_mesh_sensor_items_waits_until_the_node_reports_the_metric():
     assert added == [SLAVE_MAC]
 
 
+def _mesh_sensor_config(key: str) -> TPLinkRouterMeshNodeSensorConfig:
+    return next(c for c in MESH_NODE_SENSOR_TYPES if c.description.key == key)
+
+
 def _signal_5g_config() -> TPLinkRouterMeshNodeSensorConfig:
-    return next(c for c in MESH_NODE_SENSOR_TYPES if c.description.key == "mesh_signal_5g")
+    return _mesh_sensor_config("mesh_signal_5g")
+
+
+def test_mesh_client_num_sensor_waits_until_the_node_reports_a_count():
+    """Zero is a real count; a missing client_num must not create an always-unknown sensor."""
+    node = _node(SLAVE_MAC, "Kids", "slave", ip="192.168.71.250")
+    coordinator = _coordinator([node])
+    added = []
+    tracked = set()
+    config = _mesh_sensor_config("mesh_client_num")
+
+    update_mesh_sensor_items(
+        coordinator,
+        added.extend,
+        tracked,
+        lambda c, m: m,
+        key=config.description.key,
+        value=config.value,
+    )
+    assert added == []
+
+    node.client_num = 0
+    update_mesh_sensor_items(
+        coordinator,
+        added.extend,
+        tracked,
+        lambda c, m: m,
+        key=config.description.key,
+        value=config.value,
+    )
+    assert added == [SLAVE_MAC]
+
+
+def test_mesh_client_num_sensor_reads_the_node_count():
+    node = _node(SLAVE_MAC, "Kids", "slave", ip="192.168.71.250", client_num=3)
+    coordinator = _coordinator([node], unique_id="router-a")
+    sensor = TPLinkRouterMeshNodeSensor(
+        coordinator, SLAVE_MAC, _mesh_sensor_config("mesh_client_num")
+    )
+
+    assert sensor.unique_id == f"router-a_{DOMAIN}_{SLAVE_MAC}_mesh_client_num"
+    assert sensor.native_value == 3
+    assert sensor.available is True
+
+    node.client_num = 0
+    assert sensor.native_value == 0
 
 
 def test_mesh_node_sensor_unique_id_includes_coordinator():

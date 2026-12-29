@@ -351,6 +351,9 @@
       "mesh_internet_status": {
         "name": "Estado da Internet"
       },
+      "mesh_client_num": {
+        "name": "Clientes ligados"
+      },
       "repeater_2g_rx_rate": {
         "name": "Taxa RX do repetidor 2.4GHz"
       },
