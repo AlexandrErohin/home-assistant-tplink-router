@@ -6,11 +6,20 @@ from homeassistant.const import EntityCategory
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .cleanup_feedback import CleanupReport
-from .cleanup_manual import CleanupRequestError, async_request_cleanup
-from .cleanup_preferences import async_set_automatic_cleanup, async_set_rediscovery
+from .cleanup_runtime import (
+    CONF_CLEANUP_RULE1, CleanupReport, CleanupRequestError, async_request_cleanup,
+    async_set_automatic_cleanup, async_set_rediscovery,
+)
 from .const import DOMAIN
 from .entity_ids import TPLinkStableObjectIdMixin
+
+
+def cleanup_controls_enabled(coordinator, entry) -> bool:
+    """Show cleanup controls only after the user enables the cleanup rule."""
+    return (
+        getattr(coordinator, "cleanup_runtime", None) is not None
+        and entry.data.get(CONF_CLEANUP_RULE1, False) is True
+    )
 
 
 CLEANUP_SENSOR_DESCRIPTIONS = (

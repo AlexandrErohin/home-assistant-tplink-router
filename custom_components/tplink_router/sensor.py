@@ -29,9 +29,10 @@ import homeassistant.util.dt as dt_util
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from .utils import allowlist_macs, mac_allowed
 from .coordinator import TPLinkRouterCoordinator
-from .cleanup_discovery import client_discovery_allowed
-from .cleanup_entities import CLEANUP_SENSOR_DESCRIPTIONS, CleanupDiagnosticSensor
-from .cleanup_platforms import register_client_cache
+from .cleanup_entities import (
+    CLEANUP_SENSOR_DESCRIPTIONS, CleanupDiagnosticSensor, cleanup_controls_enabled,
+)
+from .cleanup_registry import client_discovery_allowed, register_client_cache
 from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
@@ -928,11 +929,10 @@ async def async_setup_entry(
         for sensor in VPN_SERVER_SENSOR_TYPES:
             sensors.append(TPLinkRouterSensor(coordinator, sensor))
 
-    reservations_added = coordinator.reservations is not None
-    if reservations_added:
+    if coordinator.reservations is not None:
         sensors.append(TPLinkRouterReservationsSensor(coordinator))
 
-    if getattr(coordinator, "cleanup_runtime", None) is not None:
+    if cleanup_controls_enabled(coordinator, entry):
         sensors.extend(CleanupDiagnosticSensor(coordinator, desc) for desc in CLEANUP_SENSOR_DESCRIPTIONS)
     async_add_entities(sensors, False)
 
@@ -947,10 +947,7 @@ async def async_setup_entry(
 
     @callback
     def coordinator_updated():
-        nonlocal wifi_summary_added, reservations_added
-        if not reservations_added and coordinator.reservations is not None:
-            reservations_added = True
-            async_add_entities([TPLinkRouterReservationsSensor(coordinator)])
+        nonlocal wifi_summary_added
         update_port_items(
             coordinator,
             async_add_entities,

@@ -1,11 +1,23 @@
-"""Decision-only client cleanup; no router or registry side effects."""
+"""Decision-only client cleanup, MAC identity and per-entry persistence."""
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from math import isfinite
-from typing import Iterable
+from typing import Iterable, Protocol
+import re
 
-from .mac_identity import canonical_mac
+
+_MAC_HEX_RE = re.compile(r"^[0-9A-Fa-f]{12}$")
+
+
+def canonical_mac(value: str) -> str:
+    if not isinstance(value, str):
+        raise ValueError("Invalid MAC address type")
+    cleaned = value.strip().replace("-", "").replace(":", "").replace(".", "")
+    if not _MAC_HEX_RE.fullmatch(cleaned):
+        raise ValueError("Invalid MAC address")
+    cleaned = cleaned.lower()
+    return ":".join(cleaned[i:i + 2] for i in range(0, 12, 2))
 
 
 DEFAULT_OFFLINE_SECONDS = 24 * 60 * 60
@@ -66,6 +78,8 @@ class Observation:
     reliable: bool = False
     protection_complete: bool = True
     uncertain: Iterable[str] = ()
+    # False keeps poll continuity without treating absence as confirmed offline.
+    coverage_complete: bool = True
 
 
 @dataclass(frozen=True)
@@ -185,6 +199,8 @@ class CleanupEngine:
             uncertain = _macs(observation.uncertain)
             if type(observation.protection_complete) is not bool:
                 raise ValueError("Invalid protection completeness")
+            if type(observation.coverage_complete) is not bool:
+                raise ValueError("Invalid coverage completeness")
             if observation.reliable is not True or online & offline:
                 raise ValueError("Unreliable observation")
         except (TypeError, ValueError, OverflowError):
@@ -196,6 +212,16 @@ class CleanupEngine:
             self._suppressed.difference_update(online)
         if protected is not None:
             self._suppressed.difference_update(protected)
+        if observation.coverage_complete is not True:
+            # An empty online list is incomplete coverage, not a lost poll.
+            for mac in online:
+                self._elapsed.pop(mac, None)
+            if self._last_at is not None:
+                delta = now - self._last_at
+                if not 0 <= delta <= self.max_gap_seconds:
+                    self._elapsed.clear()
+            self._last_at = now
+            return Evaluation("ok", r2)
         delta = 0.0 if self._last_at is None else now - self._last_at
         if self._last_at is None or not 0 <= delta <= self.max_gap_seconds:
             self._elapsed.clear()
@@ -265,3 +291,47 @@ class CleanupEngine:
             return canonical_mac(mac) in self._suppressed
         except ValueError:
             return False
+
+
+STORE_VERSION = 1
+
+
+def cleanup_store_key(entry_id: str) -> str:
+    return f"tplink_router.client_cleanup.{entry_id}"
+
+
+class CleanupStorage(Protocol):
+    async def async_load(self) -> dict | None: ...
+    async def async_save(self, data: dict) -> None: ...
+    async def async_remove(self) -> None: ...
+
+
+class CleanupPersistence:
+    """Propagate storage errors; the caller must suspend cleanup on failure."""
+
+    def __init__(self, storage: CleanupStorage):
+        self._storage = storage
+        self._saved: dict | None = None
+
+    async def async_load(self, options: CleanupOptions, *, max_gap_seconds: float) -> CleanupEngine:
+        data = await self._storage.async_load()
+        engine = CleanupEngine(options, max_gap_seconds=max_gap_seconds, state=data)
+        self._saved = data
+        return engine
+
+    async def async_save(self, engine: CleanupEngine) -> None:
+        data = engine.snapshot()
+        if data != self._saved:
+            await self._storage.async_save(data)
+            self._saved = data
+
+    async def async_remove(self) -> None:
+        await self._storage.async_remove()
+        self._saved = None
+
+
+def create_cleanup_persistence(hass, entry_id: str) -> CleanupPersistence:
+    # Same private HA Store mechanism as the existing Wi-Fi change store.
+    from homeassistant.helpers.storage import Store
+
+    return CleanupPersistence(Store(hass, STORE_VERSION, cleanup_store_key(entry_id), private=True))

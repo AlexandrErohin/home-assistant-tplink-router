@@ -15,7 +15,7 @@ from .const import (
     DEFAULT_SCAN_PAUSE, DEFAULT_OFFLINE_TIMEOUT, MAX_SCAN_RETRIES, MAX_SCAN_BACKOFF,
     MAX_SCAN_PAUSE, MAX_OFFLINE_TIMEOUT,
 )
-from .cleanup_preferences import (
+from .cleanup_runtime import (
     CONF_CLEANUP_RULE1, CONF_CLEANUP_RULE2, CONF_CLEANUP_SIMULATION,
     CONF_CLEANUP_OFFLINE_SECONDS, DEFAULT_CLEANUP_OFFLINE_SECONDS, preserve_cleanup_switches,
     CONF_CLEANUP_OBSERVED_ABSENCE, prepare_rollout_preferences,

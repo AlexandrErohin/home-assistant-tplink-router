@@ -44,12 +44,11 @@ from .coordinator import (
     supports_access_control,
     supports_led_control,
 )
-from .cleanup_runtime import create_cleanup_runtime
-from .cleanup_preferences import (
-    async_cleanup_update_only, cleanup_entry_metadata,
+from .cleanup_runtime import (
+    async_cleanup_update_only, cleanup_entry_metadata, create_cleanup_runtime,
 )
-from .cleanup_transaction import create_removal_transaction
-from .client_cleanup_store import create_cleanup_persistence
+from .cleanup_registry import create_removal_transaction
+from .client_cleanup import create_cleanup_persistence
 from .device_tracker import MESH_ID_MARKER, async_prune_unlisted_clients, resolve_via_device_id
 from .utils import validate_ipv4_address, validate_mac_address, is_retryable_error
 from .wifi_password import async_remove_change_store, collect_wifi_passwords

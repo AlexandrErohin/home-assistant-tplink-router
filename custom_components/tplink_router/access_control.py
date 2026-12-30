@@ -10,8 +10,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .const import DOMAIN
 from .coordinator import TPLinkRouterCoordinator
-from .cleanup_discovery import client_discovery_allowed
-from .cleanup_platforms import register_client_cache
+from .cleanup_registry import client_discovery_allowed, register_client_cache
 from .entity_ids import TPLinkStableObjectIdMixin
 from .utils import allowlist_macs, blocked_switch_allowed, normalized_macs
 

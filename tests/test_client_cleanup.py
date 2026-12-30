@@ -8,9 +8,10 @@ from custom_components.tplink_router.client_cleanup import (
     CleanupEngine,
     CleanupOptions,
     Observation,
+    CleanupPersistence,
+    cleanup_store_key,
+    canonical_mac,
 )
-from custom_components.tplink_router.client_cleanup_store import CleanupPersistence, cleanup_store_key
-from custom_components.tplink_router.mac_identity import canonical_mac
 
 
 MAC = "02:11:22:33:44:55"
@@ -26,6 +27,17 @@ def age(subject, observation=OFFLINE):
     for now in range(0, 86401, 3600):
         subject.observe(observation, now=now)
     return subject.observe(observation, now=86401)
+
+
+def test_incomplete_coverage_holds_elapsed_offline_time():
+    subject = engine(offline_seconds=10)
+    subject.observe(OFFLINE, now=0)
+    subject.observe(OFFLINE, now=11)
+    held = subject.observe(replace(OFFLINE, online=[], offline=[], coverage_complete=False), now=12)
+    assert held.status == "ok" and held.decisions == ()
+    assert subject.snapshot()["offline_seconds"][MAC] == 11
+    resumed = subject.observe(OFFLINE, now=13)
+    assert resumed.decisions[0].candidate
 
 
 def test_defaults_and_independent_rule2_gate():

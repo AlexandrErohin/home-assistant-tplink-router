@@ -12,8 +12,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
-from .cleanup_discovery import client_discovery_allowed
-from .cleanup_platforms import register_client_cache
+from .cleanup_registry import client_discovery_allowed, register_client_cache
 from .wifi_password import band_channels
 from .utils import (
     allowlist_macs,

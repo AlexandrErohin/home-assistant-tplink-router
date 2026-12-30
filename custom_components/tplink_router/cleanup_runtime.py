@@ -1,23 +1,17 @@
-"""Per-entry cleanup lifecycle; observation only until deletion is authorized."""
+"""Per-entry cleanup lifecycle, preferences, manual requests and feedback."""
 from asyncio import current_task
 from dataclasses import dataclass, replace
 from time import monotonic
 
-from .cleanup_observation import build_observation
-from .cleanup_cycle import run_removal_batch
-from .cleanup_rollout import RAW_PROTECTIONS, rollout_evidence
-from .cleanup_removal import prepare_removal
-from .cleanup_preview import FieldSimulation, setup_router_mac, summarize_capture, summarize_registry_comparison
-from .cleanup_manual import CleanupRequestError
-from .cleanup_feedback import CleanupReport, create_cleanup_notifier
-from .client_cleanup import CleanupDiagnostics, CleanupOptions
-from .cleanup_preferences import (
-    CONF_CLEANUP_RULE1, CONF_CLEANUP_SIMULATION,
-    CONF_CLEANUP_OFFLINE_SECONDS, CONF_CLEANUP_REDISCOVERY, DEFAULT_CLEANUP_OFFLINE_SECONDS,
-    CONF_CLEANUP_AUTOMATIC, CONF_CLEANUP_OBSERVED_ABSENCE,
+from .client_cleanup import CleanupDiagnostics, CleanupOptions, canonical_mac, create_cleanup_persistence
+from .cleanup_observation import (
+    FieldSimulation, RAW_PROTECTIONS, build_observation, rollout_evidence, setup_router_mac,
+    summarize_capture, summarize_registry_comparison,
 )
-from .cleanup_discovery import registry_exclusions_clear
-from .mac_identity import canonical_mac
+from .cleanup_registry import (
+    create_reference_reader, create_registry_deletion, create_removal_transaction,
+    platform_entities_absent, prepare_removal, registry_exclusions_clear,
+)
 
 
 @dataclass(frozen=True)
@@ -526,12 +520,6 @@ async def create_cleanup_runtime(hass, entry, logger, *, max_gap_seconds, coordi
     from homeassistant.helpers import entity_registry as er
     from homeassistant.helpers.entity_platform import async_get_platforms
 
-    from .cleanup_platforms import platform_entities_absent
-
-    from .cleanup_references import create_reference_reader
-    from .cleanup_registry_delete import create_registry_deletion
-    from .cleanup_transaction import create_removal_transaction
-    from .client_cleanup_store import create_cleanup_persistence
     from .device_tracker import _wifi_sensor_keys
 
     registry = create_registry_deletion(hass)
@@ -558,7 +546,8 @@ async def create_cleanup_runtime(hass, entry, logger, *, max_gap_seconds, coordi
         return registry.absent(plan) and exclusions_clear((plan.mac,))
 
     def lifecycle_ok():
-        return (coordinator is not None and coordinator._lock.locked()
+        # Observation and registry deletes run after the poll releases the router lock.
+        return (coordinator is not None
                 and not coordinator._should_stop_polling() and coordinator.scan_stopped_at is None)
 
     def platform_absent(plan):
@@ -581,3 +570,220 @@ async def create_cleanup_runtime(hass, entry, logger, *, max_gap_seconds, coordi
     runtime.requested_simulation = entry.data.get(CONF_CLEANUP_SIMULATION, True)
     await runtime.async_start()
     return runtime
+
+
+async def run_removal_batch(decisions, attempt, can_continue, *, multiple=False):
+    """Drain current candidates serially; None skips, False stops, True commits."""
+    for decision in decisions:
+        if not decision.live_candidate:
+            continue
+        if not can_continue():
+            break
+        outcome = await attempt(decision)
+        if outcome is False or (outcome is True and not multiple):
+            break
+
+
+class CleanupRequestError(RuntimeError):
+    """The requested cleanup cycle cannot be started."""
+
+
+def cleanup_request_error(coordinator):
+    runtime = getattr(coordinator, "cleanup_runtime", None)
+    if runtime is None or coordinator._should_stop_polling():
+        return "Cleanup runtime unavailable"
+    if coordinator.scan_stopped_at is not None:
+        return "Router data fetching is paused"
+    if runtime.manual_cleanup_blocked:
+        return "Cleanup is suspended; review diagnostics"
+    options = runtime.engine.options
+    if not (options.rule1 or options.rule2):
+        return "Enable at least one cleanup rule in the integration options"
+    return None
+
+
+async def async_request_cleanup(coordinator):
+    """Request a fresh regular poll; never call the removal executor directly."""
+    error = cleanup_request_error(coordinator)
+    if error is not None:
+        raise CleanupRequestError(error)
+    # Core async_refresh serializes with the scheduled/debounced refresh lock.
+    # A task-scoped request cannot leak into a later automatic poll.
+    report = await coordinator.cleanup_runtime.async_manual_refresh(coordinator.async_refresh)
+    if coordinator.last_update_success is False:
+        raise CleanupRequestError("Router refresh failed; review diagnostics")
+    return report
+
+
+CONF_CLEANUP_RULE1 = "cleanup_rule1"
+CONF_CLEANUP_RULE2 = "cleanup_rule2"
+CONF_CLEANUP_SIMULATION = "cleanup_simulation"
+CONF_CLEANUP_OFFLINE_SECONDS = "cleanup_offline_seconds"
+CONF_CLEANUP_REDISCOVERY = "cleanup_rediscovery_allowed"
+CONF_CLEANUP_AUTOMATIC = "cleanup_automatic_enabled"
+CONF_CLEANUP_OBSERVED_ABSENCE = "cleanup_observed_absence"
+DEFAULT_CLEANUP_OFFLINE_SECONDS = 86400
+
+
+def prepare_rollout_preferences(data, current):
+    """Changing the policy never arms live or automatic execution implicitly."""
+    if (data.get(CONF_CLEANUP_OBSERVED_ABSENCE) is True) != (current.get(CONF_CLEANUP_OBSERVED_ABSENCE) is True):
+        return {**data, CONF_CLEANUP_SIMULATION: True, CONF_CLEANUP_AUTOMATIC: False}
+    return data
+
+
+def preserve_rediscovery(data, current):
+    """The options form does not own the diagnostic switch's setting."""
+    return {**data, CONF_CLEANUP_REDISCOVERY: current.get(CONF_CLEANUP_REDISCOVERY, True)}
+
+
+def rediscovery_only_change(before, after):
+    """Skip a reload only for an isolated change of the rediscovery preference."""
+    return (before != after and
+            {k: v for k, v in before.items() if k != CONF_CLEANUP_REDISCOVERY} ==
+            {k: v for k, v in after.items() if k != CONF_CLEANUP_REDISCOVERY})
+
+
+async def async_set_rediscovery(hass, coordinator, entry, allowed):
+    """Serialize setting changes with cleanup; never request router writes or release a MAC here."""
+    if type(allowed) is not bool:
+        raise ValueError("Invalid rediscovery preference")
+    async with coordinator._lock:
+        runtime = coordinator.cleanup_runtime
+        if runtime is None or coordinator._should_stop_polling():
+            raise RuntimeError("Cleanup runtime unavailable")
+        if entry.data.get(CONF_CLEANUP_REDISCOVERY, True) != allowed:
+            hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_CLEANUP_REDISCOVERY: allowed})
+        runtime.engine.set_rediscovery_allowed(allowed)
+
+
+def preserve_cleanup_switches(data, current):
+    return {**preserve_rediscovery(data, current), CONF_CLEANUP_AUTOMATIC: current.get(CONF_CLEANUP_AUTOMATIC, False)}
+
+
+def cleanup_switches_only_change(before, after):
+    keys = {CONF_CLEANUP_REDISCOVERY, CONF_CLEANUP_AUTOMATIC}
+    return (before != after and {k: v for k, v in before.items() if k not in keys} ==
+            {k: v for k, v in after.items() if k not in keys})
+
+
+async def async_set_automatic_cleanup(hass, coordinator, entry, enabled):
+    """Change only automatic execution; keep observations, history and manual requests."""
+    if type(enabled) is not bool:
+        raise ValueError("Invalid automatic cleanup preference")
+    async with coordinator._lock:
+        runtime = coordinator.cleanup_runtime
+        if runtime is None or coordinator._should_stop_polling():
+            raise RuntimeError("Cleanup runtime unavailable")
+        if entry.data.get(CONF_CLEANUP_AUTOMATIC, False) != enabled:
+            hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_CLEANUP_AUTOMATIC: enabled})
+        runtime.automatic_enabled = enabled
+        runtime.notify_diagnostics()
+
+
+def cleanup_entry_metadata(entry):
+    """Snapshot reload-relevant entry fields; never log their contents."""
+    return (
+        dict(entry.options), entry.pref_disable_polling, entry.pref_disable_new_entities,
+        entry.title, entry.unique_id, entry.version, entry.minor_version,
+    )
+
+
+async def async_cleanup_update_only(coordinator, entry):
+    """Wait for the local setter before interpreting a possibly eager Core listener."""
+    async with coordinator._lock:
+        runtime = coordinator.cleanup_runtime
+        previous = getattr(coordinator, "cleanup_entry_data", None)
+        if (runtime is None or previous is None or coordinator._should_stop_polling()
+                or getattr(coordinator, "cleanup_entry_metadata", None) != cleanup_entry_metadata(entry)):
+            return False
+        current = dict(entry.data)
+        if not (previous == current or cleanup_switches_only_change(previous, current)):
+            return False
+        if (runtime.engine.options.rediscovery_allowed is not current.get(CONF_CLEANUP_REDISCOVERY, True)
+                or runtime.automatic_enabled is not current.get(CONF_CLEANUP_AUTOMATIC, False)):
+            return False
+        coordinator.cleanup_entry_data = current
+        return True
+
+
+@dataclass(frozen=True)
+class CleanupReport:
+    simulation: bool
+    status: str
+    candidates: int | None = None
+    removed: int = 0
+    online: int | None = None
+    inactive: int | None = None
+    local_inactive: int | None = None
+    indicative_candidates: int | None = None
+    indicative_waiting: int | None = None
+
+
+DEFAULT_MESSAGES = {
+    "title": "TP-Link Router — Client cleanup",
+    "simulation": "Simulation of removal of {count} devices. No actual deletion.",
+    "simulation_unknown": ("Cleanup simulation: the number of eligible devices could not be determined. "
+                           "No actual deletion."),
+    "indicative": ("Indicative simulation of removal of {count} device(s). "
+                   "{waiting} additional device(s) below the configured delay. "
+                   "Assuming complete online coverage and no undetected protections. No actual deletion."),
+    "removed": "{count} device(s) removed from Home Assistant.",
+    "no_removal": "No device removed from Home Assistant.",
+    "incomplete": "Cleanup could not be completed. Review the diagnostics. Status: {status}.",
+    "observations": "Reported online: {online}; reported inactive: {inactive}; inactive local MACs: {local_inactive}.",
+}
+
+
+def format_report(report, messages=None):
+    messages = messages or {}
+
+    def render(key, **kwargs):
+        template = messages.get(key, DEFAULT_MESSAGES[key])
+        try:
+            return template.format(**kwargs)
+        except (KeyError, ValueError, IndexError):
+            return DEFAULT_MESSAGES[key].format(**kwargs)
+
+    if report.simulation and report.candidates is None and report.indicative_candidates is not None:
+        body = render("indicative", count=report.indicative_candidates, waiting=report.indicative_waiting)
+    elif report.simulation:
+        body = (render("simulation", count=report.candidates) if report.candidates is not None
+                else render("simulation_unknown"))
+    elif report.removed > 0 or report.status == "removal_committed":
+        body = render("removed", count=report.removed)
+        if report.status != "removal_committed":
+            body += "\n\n" + render("incomplete", status=report.status)
+    elif report.status in {"ok", "removal_vetoed"}:
+        body = render("no_removal")
+    else:
+        body = render("incomplete", status=report.status)
+    if (report.simulation
+            and report.status not in {"ok", "removal_committed", "removal_vetoed", "unqualified_observation"}):
+        body += "\n\n" + render("incomplete", status=report.status)
+    if all(value is not None for value in (report.online, report.inactive, report.local_inactive)):
+        body += "\n\n" + render(
+            "observations", online=report.online, inactive=report.inactive,
+            local_inactive=report.local_inactive,
+        )
+    return render("title"), body
+
+
+async def create_cleanup_notifier(hass, entry_id, logger):
+    from homeassistant.components import persistent_notification
+    from homeassistant.helpers.translation import async_get_translations
+
+    try:
+        translations = await async_get_translations(hass, hass.config.language, "common", {"tplink_router"})
+    except Exception:
+        logger.warning("TP-Link cleanup notification translations unavailable")
+        translations = {}
+    prefix = "component.tplink_router.common.cleanup_feedback."
+    messages = {key: translations[prefix + key] for key in DEFAULT_MESSAGES if prefix + key in translations}
+
+    def notify(report):
+        title, message = format_report(report, messages)
+        persistent_notification.async_create(hass, message, title=title,
+                                             notification_id=f"tplink_router_cleanup_{entry_id}")
+
+    return notify
