@@ -70,7 +70,8 @@ def setup_registry():
         return list(entities.values()) if device_id == PLAN.device_id else []
 
     children = Mock(return_value=[])
-    deletion = RegistryDeletion(dr, er, entries, children, lambda: list(devices.values()))
+    deletion = RegistryDeletion(dr, er, entries, children, lambda: list(devices.values()),
+                                regenerate_entity_id=lambda item: item.entity_id)
     return deletion, devices, entities, children
 
 
@@ -340,3 +341,22 @@ def test_matching_identifier_does_not_override_positive_customization_or_referen
     client = evidence.clients[0]
     assert client.client_only and client.customized and client.referenced
     assert client.protection_reason() == "customized"
+
+
+def test_entity_id_only_rename_prevents_customization_clearance():
+    deletion, _, _, _ = setup_registry()
+    deletion.regenerate_entity_id = lambda item: (
+        "device_tracker.default" if item.domain == "device_tracker" else item.entity_id
+    )
+    client = deletion.read_evidence(PLAN.entry_id, ROUTER, WIFI_KEYS, references=lambda *_: False,
+                                    customization_complete=True).clients[0]
+    assert client.customized is True and client.protection_reason() == "customized"
+
+
+@pytest.mark.parametrize("regenerate", [None, Mock(side_effect=RuntimeError("unavailable"))])
+def test_unavailable_default_id_check_remains_unknown(regenerate):
+    deletion, _, _, _ = setup_registry()
+    deletion.regenerate_entity_id = regenerate
+    client = deletion.read_evidence(PLAN.entry_id, ROUTER, WIFI_KEYS, references=lambda *_: False,
+                                    customization_complete=True).clients[0]
+    assert client.customized is None and client.protection_reason() == "registry_safety_unknown"

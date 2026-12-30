@@ -27,6 +27,13 @@ class FakeHass:
 def _entry(**overrides):
     entry = Mock()
     entry.entry_id = "entry-1"
+    entry.options = {}
+    entry.pref_disable_polling = False
+    entry.pref_disable_new_entities = False
+    entry.title = "Test router"
+    entry.unique_id = None
+    entry.version = 1
+    entry.minor_version = 1
     entry.data = {
         "host": "192.168.1.254",
         "password": "pass",

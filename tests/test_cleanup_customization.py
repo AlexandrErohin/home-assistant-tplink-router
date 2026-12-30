@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from custom_components.tplink_router.cleanup_customization import _customized
+from custom_components.tplink_router.cleanup_customization import _customized, entity_id_customization
 
 
 class CoreName(Enum):
@@ -51,3 +51,22 @@ def test_all_other_customizations_still_protect(changes):
 def test_device_customization_and_multiple_entities():
     assert _customized(device(name_by_user="Client"), [entity()], computed_name=COMPUTED_NAME)
     assert _customized(device(), [entity(), entity(aliases=["Custom"])], computed_name=COMPUTED_NAME)
+
+
+@pytest.mark.parametrize("expected,result", [("device_tracker.client", False), ("device_tracker.default", True),
+                                             (None, None), ("", None)])
+def test_entity_id_default_comparison(expected, result):
+    item = entity(entity_id="device_tracker.client")
+    assert entity_id_customization([item], lambda entry: expected) is result
+
+
+def test_unknown_default_never_proves_clearance_and_positive_mismatch_wins():
+    items = [entity(entity_id="device_tracker.client"), entity(entity_id="device_tracker.custom")]
+    assert entity_id_customization(items, None) is None
+
+    def regenerate(item):
+        if item is items[0]:
+            raise RuntimeError("unavailable")
+        return "device_tracker.default"
+
+    assert entity_id_customization(items, regenerate) is True

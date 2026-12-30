@@ -18,15 +18,16 @@ def rollout_evidence(source, registry, entry_id, *, positive_only=False):
     """
     invalid = CleanupEvidence(Observation())
     comparison = summarize_registry_comparison(source, registry, entry_id)
-    if (comparison["status"] != "unqualified" or comparison["unknown_protection_sources"]
-            or not source.online):
+    if (comparison["status"] != "unqualified" or not source.online
+            or (not positive_only and comparison["unknown_protection_sources"])):
         return invalid
     clients = tuple(replace(client, client_only=False)
                     if not any(entity.startswith("device_tracker.") for entity in client.entity_ids)
                     else client for client in registry.clients)
     evidence = build_observation(replace(source, online_coverage_qualified=not positive_only),
                                  replace(registry, clients=clients), entry_id=entry_id)
-    if not evidence.observation.reliable or not evidence.observation.protection_complete:
+    if (not evidence.observation.reliable
+            or (not positive_only and not evidence.observation.protection_complete)):
         return invalid
     if positive_only:
         evidence = replace(evidence, observation=replace(evidence.observation, known=(), offline=(), uncertain=()))

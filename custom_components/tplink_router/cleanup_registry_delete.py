@@ -1,5 +1,5 @@
 """Physical HA registry mutation, called only inside a qualified transaction."""
-from .cleanup_customization import _customized
+from .cleanup_customization import _customized, entity_id_customization
 from .cleanup_observation import RegistryClient, RegistryEvidence
 from .cleanup_removal import RemovalPlan
 from .mac_identity import canonical_mac
@@ -12,13 +12,15 @@ class RegistryDeletion:
     protection, ownership and current offline evidence before calling remove.
     """
 
-    def __init__(self, devices, entities, entries_for_device, children_for_device, all_devices, *, computed_name=None):
+    def __init__(self, devices, entities, entries_for_device, children_for_device, all_devices, *,
+                 computed_name=None, regenerate_entity_id=None):
         self.devices = devices
         self.entities = entities
         self.entries_for_device = entries_for_device
         self.children_for_device = children_for_device
         self.all_devices = all_devices
         self.computed_name = computed_name
+        self.regenerate_entity_id = regenerate_entity_id
 
     def _entries(self, plan):
         return self.entries_for_device(self.entities, plan.device_id, include_disabled_entities=True)
@@ -50,8 +52,8 @@ class RegistryDeletion:
     ) -> RegistryEvidence:
         """Registry ownership and identity are observed, not inferred from router rows.
 
-        Negative reference/customization proof is deliberately not assumed. The
-        caller must qualify checks for renamed entities and external references.
+        A non-default entity ID is a conservative customization veto. Failed
+        default-ID or reference checks never establish negative clearance.
         """
         invalid = RegistryEvidence(entry_id)
         clients = []
@@ -76,9 +78,11 @@ class RegistryDeletion:
                           or len(matches) != 1 or matches[0].id != device.id)
                 client_only = self._client_only(device, entries, entry_id, mac, router_mac, wifi_keys)
                 customized = _customized(device, entries, computed_name=self.computed_name)
+                renamed = entity_id_customization(entries, self.regenerate_entity_id) if client_only else None
+                customization = (True if customized or renamed is True
+                                 else False if customization_complete is True and renamed is False else None)
                 clients.append(RegistryClient(
-                    mac, device.id, not shared, client_only, mesh,
-                    True if customized else False if customization_complete is True else None,
+                    mac, device.id, not shared, client_only, mesh, customization,
                     references(device, entries), tuple(sorted(item.entity_id for item in entries)),
                 ))
         except (AttributeError, TypeError, ValueError, KeyError):
@@ -138,6 +142,8 @@ def create_registry_deletion(hass) -> RegistryDeletion:
     from homeassistant.helpers import device_registry as dr, entity_registry as er
 
     devices = dr.async_get(hass)
-    return RegistryDeletion(devices, er.async_get(hass), er.async_entries_for_device,
+    entities = er.async_get(hass)
+    return RegistryDeletion(devices, entities, er.async_entries_for_device,
                             dr.async_entries_for_parent_device, lambda: list(devices.devices),
-                            computed_name=getattr(er, "COMPUTED_NAME", None))
+                            computed_name=getattr(er, "COMPUTED_NAME", None),
+                            regenerate_entity_id=getattr(entities, "async_regenerate_entity_id", None))

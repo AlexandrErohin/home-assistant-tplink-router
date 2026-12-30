@@ -26,3 +26,24 @@ def _customized(device, entries, *, computed_name=None):
     return any(item.name or item.icon or item.area_id or item.labels or item.categories
                or _custom_aliases(item.aliases, computed_name) or _custom_options(item)
                or item.disabled_by == "user" or item.hidden_by == "user" for item in entries)
+
+
+def entity_id_customization(entries, regenerate_entity_id):
+    """Treat non-default IDs as protected, including ambiguous historical IDs.
+
+    Core can regenerate the current default without changing the registry.
+    A mismatch is a conservative veto, not proof that the user renamed it.
+    """
+    if not callable(regenerate_entity_id):
+        return None
+    unknown = False
+    for entry in entries:
+        try:
+            expected = regenerate_entity_id(entry)
+            if not isinstance(expected, str) or not expected:
+                unknown = True
+            elif entry.entity_id != expected:
+                return True
+        except Exception:
+            unknown = True
+    return None if unknown else False

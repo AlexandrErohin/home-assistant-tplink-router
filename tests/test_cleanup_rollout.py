@@ -326,3 +326,101 @@ def test_batch_age_limit_stops_before_next_transaction():
     assert c.rt.refresh_evidence.await_count == 1
     assert c.rt.registry_remove.call_count == 1
     assert c.journal.data == {}
+
+
+def test_other_candidate_online_during_refresh_loses_old_decision():
+    c = run(setup())
+    c.rt.refresh_evidence.side_effect = [replace(SOURCE, online=SOURCE.online + (B,)), SOURCE]
+    report = manual(c)
+    assert report.removed == 1
+    assert {x.mac for x in c.exists} == {ROUTER, HARDWARE, B, C}
+    assert c.rt.preview["generalized_cleanup"]["candidates"] == 0
+    assert B not in c.rt.engine.snapshot()["offline_seconds"]
+    assert c.rt.refresh_evidence.await_count == 1
+    c.rt.refresh_evidence.side_effect = None
+    c.clock.return_value += 1
+    assert manual(c).removed == 0
+    assert c.rt.engine.snapshot()["offline_seconds"][B] == 0
+    c.clock.return_value += 11
+    assert manual(c).removed == 1
+
+
+def test_simulation_candidate_count_is_preserved():
+    c = run(setup(options=replace(OPTIONS, simulation=True)))
+    assert manual(c).candidates == 2
+    assert c.rt.preview["generalized_cleanup"]["candidates"] == 2
+    c.rt.registry_remove.assert_not_called()
+
+
+@pytest.mark.parametrize("generalized", [False, True])
+@pytest.mark.parametrize("rediscovery", [False, True])
+def test_partial_protection_read_allows_only_positive_rediscovery(generalized, rediscovery):
+    c = run(setup())
+    assert manual(c).removed == 2
+    opts = replace(OPTIONS, rule1=True, rediscovery_allowed=rediscovery)
+    after = run(setup(options=opts, generalized=generalized, store=c.store, journal=c.journal,
+                      clients=tuple(c.exists)))
+    after.poll.evidence.return_value = replace(SOURCE, online=SOURCE.online + (A,),
+                                             mesh=ProtectionRead())
+    run(after.rt.async_observe(after.poll))
+    assert after.rt.is_discovery_excluded(A) is not rediscovery
+    assert after.rt.is_discovery_excluded(B)
+    assert after.rt.diagnostics.cleaned_clients == 2
+    after.rt.registry_remove.assert_not_called()
+    if rediscovery:
+        assert after.store.data["suppressed"] == [B]
+
+
+def test_positive_only_partial_evidence_never_authorizes_removal():
+    source = replace(SOURCE, online=SOURCE.online + (A,), mesh=ProtectionRead())
+    evidence = rollout_evidence(source, REG, ENTRY, positive_only=True)
+    assert evidence.observation.reliable and not evidence.observation.protection_complete
+    assert not evidence.observation.known and not evidence.observation.offline and not evidence.observation.uncertain
+    assert not rollout_evidence(source, REG, ENTRY).observation.reliable
+
+
+@pytest.mark.parametrize("positive", [True, False])
+def test_startup_conflict_recovers_only_on_positive_protection(positive):
+    c = run(setup())
+    assert manual(c).removed == 2
+    # A protected client was recreated while its exclusion remained stored.
+    opts = replace(OPTIONS, rediscovery_allowed=False)
+    after = run(setup(options=opts, generalized=True, store=c.store, journal=c.journal,
+                      clients=tuple(c.exists) + (client(A),)))
+    assert after.rt.status == "exclusion_registry_review"
+    after.poll.evidence.return_value = replace(
+        SOURCE, reservations=ProtectionRead((A,)) if positive else EMPTY, mesh=ProtectionRead(),
+    )
+    run(after.rt.async_observe(after.poll))
+    assert after.rt.manual_cleanup_blocked is not positive
+    assert after.rt.is_discovery_excluded(A) is not positive
+    assert after.rt.is_discovery_excluded(B)
+    assert after.rt.diagnostics.cleaned_clients == 2
+    after.rt.registry_remove.assert_not_called()
+    if positive:
+        assert after.store.data["suppressed"] == [B]
+        assert after.rt.status == "waiting_for_poll"
+
+
+def test_reconciliation_storage_failure_remains_blocked():
+    c = run(setup())
+    assert manual(c).removed == 2
+    opts = replace(OPTIONS, rediscovery_allowed=False)
+    after = run(setup(options=opts, store=c.store, journal=c.journal,
+                      clients=tuple(c.exists) + (client(A),)))
+    assert after.rt.manual_cleanup_blocked
+    after.poll.evidence.return_value = replace(SOURCE, reservations=ProtectionRead((A,)), mesh=ProtectionRead())
+    after.rt.persistence.async_save = AsyncMock(side_effect=OSError("save failure"))
+    run(after.rt.async_observe(after.poll))
+    assert after.rt.status == "observation_or_storage_error"
+    assert after.rt.is_discovery_excluded(A)
+    assert after.rt.manual_cleanup_blocked
+    after.rt.registry_remove.assert_not_called()
+
+
+def test_invalid_observation_does_not_report_zero_eligible_candidates():
+    c = run(setup())
+    c.poll.evidence.return_value = replace(SOURCE, mesh=ProtectionRead())
+    report = manual(c)
+    assert report.candidates is None and report.removed == 0
+    assert "candidates" not in c.rt.preview["generalized_cleanup"]

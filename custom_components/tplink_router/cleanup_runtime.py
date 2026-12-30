@@ -199,18 +199,34 @@ class CleanupRuntime:
                 if result != "committed":
                     self._block("pending_removal_review")
                     return
-            if self._saved_exclusions[0]:
-                registry = self.read_registry()
-                if (registry.complete is not True or registry.entry_id != self.entry_id
-                        or any(self.engine.is_suppressed(client.mac) for client in registry.clients)
-                        or (self.exclusions_clear is not None
-                            and self.exclusions_clear(self._saved_exclusions[0]) is not True)):
-                    self._block("exclusion_registry_review")
-                    return
+            if self._saved_exclusions[0] and not self._registry_exclusions_clear(self.read_registry()):
+                self._block("exclusion_registry_review")
+                return
             self._discovery_ready = True
             self.status = "waiting_for_poll"
         except Exception:
             self._block("startup_evidence_error")
+
+    def _registry_exclusions_clear(self, registry):
+        return (registry.complete is True and registry.entry_id == self.entry_id
+                and not any(client.mac in self._saved_exclusions[0] for client in registry.clients)
+                and (self.exclusions_clear is None or self.exclusions_clear(self._saved_exclusions[0]) is True))
+
+    async def _recover_exclusion_conflict(self, poll):
+        """Reconcile only durable exclusions; never delete during recovery."""
+        generation = poll.continuity
+        try:
+            source = poll.evidence(qualified=True, qualified_protections=RAW_PROTECTIONS)
+            registry = self.read_registry()
+            if not await self._observe_committed_exclusions(source, registry):
+                return
+            if generation != poll.continuity or not self._registry_exclusions_clear(self.read_registry()):
+                return
+            self._blocked = False
+            self._discovery_ready = True
+            self.invalidate()
+        except Exception:
+            self._block("observation_or_storage_error")
 
     def _live_ready(self, poll):
         options = self.engine.options
@@ -241,16 +257,17 @@ class CleanupRuntime:
         return build_observation(source, registry, entry_id=self.entry_id)
 
     async def _observe_committed_exclusions(self, source, registry):
-        """Retain receipt-based exclusions when general execution is disabled."""
+        """Release exclusions on validated positive evidence, independently of deletion."""
         evidence = rollout_evidence(source, registry, self.entry_id, positive_only=True)
         if evidence.observation.reliable is not True:
-            return
+            return False
         self.engine.observe(evidence.observation, now=self.clock())
         exclusions = self._exclusions()
         if exclusions != self._saved_exclusions:
             await self.persistence.async_save(self.engine)
             self._saved_exclusions = exclusions
             self._last_save = self.clock()
+        return True
 
     def _plan_allowed(self, plan):
         return plan is not None
@@ -265,6 +282,11 @@ class CleanupRuntime:
             return await self._remove_candidate(poll, source, before, decision, observed_at)
 
         await run_removal_batch(result.decisions, attempt, can_continue, multiple=self.generalized)
+        if (self.generalized and self.preview is not None and result.status == "ok"
+                and not self.engine.options.simulation):
+            self.preview["generalized_cleanup"]["candidates"] = sum(
+                self.engine.is_current_live_candidate(decision) for decision in result.decisions
+            )
 
     async def _remove_candidate(self, poll, source, before, decision, observed_at):
         if not self._live_ready(poll):
@@ -299,7 +321,15 @@ class CleanupRuntime:
                 current = replace(fresh, online_coverage_qualified=self.qualification.online_coverage is True)
             except Exception:
                 return False
-            return current.status_reliable is True and still_valid()
+            if current.status_reliable is not True or not still_valid():
+                return False
+            evidence = self._build_evidence(current)
+            if evidence.observation.reliable is not True:
+                return False
+            # A different candidate can briefly reconnect during this transaction.
+            # Do not let its old decision survive until the next removal.
+            self.engine.note_online(evidence.observation.online)
+            return still_valid()
 
         mutation_started = False
 
@@ -384,6 +414,9 @@ class CleanupRuntime:
     async def _async_observe(self, poll):
         """Called exactly once per completed poll, not by entity listeners."""
         if self._blocked:
+            if (self.status == "exclusion_registry_review"
+                    and (self.persisted_discovery or self.qualification.discovery)):
+                await self._recover_exclusion_conflict(poll)
             return
         if self._generation != poll.continuity:
             self.invalidate()
@@ -443,6 +476,9 @@ class CleanupRuntime:
             now = self.clock()
             self._online_qualified = False
             result = self.engine.observe(evidence.observation, now=now)
+            if self.generalized and result.status != "ok" and self._saved_exclusions[0]:
+                # Incomplete protection reads must block deletions, not reliable positive rediscovery.
+                await self._observe_committed_exclusions(source, self.read_registry())
             self.status = result.status
             self.evaluation = result
             if self.generalized:

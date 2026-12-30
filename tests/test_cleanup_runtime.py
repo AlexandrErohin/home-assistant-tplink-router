@@ -16,7 +16,7 @@ def setup(*, enabled=True, suppressed=()):
     state = {"suppressed": list(suppressed), "cleaned": list(suppressed)}
     engine.snapshot.side_effect = lambda: {key: list(value) for key, value in state.items()}
     engine.is_suppressed.side_effect = lambda mac: mac in state["suppressed"]
-    engine.observe.return_value = SimpleNamespace(status="ok")
+    engine.observe.return_value = SimpleNamespace(status="ok", decisions=())
     persistence = Mock(async_save=AsyncMock())
     transaction = Mock(pending=AsyncMock(return_value=None))
     read_registry = Mock(return_value=SimpleNamespace(complete=True, entry_id="entry", clients=()))

@@ -231,6 +231,16 @@ class CleanupEngine:
         self._decisions = tuple(decisions)
         return Evaluation("ok", r2, self._decisions)
 
+    def note_online(self, online: Iterable[str]) -> None:
+        """Apply validated positive evidence without advancing other offline intervals.
+
+        Keep unaffected decision identities valid for the serialized batch.
+        """
+        macs = _macs(online)
+        for mac in macs:
+            self._elapsed.pop(mac, None)
+        self._decisions = tuple(item for item in self._decisions if item.mac not in macs)
+
     def is_current_live_candidate(self, decision: Decision) -> bool:
         return decision.live_candidate and any(item is decision for item in self._decisions)
 
