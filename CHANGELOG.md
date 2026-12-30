@@ -2,6 +2,10 @@
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Setup re-runs full client detection when the stored `client_class` is missing from the installed `tplinkrouterc6u` registry, then stores the newly detected class. Entries that still name a removed class such as `TplinkMR515Router` no longer fail lookup ([TP-Link-Archer-C6U#335](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/335)).
+
 ### Added
 
 - `tplink_router.get_sms` response-only action for retrieving a selected LTE router's SMS inbox, with optional unread-only filtering and router-scoped message IDs derived from sender, content, and received time. Inbox retrieval can recover messages received while Home Assistant was offline. EX / NX routers return every inbox page; MR routers still return only the first page, and `unread_only` filters that page ([#499](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/499))
