@@ -13,6 +13,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from .cleanup_entities import CleanupRunButton
 from .const import DOMAIN
 from .coordinator import TPLinkRouterCoordinator
 from .entity_ids import TPLinkStableObjectIdMixin
@@ -52,6 +53,8 @@ async def async_setup_entry(
 
     for description in BUTTON_TYPES:
         buttons.append(TPLinkRouterButtonEntity(coordinator, description))
+    if getattr(coordinator, "cleanup_runtime", None) is not None:
+        buttons.append(CleanupRunButton(coordinator))
     async_add_entities(buttons, False)
 
 

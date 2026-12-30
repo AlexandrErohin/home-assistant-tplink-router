@@ -28,7 +28,11 @@
           "support_dhcp_reservations": "Incluir sensor de reservas DHCP e serviços de adicionar/eliminar",
           "support_serving_cells": "Incluir sensores LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Limpar clientes offline com endereços MAC administrados localmente (apenas Home Assistant)",
+          "cleanup_observed_absence": "Permitir a limpeza com base na ausência observada (lista completa e referências dinâmicas não garantidas)",
+          "cleanup_simulation": "Modo de simulação",
+          "cleanup_offline_seconds": "Tempo offline em segundos (86400 = 24 horas)"
         }
       }
     }
@@ -57,7 +61,11 @@
           "support_dhcp_reservations": "Incluir sensor de reservas DHCP e serviços de adicionar/eliminar",
           "support_serving_cells": "Incluir sensores LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Limpar clientes offline com endereços MAC administrados localmente (apenas Home Assistant)",
+          "cleanup_observed_absence": "Permitir a limpeza com base na ausência observada (lista completa e referências dinâmicas não garantidas)",
+          "cleanup_simulation": "Modo de simulação",
+          "cleanup_offline_seconds": "Tempo offline em segundos (86400 = 24 horas)"
         }
       }
     }
@@ -426,6 +434,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Clientes limpos"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Clientes excluídos"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Clientes excluídos atualmente online"
       }
     },
     "binary_sensor": {
@@ -505,12 +522,33 @@
       },
       "vpn_device": {
         "name": "Encaminhamento VPN {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Permitir redescoberta de clientes removidos"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Limpeza automática de clientes"
       }
     },
     "button": {
       "reboot": {
         "name": "Reiniciar"
+      },
+      "cleanup_run": {
+        "name": "Limpar clientes"
       }
+    }
+  },
+  "common": {
+    "cleanup_feedback": {
+      "title": "TP-Link Router — Limpeza de clientes",
+      "simulation": "Simulação da remoção de {count} dispositivos. Nenhuma remoção real.",
+      "simulation_unknown": "Simulação de limpeza: não foi possível determinar o número de dispositivos elegíveis. Nenhuma remoção real.",
+      "removed": "{count} dispositivo(s) removido(s) do Home Assistant.",
+      "no_removal": "Nenhum dispositivo removido do Home Assistant.",
+      "incomplete": "Não foi possível concluir a limpeza. Consulte o diagnóstico. Estado: {status}.",
+      "observations": "Declarados online: {online}; inativos: {inactive}; MAC locais inativos: {local_inactive}.",
+      "indicative": "Simulação indicativa da remoção de {count} dispositivos. Outros {waiting} dispositivos ainda não excederam o prazo configurado. Pressupõe uma lista completa de clientes ligados e nenhuma proteção não detetada. Nenhuma remoção real."
     }
   }
 }

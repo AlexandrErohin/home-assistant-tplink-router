@@ -28,7 +28,11 @@
           "support_dhcp_reservations": "DHCP-reserveringssensor en toevoeg-/verwijderservices opnemen",
           "support_serving_cells": "LTE serving cells-sensoren opnemen",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Offline clients met lokaal beheerde MAC-adressen opruimen (alleen Home Assistant)",
+          "cleanup_observed_absence": "Opschonen toestaan op basis van waargenomen afwezigheid (volledigheid van lijst en dynamische verwijzingen niet gegarandeerd)",
+          "cleanup_simulation": "Simulatiemodus",
+          "cleanup_offline_seconds": "Offlineduur in seconden (86400 = 24 uur)"
         }
       }
     }
@@ -57,7 +61,11 @@
           "support_dhcp_reservations": "DHCP-reserveringssensor en toevoeg-/verwijderservices opnemen",
           "support_serving_cells": "LTE serving cells-sensoren opnemen",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Offline clients met lokaal beheerde MAC-adressen opruimen (alleen Home Assistant)",
+          "cleanup_observed_absence": "Opschonen toestaan op basis van waargenomen afwezigheid (volledigheid van lijst en dynamische verwijzingen niet gegarandeerd)",
+          "cleanup_simulation": "Simulatiemodus",
+          "cleanup_offline_seconds": "Offlineduur in seconden (86400 = 24 uur)"
         }
       }
     }
@@ -426,6 +434,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Opgeruimde clients"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Uitgesloten clients"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Uitgesloten clients die nu online zijn"
       }
     },
     "binary_sensor": {
@@ -505,12 +522,33 @@
       },
       "vpn_device": {
         "name": "VPN-routering {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Herontdekking van verwijderde clients toestaan"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Automatisch clients opruimen"
       }
     },
     "button": {
       "reboot": {
         "name": "Herstarten"
+      },
+      "cleanup_run": {
+        "name": "Clients opruimen"
       }
+    }
+  },
+  "common": {
+    "cleanup_feedback": {
+      "title": "TP-Link Router — Clients opruimen",
+      "simulation": "Simulatie van verwijdering van {count} apparaten. Geen daadwerkelijke verwijdering.",
+      "simulation_unknown": "Opruimsimulatie: het aantal geschikte apparaten kon niet worden vastgesteld. Geen daadwerkelijke verwijdering.",
+      "removed": "{count} apparaat/apparaten verwijderd uit Home Assistant.",
+      "no_removal": "Geen apparaat verwijderd uit Home Assistant.",
+      "incomplete": "Opruimen kon niet worden voltooid. Bekijk de diagnostiek. Status: {status}.",
+      "observations": "Gemeld online: {online}; inactief: {inactive}; inactieve lokale MAC-adressen: {local_inactive}.",
+      "indicative": "Indicatieve simulatie van verwijdering van {count} apparaten. Nog {waiting} apparaten hebben de ingestelde termijn niet overschreden. Uitgaande van een volledige lijst online clients en geen ongedetecteerde beveiligingen. Geen daadwerkelijke verwijdering."
     }
   }
 }

@@ -28,7 +28,11 @@
           "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
           "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
           "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
-          "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat."
+          "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat.",
+          "cleanup_rule1": "Garbitu tokian administratutako MAC helbideak dituzten konexiorik gabeko bezeroak (Home Assistant-en soilik)",
+          "cleanup_observed_absence": "Baimendu garbiketa behatutako absentziaren arabera (zerrendaren osotasuna eta erreferentzia dinamikoak ez daude bermatuta)",
+          "cleanup_simulation": "Simulazio modua",
+          "cleanup_offline_seconds": "Konexiorik gabeko denbora segundotan (86400 = 24 ordu)"
         }
       }
     }
@@ -57,7 +61,11 @@
           "support_dhcp_reservations": "Gehitu DHCP erreserben sentsorea eta gehitzeko/ezabatzeko zerbitzuak",
           "support_serving_cells": "Gehitu LTE zerbitzu-zelulen sentsoreak",
           "support_wifi_passwords": "Irakurri Wi-Fi sareen izenak eta pasahitzak (nagusia, gonbidatuena, IoT) ~5 minuturo",
-          "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat."
+          "tracker_allowlist": "Sortu bezero-gailuak MAC helbide hauetarako soilik (komaz edo zuriunez bereizita). Utzi hutsik bezero guztiei jarraitzeko. Telefono batek MAC egonkor bat erabili behar du sare honetan, ez helbide pribatu edo ausazko bat.",
+          "cleanup_rule1": "Garbitu tokian administratutako MAC helbideak dituzten konexiorik gabeko bezeroak (Home Assistant-en soilik)",
+          "cleanup_observed_absence": "Baimendu garbiketa behatutako absentziaren arabera (zerrendaren osotasuna eta erreferentzia dinamikoak ez daude bermatuta)",
+          "cleanup_simulation": "Simulazio modua",
+          "cleanup_offline_seconds": "Konexiorik gabeko denbora segundotan (86400 = 24 ordu)"
         }
       }
     }
@@ -426,6 +434,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Garbitutako bezeroak"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Baztertutako bezeroak"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Une honetan konektatuta dauden bezero baztertuak"
       }
     },
     "binary_sensor": {
@@ -505,12 +522,33 @@
       },
       "vpn_device": {
         "name": "VPN bideratzea {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Ezabatutako bezeroak berriz aurkitzea baimendu"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Bezeroen garbiketa automatikoa"
       }
     },
     "button": {
       "reboot": {
         "name": "Berrabiarazi"
+      },
+      "cleanup_run": {
+        "name": "Garbitu bezeroak"
       }
+    }
+  },
+  "common": {
+    "cleanup_feedback": {
+      "title": "TP-Link Router — Bezeroen garbiketa",
+      "simulation": "{count} gailu ezabatzearen simulazioa. Ez da benetako ezabaketarik egin.",
+      "simulation_unknown": "Garbiketa-simulazioa: ezin izan da gailu hautagarrien kopurua zehaztu. Ez da benetako ezabaketarik egin.",
+      "removed": "{count} gailu ezabatu dira Home Assistant-etik.",
+      "no_removal": "Ez da gailurik ezabatu Home Assistant-etik.",
+      "incomplete": "Ezin izan da garbiketa osatu. Begiratu diagnostikoak. Egoera: {status}.",
+      "observations": "Konektatuta jakinarazitakoak: {online}; inaktiboak: {inactive}; MAC lokal inaktiboak: {local_inactive}.",
+      "indicative": "{count} gailu ezabatzearen simulazio orientagarria. Beste {waiting} gailuk ez dute konfiguratutako epea gainditu. Konektatutako bezeroen zerrenda osoa eta detektatu gabeko babesik ez dagoela suposatuta. Ez da benetako ezabaketarik egin."
     }
   }
 }
