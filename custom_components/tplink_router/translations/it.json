@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — Pulizia dei client",
-      "simulation": "Simulazione della rimozione di {count} dispositivi. Nessuna rimozione effettiva.",
-      "simulation_unknown": "Simulazione della pulizia: impossibile determinare il numero di dispositivi idonei. Nessuna rimozione effettiva.",
-      "removed": "{count} dispositivo/i rimosso/i da Home Assistant.",
-      "no_removal": "Nessun dispositivo rimosso da Home Assistant.",
-      "incomplete": "Impossibile completare la pulizia. Consultare la diagnostica. Stato: {status}.",
-      "observations": "Segnalati online: {online}; inattivi: {inactive}; MAC locali inattivi: {local_inactive}.",
-      "indicative": "Simulazione indicativa della rimozione di {count} dispositivi. Altri {waiting} dispositivi non hanno ancora superato il tempo configurato. Si presume che l’elenco dei client online sia completo e che non vi siano protezioni non rilevate. Nessuna rimozione effettiva."
-    }
+    "cleanup_feedback_title": "TP-Link Router — Pulizia dei client",
+    "cleanup_feedback_simulation": "Simulazione della rimozione di {count} dispositivi. Nessuna rimozione effettiva.",
+    "cleanup_feedback_simulation_unknown": "Simulazione della pulizia: impossibile determinare il numero di dispositivi idonei. Nessuna rimozione effettiva.",
+    "cleanup_feedback_removed": "{count} dispositivo/i rimosso/i da Home Assistant.",
+    "cleanup_feedback_no_removal": "Nessun dispositivo rimosso da Home Assistant.",
+    "cleanup_feedback_incomplete": "Impossibile completare la pulizia. Consultare la diagnostica. Stato: {status}.",
+    "cleanup_feedback_observations": "Segnalati online: {online}; inattivi: {inactive}; MAC locali inattivi: {local_inactive}.",
+    "cleanup_feedback_indicative": "Simulazione indicativa della rimozione di {count} dispositivi. Altri {waiting} dispositivi non hanno ancora superato il tempo configurato. Si presume che l’elenco dei client online sia completo e che non vi siano protezioni non rilevate. Nessuna rimozione effettiva."
   }
 }

@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — Čištění klientů",
-      "simulation": "Simulace odstranění {count} zařízení. Žádné skutečné odstranění.",
-      "simulation_unknown": "Simulace čištění: počet vhodných zařízení nelze určit. Žádné skutečné odstranění.",
-      "removed": "Z Home Assistantu odstraněno {count} zařízení.",
-      "no_removal": "Z Home Assistantu nebylo odstraněno žádné zařízení.",
-      "incomplete": "Čištění nebylo dokončeno. Zkontrolujte diagnostiku. Stav: {status}.",
-      "observations": "Hlášeno online: {online}; neaktivní: {inactive}; neaktivní lokální MAC: {local_inactive}.",
-      "indicative": "Orientační simulace odstranění {count} zařízení. Dalších {waiting} zařízení zatím nepřekročilo nastavenou dobu. Za předpokladu úplného seznamu připojených klientů a absence nezjištěných ochran. Žádné skutečné odstranění."
-    }
+    "cleanup_feedback_title": "TP-Link Router — Čištění klientů",
+    "cleanup_feedback_simulation": "Simulace odstranění {count} zařízení. Žádné skutečné odstranění.",
+    "cleanup_feedback_simulation_unknown": "Simulace čištění: počet vhodných zařízení nelze určit. Žádné skutečné odstranění.",
+    "cleanup_feedback_removed": "Z Home Assistantu odstraněno {count} zařízení.",
+    "cleanup_feedback_no_removal": "Z Home Assistantu nebylo odstraněno žádné zařízení.",
+    "cleanup_feedback_incomplete": "Čištění nebylo dokončeno. Zkontrolujte diagnostiku. Stav: {status}.",
+    "cleanup_feedback_observations": "Hlášeno online: {online}; neaktivní: {inactive}; neaktivní lokální MAC: {local_inactive}.",
+    "cleanup_feedback_indicative": "Orientační simulace odstranění {count} zařízení. Dalších {waiting} zařízení zatím nepřekročilo nastavenou dobu. Za předpokladu úplného seznamu připojených klientů a absence nezjištěných ochran. Žádné skutečné odstranění."
   }
 }

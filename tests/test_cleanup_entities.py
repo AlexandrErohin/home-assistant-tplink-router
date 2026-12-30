@@ -73,4 +73,6 @@ def test_cleanup_labels_in_every_locale():
         assert data["entity"]["switch"]["cleanup_rediscovery_allowed"]["name"]
         assert data["entity"]["button"]["cleanup_run"]["name"]
         assert data["entity"]["switch"]["cleanup_automatic_enabled"]["name"]
-        assert "{count}" in data["common"]["cleanup_feedback"]["simulation"]
+        assert "{count}" in data["common"]["cleanup_feedback_simulation"]
+        assert "{status}" in data["common"]["cleanup_feedback_incomplete"]
+        assert "{waiting}" in data["common"]["cleanup_feedback_indicative"]

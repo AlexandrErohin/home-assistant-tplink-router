@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — Limpeza de clientes",
-      "simulation": "Simulação da remoção de {count} dispositivos. Nenhuma remoção real.",
-      "simulation_unknown": "Simulação de limpeza: não foi possível determinar o número de dispositivos elegíveis. Nenhuma remoção real.",
-      "removed": "{count} dispositivo(s) removido(s) do Home Assistant.",
-      "no_removal": "Nenhum dispositivo removido do Home Assistant.",
-      "incomplete": "Não foi possível concluir a limpeza. Consulte o diagnóstico. Estado: {status}.",
-      "observations": "Declarados online: {online}; inativos: {inactive}; MAC locais inativos: {local_inactive}.",
-      "indicative": "Simulação indicativa da remoção de {count} dispositivos. Outros {waiting} dispositivos ainda não excederam o prazo configurado. Pressupõe uma lista completa de clientes ligados e nenhuma proteção não detetada. Nenhuma remoção real."
-    }
+    "cleanup_feedback_title": "TP-Link Router — Limpeza de clientes",
+    "cleanup_feedback_simulation": "Simulação da remoção de {count} dispositivos. Nenhuma remoção real.",
+    "cleanup_feedback_simulation_unknown": "Simulação de limpeza: não foi possível determinar o número de dispositivos elegíveis. Nenhuma remoção real.",
+    "cleanup_feedback_removed": "{count} dispositivo(s) removido(s) do Home Assistant.",
+    "cleanup_feedback_no_removal": "Nenhum dispositivo removido do Home Assistant.",
+    "cleanup_feedback_incomplete": "Não foi possível concluir a limpeza. Consulte o diagnóstico. Estado: {status}.",
+    "cleanup_feedback_observations": "Declarados online: {online}; inativos: {inactive}; MAC locais inativos: {local_inactive}.",
+    "cleanup_feedback_indicative": "Simulação indicativa da remoção de {count} dispositivos. Outros {waiting} dispositivos ainda não excederam o prazo configurado. Pressupõe uma lista completa de clientes ligados e nenhuma proteção não detetada. Nenhuma remoção real."
   }
 }

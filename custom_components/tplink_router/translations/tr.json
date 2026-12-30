@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — İstemci temizliği",
-      "simulation": "{count} cihazın kaldırılması simüle edildi. Gerçek kaldırma yapılmadı.",
-      "simulation_unknown": "Temizlik simülasyonu: uygun cihaz sayısı belirlenemedi. Gerçek kaldırma yapılmadı.",
-      "removed": "Home Assistant'tan {count} cihaz kaldırıldı.",
-      "no_removal": "Home Assistant'tan hiçbir cihaz kaldırılmadı.",
-      "incomplete": "Temizlik tamamlanamadı. Tanılama bilgilerini inceleyin. Durum: {status}.",
-      "observations": "Çevrimiçi bildirilen: {online}; etkin olmayan: {inactive}; etkin olmayan yerel MAC: {local_inactive}.",
-      "indicative": "{count} cihazın kaldırılması için tahmini simülasyon. Diğer {waiting} cihaz henüz yapılandırılmış süreyi aşmadı. Çevrimiçi istemci listesinin eksiksiz olduğu ve tespit edilmemiş koruma bulunmadığı varsayılmıştır. Gerçek kaldırma yapılmadı."
-    }
+    "cleanup_feedback_title": "TP-Link Router — İstemci temizliği",
+    "cleanup_feedback_simulation": "{count} cihazın kaldırılması simüle edildi. Gerçek kaldırma yapılmadı.",
+    "cleanup_feedback_simulation_unknown": "Temizlik simülasyonu: uygun cihaz sayısı belirlenemedi. Gerçek kaldırma yapılmadı.",
+    "cleanup_feedback_removed": "Home Assistant'tan {count} cihaz kaldırıldı.",
+    "cleanup_feedback_no_removal": "Home Assistant'tan hiçbir cihaz kaldırılmadı.",
+    "cleanup_feedback_incomplete": "Temizlik tamamlanamadı. Tanılama bilgilerini inceleyin. Durum: {status}.",
+    "cleanup_feedback_observations": "Çevrimiçi bildirilen: {online}; etkin olmayan: {inactive}; etkin olmayan yerel MAC: {local_inactive}.",
+    "cleanup_feedback_indicative": "{count} cihazın kaldırılması için tahmini simülasyon. Diğer {waiting} cihaz henüz yapılandırılmış süreyi aşmadı. Çevrimiçi istemci listesinin eksiksiz olduğu ve tespit edilmemiş koruma bulunmadığı varsayılmıştır. Gerçek kaldırma yapılmadı."
   }
 }

@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — Limpieza de clientes",
-      "simulation": "Simulación de la eliminación de {count} dispositivos. No se ha eliminado ninguno realmente.",
-      "simulation_unknown": "Simulación de limpieza: no se pudo determinar el número de dispositivos aptos. No se ha eliminado ninguno realmente.",
-      "removed": "{count} dispositivo(s) eliminado(s) de Home Assistant.",
-      "no_removal": "No se ha eliminado ningún dispositivo de Home Assistant.",
-      "incomplete": "No se pudo completar la limpieza. Revise el diagnóstico. Estado: {status}.",
-      "observations": "Declarados conectados: {online}; inactivos: {inactive}; MAC locales inactivas: {local_inactive}.",
-      "indicative": "Simulación orientativa de la eliminación de {count} dispositivos. Otros {waiting} dispositivos aún no han superado el plazo configurado. Se presupone una lista completa de clientes conectados y ninguna protección sin detectar. No se ha eliminado ninguno realmente."
-    }
+    "cleanup_feedback_title": "TP-Link Router — Limpieza de clientes",
+    "cleanup_feedback_simulation": "Simulación de la eliminación de {count} dispositivos. No se ha eliminado ninguno realmente.",
+    "cleanup_feedback_simulation_unknown": "Simulación de limpieza: no se pudo determinar el número de dispositivos aptos. No se ha eliminado ninguno realmente.",
+    "cleanup_feedback_removed": "{count} dispositivo(s) eliminado(s) de Home Assistant.",
+    "cleanup_feedback_no_removal": "No se ha eliminado ningún dispositivo de Home Assistant.",
+    "cleanup_feedback_incomplete": "No se pudo completar la limpieza. Revise el diagnóstico. Estado: {status}.",
+    "cleanup_feedback_observations": "Declarados conectados: {online}; inactivos: {inactive}; MAC locales inactivas: {local_inactive}.",
+    "cleanup_feedback_indicative": "Simulación orientativa de la eliminación de {count} dispositivos. Otros {waiting} dispositivos aún no han superado el plazo configurado. Se presupone una lista completa de clientes conectados y ninguna protección sin detectar. No se ha eliminado ninguno realmente."
   }
 }

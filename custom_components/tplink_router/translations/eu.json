@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — Bezeroen garbiketa",
-      "simulation": "{count} gailu ezabatzearen simulazioa. Ez da benetako ezabaketarik egin.",
-      "simulation_unknown": "Garbiketa-simulazioa: ezin izan da gailu hautagarrien kopurua zehaztu. Ez da benetako ezabaketarik egin.",
-      "removed": "{count} gailu ezabatu dira Home Assistant-etik.",
-      "no_removal": "Ez da gailurik ezabatu Home Assistant-etik.",
-      "incomplete": "Ezin izan da garbiketa osatu. Begiratu diagnostikoak. Egoera: {status}.",
-      "observations": "Konektatuta jakinarazitakoak: {online}; inaktiboak: {inactive}; MAC lokal inaktiboak: {local_inactive}.",
-      "indicative": "{count} gailu ezabatzearen simulazio orientagarria. Beste {waiting} gailuk ez dute konfiguratutako epea gainditu. Konektatutako bezeroen zerrenda osoa eta detektatu gabeko babesik ez dagoela suposatuta. Ez da benetako ezabaketarik egin."
-    }
+    "cleanup_feedback_title": "TP-Link Router — Bezeroen garbiketa",
+    "cleanup_feedback_simulation": "{count} gailu ezabatzearen simulazioa. Ez da benetako ezabaketarik egin.",
+    "cleanup_feedback_simulation_unknown": "Garbiketa-simulazioa: ezin izan da gailu hautagarrien kopurua zehaztu. Ez da benetako ezabaketarik egin.",
+    "cleanup_feedback_removed": "{count} gailu ezabatu dira Home Assistant-etik.",
+    "cleanup_feedback_no_removal": "Ez da gailurik ezabatu Home Assistant-etik.",
+    "cleanup_feedback_incomplete": "Ezin izan da garbiketa osatu. Begiratu diagnostikoak. Egoera: {status}.",
+    "cleanup_feedback_observations": "Konektatuta jakinarazitakoak: {online}; inaktiboak: {inactive}; MAC lokal inaktiboak: {local_inactive}.",
+    "cleanup_feedback_indicative": "{count} gailu ezabatzearen simulazio orientagarria. Beste {waiting} gailuk ez dute konfiguratutako epea gainditu. Konektatutako bezeroen zerrenda osoa eta detektatu gabeko babesik ez dagoela suposatuta. Ez da benetako ezabaketarik egin."
   }
 }

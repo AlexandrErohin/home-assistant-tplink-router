@@ -778,7 +778,8 @@ async def create_cleanup_notifier(hass, entry_id, logger):
     except Exception:
         logger.warning("TP-Link cleanup notification translations unavailable")
         translations = {}
-    prefix = "component.tplink_router.common.cleanup_feedback."
+    # hassfest allows only string values under translations "common".
+    prefix = "component.tplink_router.common.cleanup_feedback_"
     messages = {key: translations[prefix + key] for key in DEFAULT_MESSAGES if prefix + key in translations}
 
     def notify(report):

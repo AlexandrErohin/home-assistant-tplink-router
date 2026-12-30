@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — Nettoyage des clients",
-      "simulation": "Simulation de la suppression de {count} appareil(s). Aucune suppression réelle.",
-      "simulation_unknown": "Simulation du nettoyage : le nombre d’appareils éligibles n’a pas pu être déterminé. Aucune suppression réelle.",
-      "removed": "{count} appareil(s) supprimé(s) de Home Assistant.",
-      "no_removal": "Aucun appareil supprimé de Home Assistant.",
-      "incomplete": "Le nettoyage n’a pas pu être mené à terme. Consultez les diagnostics. État : {status}.",
-      "observations": "Clients déclarés connectés : {online} ; clients déclarés inactifs : {inactive} ; MAC locales inactives : {local_inactive}.",
-      "indicative": "Simulation indicative de la suppression de {count} appareil(s). {waiting} autre(s) appareil(s) n’ont pas encore dépassé le délai configuré. Sous réserve d’une liste de clients connectés complète et de l’absence de protections non détectées. Aucune suppression réelle."
-    }
+    "cleanup_feedback_title": "TP-Link Router — Nettoyage des clients",
+    "cleanup_feedback_simulation": "Simulation de la suppression de {count} appareil(s). Aucune suppression réelle.",
+    "cleanup_feedback_simulation_unknown": "Simulation du nettoyage : le nombre d’appareils éligibles n’a pas pu être déterminé. Aucune suppression réelle.",
+    "cleanup_feedback_removed": "{count} appareil(s) supprimé(s) de Home Assistant.",
+    "cleanup_feedback_no_removal": "Aucun appareil supprimé de Home Assistant.",
+    "cleanup_feedback_incomplete": "Le nettoyage n’a pas pu être mené à terme. Consultez les diagnostics. État : {status}.",
+    "cleanup_feedback_observations": "Clients déclarés connectés : {online} ; clients déclarés inactifs : {inactive} ; MAC locales inactives : {local_inactive}.",
+    "cleanup_feedback_indicative": "Simulation indicative de la suppression de {count} appareil(s). {waiting} autre(s) appareil(s) n’ont pas encore dépassé le délai configuré. Sous réserve d’une liste de clients connectés complète et de l’absence de protections non détectées. Aucune suppression réelle."
   }
 }

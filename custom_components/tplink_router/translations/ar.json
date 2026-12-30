@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — تنظيف العملاء",
-      "simulation": "محاكاة إزالة {count} جهاز. لم يتم حذف أي جهاز فعليًا.",
-      "simulation_unknown": "محاكاة التنظيف: تعذر تحديد عدد الأجهزة المؤهلة. لم يتم حذف أي جهاز فعليًا.",
-      "removed": "تمت إزالة {count} جهاز من Home Assistant.",
-      "no_removal": "لم تتم إزالة أي جهاز من Home Assistant.",
-      "incomplete": "تعذر إكمال التنظيف. راجع التشخيصات. الحالة: {status}.",
-      "observations": "المتصلون المبلغ عنهم: {online}؛ غير النشطين: {inactive}؛ عناوين MAC المحلية غير النشطة: {local_inactive}.",
-      "indicative": "محاكاة تقديرية لإزالة {count} جهاز. لم تتجاوز {waiting} أجهزة أخرى المهلة المحددة. بافتراض اكتمال قائمة الأجهزة المتصلة وعدم وجود وسائل حماية غير مكتشفة. لم يتم حذف أي جهاز فعليًا."
-    }
+    "cleanup_feedback_title": "TP-Link Router — تنظيف العملاء",
+    "cleanup_feedback_simulation": "محاكاة إزالة {count} جهاز. لم يتم حذف أي جهاز فعليًا.",
+    "cleanup_feedback_simulation_unknown": "محاكاة التنظيف: تعذر تحديد عدد الأجهزة المؤهلة. لم يتم حذف أي جهاز فعليًا.",
+    "cleanup_feedback_removed": "تمت إزالة {count} جهاز من Home Assistant.",
+    "cleanup_feedback_no_removal": "لم تتم إزالة أي جهاز من Home Assistant.",
+    "cleanup_feedback_incomplete": "تعذر إكمال التنظيف. راجع التشخيصات. الحالة: {status}.",
+    "cleanup_feedback_observations": "المتصلون المبلغ عنهم: {online}؛ غير النشطين: {inactive}؛ عناوين MAC المحلية غير النشطة: {local_inactive}.",
+    "cleanup_feedback_indicative": "محاكاة تقديرية لإزالة {count} جهاز. لم تتجاوز {waiting} أجهزة أخرى المهلة المحددة. بافتراض اكتمال قائمة الأجهزة المتصلة وعدم وجود وسائل حماية غير مكتشفة. لم يتم حذف أي جهاز فعليًا."
   }
 }

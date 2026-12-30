@@ -70,6 +70,13 @@ class PlainClient:
 def _entry():
     entry = Mock()
     entry.entry_id = "entry-1"
+    entry.options = {}
+    entry.pref_disable_polling = False
+    entry.pref_disable_new_entities = False
+    entry.title = "Archer C6"
+    entry.unique_id = None
+    entry.version = 1
+    entry.minor_version = 1
     entry.data = {
         "host": "192.168.0.1",
         "password": "pass",

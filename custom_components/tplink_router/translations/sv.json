@@ -540,15 +540,13 @@
     }
   },
   "common": {
-    "cleanup_feedback": {
-      "title": "TP-Link Router — Rensning av klienter",
-      "simulation": "Simulering av borttagning av {count} enheter. Ingen faktisk borttagning.",
-      "simulation_unknown": "Simulering av rensning: antalet lämpliga enheter kunde inte fastställas. Ingen faktisk borttagning.",
-      "removed": "{count} enheter togs bort från Home Assistant.",
-      "no_removal": "Ingen enhet togs bort från Home Assistant.",
-      "incomplete": "Rensningen kunde inte slutföras. Kontrollera diagnostiken. Status: {status}.",
-      "observations": "Rapporterade online: {online}; inaktiva: {inactive}; inaktiva lokala MAC-adresser: {local_inactive}.",
-      "indicative": "Indikativ simulering av borttagning av {count} enheter. Ytterligare {waiting} enheter har ännu inte passerat den inställda tidsgränsen. Förutsätter en komplett lista över anslutna klienter och inga oupptäckta skydd. Ingen faktisk borttagning."
-    }
+    "cleanup_feedback_title": "TP-Link Router — Rensning av klienter",
+    "cleanup_feedback_simulation": "Simulering av borttagning av {count} enheter. Ingen faktisk borttagning.",
+    "cleanup_feedback_simulation_unknown": "Simulering av rensning: antalet lämpliga enheter kunde inte fastställas. Ingen faktisk borttagning.",
+    "cleanup_feedback_removed": "{count} enheter togs bort från Home Assistant.",
+    "cleanup_feedback_no_removal": "Ingen enhet togs bort från Home Assistant.",
+    "cleanup_feedback_incomplete": "Rensningen kunde inte slutföras. Kontrollera diagnostiken. Status: {status}.",
+    "cleanup_feedback_observations": "Rapporterade online: {online}; inaktiva: {inactive}; inaktiva lokala MAC-adresser: {local_inactive}.",
+    "cleanup_feedback_indicative": "Indikativ simulering av borttagning av {count} enheter. Ytterligare {waiting} enheter har ännu inte passerat den inställda tidsgränsen. Förutsätter en komplett lista över anslutna klienter och inga oupptäckta skydd. Ingen faktisk borttagning."
   }
 }
