@@ -471,7 +471,7 @@ If login still fails after that, the library may not support this firmware yet â
 - Archer AXE75 V1
 - Archer BE220 v1.0
 - Archer BE230 (v1.0, v2.0)
-- Archer BE3600 (v1.0, v1.2, v1.6)
+- Archer BE3600 (v1.0, v1.2, v1.6, v2.0)
 - Archer BE400 v1.0
 - Archer BE450 v1.0
 - Archer BE550 (v1.0, V2)

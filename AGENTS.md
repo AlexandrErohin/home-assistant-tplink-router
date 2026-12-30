@@ -40,7 +40,7 @@ Platforms: `device_tracker`, `sensor`, `binary_sensor`, `switch`, `button`. `sup
 
 **Optional payloads.** `None` means unsupported: stop polling. A list, including `[]`, means keep asking each poll. A transient fetch failure should return `[]` (or keep the last successful reading), not `None`.
 
-**Feature flags live on `ConfigEntry.data`.** OptionsFlow writes them with `async_update_entry(data=user_input)`. Read with `entry.data.get(...)`. `CONF_CLIENT_CLASS` is sticky: setup uses `get_client_by_class` when it is set. Options Configure re-detects the client and stores a new class only after a successful `get_status`.
+**Feature flags live on `ConfigEntry.data`.** OptionsFlow writes them with `async_update_entry(data=user_input)`. Read with `entry.data.get(...)`. `CONF_CLIENT_CLASS` is sticky when the stored name is still in `TplinkRouterProvider.get_clients()`: setup then uses `get_client_by_class`. A missing or unknown stored name re-runs full `get_client()` and stores the detected class. Options Configure re-detects the client and stores a new class only after a successful `get_status`.
 
 **Config schemas must serialize.** Use known validators such as `cv.string`. Do not put a Python callable, or `vol.All(cv.string, custom_fn)`, in a config/options schema: Home Assistant serializes the form with `probatio.to_field_list` and raises `ValueError: unable to serialize schema`. Parse `tracker_allowlist` after submit. Keep `hacs.json` minimum HA in mind and drop older-HA shims when that minimum already requires the new API.
 

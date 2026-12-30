@@ -396,7 +396,11 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         return TplinkRouterProvider.get_clients()[client_class]
 
     @staticmethod
-    def request(router: AbstractRouter, callback: Callable, logout_failed: Callable | None = None):
+    def has_client_class(client_class: str) -> bool:
+        return client_class in TplinkRouterProvider.get_clients()
+
+    @staticmethod
+    def request(router: AbstractRouter, callback: Callable):
         router.authorize()
         try:
             return callback()

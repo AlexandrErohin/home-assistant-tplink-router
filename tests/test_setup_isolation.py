@@ -39,7 +39,7 @@ def _entry(**overrides):
         "password": "pass",
         "username": "admin",
         "verify_ssl": False,
-        "client_class": "MockRouter",
+        "client_class": "TPLinkSG108EClient",
         "scan_interval": 60,
         "support_tracker": True,
         "support_vpn": True,
@@ -135,6 +135,74 @@ def test_async_setup_entry_retries_when_client_init_fails():
     ):
         with pytest.raises(ConfigEntryNotReady, match="TPLink Router setup failed for"):
             asyncio.run(async_setup_entry(hass, entry))
+
+
+def _setup_success_patches(get_client=None, get_client_by_class=None):
+    patches = [
+        patch(
+            "custom_components.tplink_router.collect_mesh_nodes", return_value=None
+        ),
+        patch("custom_components.tplink_router.register_services"),
+        patch("custom_components.tplink_router._async_add_listeners"),
+        patch(
+            "homeassistant.helpers.update_coordinator.DataUpdateCoordinator.__init__",
+            return_value=None,
+        ),
+        patch("custom_components.tplink_router.device_registry.async_get", return_value=Mock()),
+    ]
+    if get_client is not None:
+        patches.append(patch.object(TPLinkRouterCoordinator, "get_client", get_client))
+    if get_client_by_class is not None:
+        patches.append(
+            patch.object(TPLinkRouterCoordinator, "get_client_by_class", get_client_by_class)
+        )
+    return patches
+
+
+def test_async_setup_entry_redetects_unknown_client_class():
+    """A stored class that left the library registry re-runs full detection."""
+    hass = FakeHass()
+    entry = _entry(client_class="TplinkRemovedRouter")
+    client = _sg108e_client(led_status=Mock(return_value=True))
+    get_client = AsyncMock(return_value=client)
+    get_client_by_class = Mock()
+
+    patches = _setup_success_patches(get_client=get_client, get_client_by_class=get_client_by_class)
+    for item in patches:
+        item.start()
+    try:
+        assert asyncio.run(async_setup_entry(hass, entry)) is True
+    finally:
+        for item in patches:
+            item.stop()
+
+    get_client.assert_awaited_once()
+    get_client_by_class.assert_not_called()
+    hass.config_entries.async_update_entry.assert_called_once()
+    updated = hass.config_entries.async_update_entry.call_args.kwargs["data"]
+    assert updated["client_class"] == "TPLinkSG108EClient"
+
+
+def test_async_setup_entry_keeps_registered_client_class():
+    """A stored class that is still registered does not re-run detection."""
+    hass = FakeHass()
+    entry = _entry(client_class="TPLinkSG108EClient")
+    client = _sg108e_client(led_status=Mock(return_value=True))
+    get_client = AsyncMock()
+    get_client_by_class = Mock(return_value=Mock(return_value=client))
+
+    patches = _setup_success_patches(get_client=get_client, get_client_by_class=get_client_by_class)
+    for item in patches:
+        item.start()
+    try:
+        assert asyncio.run(async_setup_entry(hass, entry)) is True
+    finally:
+        for item in patches:
+            item.stop()
+
+    get_client.assert_not_called()
+    get_client_by_class.assert_called_once_with("TPLinkSG108EClient")
+    hass.config_entries.async_update_entry.assert_not_called()
 
 
 def test_async_setup_entry_reads_sg108e_led_successfully():

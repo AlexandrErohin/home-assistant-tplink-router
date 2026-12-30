@@ -2,6 +2,10 @@
 
 ## [UNRELEASED]
 
+### Fixed
+
+- Setup re-runs full client detection when the stored `client_class` is missing from the installed `tplinkrouterc6u` registry, then stores the newly detected class. Entries that still name a removed class such as `TplinkMR515Router` no longer fail lookup ([TP-Link-Archer-C6U#335](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/335)).
+
 ### Added
 
 - Optional cleanup of obsolete locally administered client MAC addresses from Home Assistant, with configurable offline delay, simulation, manual/automatic batch execution, persistent exclusions, controlled rediscovery and diagnostic entities. Real deletion requires explicit observed-absence opt-in and fresh router/registry checks. See [Automatic client cleanup](README.md#automatic-client-cleanup) ([#501](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/501)).

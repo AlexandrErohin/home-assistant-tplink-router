@@ -140,7 +140,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     try:
         client_class = entry.data.get(CONF_CLIENT_CLASS)
-        if not client_class:
+        # A stored name that left the library registry cannot be constructed.
+        if not client_class or not TPLinkRouterCoordinator.has_client_class(client_class):
             client = await TPLinkRouterCoordinator.get_client(
                 hass=hass,
                 host=host,
