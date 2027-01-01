@@ -7,6 +7,12 @@ from homeassistant.helpers.entity import UNDEFINED
 
 from custom_components.tplink_router.binary_sensor import TPLinkRouterPortConnectivitySensor
 from custom_components.tplink_router.button import BUTTON_TYPES
+from custom_components.tplink_router.cleanup_entities import (
+    AUTOMATIC_CLEANUP_DESCRIPTION,
+    CLEANUP_BUTTON_DESCRIPTION,
+    CLEANUP_SENSOR_DESCRIPTIONS,
+    REDISCOVERY_DESCRIPTION,
+)
 from custom_components.tplink_router.const import DOMAIN
 from custom_components.tplink_router.entity_ids import (
     STABLE_ENTITY_OBJECT_IDS,
@@ -58,6 +64,16 @@ def test_every_description_has_translation_key_matching_key_and_no_name():
         assert desc.translation_key in STABLE_ENTITY_OBJECT_IDS
 
     for description in BUTTON_TYPES:
+        assert description.translation_key == description.key
+        assert description.name is UNDEFINED
+        assert description.translation_key in STABLE_ENTITY_OBJECT_IDS
+
+    for description in (
+        *CLEANUP_SENSOR_DESCRIPTIONS,
+        CLEANUP_BUTTON_DESCRIPTION,
+        REDISCOVERY_DESCRIPTION,
+        AUTOMATIC_CLEANUP_DESCRIPTION,
+    ):
         assert description.translation_key == description.key
         assert description.name is UNDEFINED
         assert description.translation_key in STABLE_ENTITY_OBJECT_IDS

@@ -29,7 +29,11 @@
           "support_serving_cells": "LTE serving cellsセンサーを含める",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
           "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "ローカル管理MACアドレスを持つオフラインのクライアントを整理する（Home Assistantのみ）",
+          "cleanup_observed_absence": "観測された不在に基づくクリーンアップを許可（一覧の完全性と動的参照は保証されません）",
+          "cleanup_simulation": "シミュレーションモード",
+          "cleanup_offline_seconds": "オフライン時間（秒、86400 = 24時間）"
         }
       }
     }
@@ -59,12 +63,30 @@
           "support_serving_cells": "LTE serving cellsセンサーを含める",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
           "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "ローカル管理MACアドレスを持つオフラインのクライアントを整理する（Home Assistantのみ）",
+          "cleanup_observed_absence": "観測された不在に基づくクリーンアップを許可（一覧の完全性と動的参照は保証されません）",
+          "cleanup_simulation": "シミュレーションモード",
+          "cleanup_offline_seconds": "オフライン時間（秒、86400 = 24時間）"
         }
       }
     }
   },
   "services": {
+    "get_sms": {
+      "name": "SMS受信トレイを取得",
+      "description": "選択したルーターに保存されているSMSを取得します。",
+      "fields": {
+        "device": {
+          "name": "ルーター",
+          "description": "TP-Linkルーターを選択"
+        },
+        "unread_only": {
+          "name": "未読のみ",
+          "description": "ルーター上で未読のメッセージだけを返します。"
+        }
+      }
+    },
     "send_sms": {
       "name": "SMSを送信",
       "description": "SMSを送信",
@@ -353,6 +375,9 @@
       "mesh_internet_status": {
         "name": "インターネット状態"
       },
+      "mesh_client_num": {
+        "name": "接続中のクライアント"
+      },
       "repeater_2g_rx_rate": {
         "name": "リピーター RX レート 2.4GHz"
       },
@@ -411,6 +436,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "整理済みクライアント"
+      },
+      "cleanup_excluded_clients": {
+        "name": "除外されたクライアント"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "現在オンラインの除外クライアント"
       }
     },
     "binary_sensor": {
@@ -490,12 +524,31 @@
       },
       "vpn_device": {
         "name": "VPNルーティング {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "削除済みクライアントの再検出を許可"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "クライアントの自動整理"
       }
     },
     "button": {
       "reboot": {
         "name": "再起動"
+      },
+      "cleanup_run": {
+        "name": "クライアントを整理"
       }
     }
+  },
+  "common": {
+    "cleanup_feedback_title": "TP-Link Router — クライアントの整理",
+    "cleanup_feedback_simulation": "{count} 台のデバイス削除をシミュレーションしました。実際の削除はありません。",
+    "cleanup_feedback_simulation_unknown": "整理のシミュレーション：対象デバイスの台数を確定できませんでした。実際の削除はありません。",
+    "cleanup_feedback_removed": "Home Assistantから {count} 台のデバイスを削除しました。",
+    "cleanup_feedback_no_removal": "Home Assistantから削除されたデバイスはありません。",
+    "cleanup_feedback_incomplete": "整理を完了できませんでした。診断を確認してください。状態：{status}。",
+    "cleanup_feedback_observations": "報告されたオンライン：{online}、非アクティブ：{inactive}、非アクティブなローカルMAC：{local_inactive}。",
+    "cleanup_feedback_indicative": "{count} 台のデバイス削除の参考シミュレーションです。ほかの {waiting} 台はまだ設定時間を超えていません。オンラインクライアントの一覧が完全で、未検出の保護がないと仮定しています。実際の削除はありません。"
   }
 }

@@ -29,6 +29,10 @@ import homeassistant.util.dt as dt_util
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from .utils import allowlist_macs, mac_allowed
 from .coordinator import TPLinkRouterCoordinator
+from .cleanup_entities import (
+    CLEANUP_SENSOR_DESCRIPTIONS, CleanupDiagnosticSensor, cleanup_controls_enabled,
+)
+from .cleanup_registry import client_discovery_allowed, register_client_cache
 from .entity_ids import TPLinkStableObjectIdMixin, stable_object_id
 from .port import find_port_status, update_port_items
 from .mesh import find_mesh_node, mesh_device_info, update_mesh_sensor_items
@@ -724,6 +728,19 @@ MESH_NODE_SENSOR_TYPES = (
             entity_category=EntityCategory.DIAGNOSTIC,
         ),
     ),
+    # client_num is optional: Deco and some controllers omit it. The mesh helper
+    # creates this sensor only after the node reports a count, and 0 is a valid
+    # count. The value is already in get_mesh_nodes(), so this adds no extra poll.
+    TPLinkRouterMeshNodeSensorConfig(
+        value=lambda node: node.client_num,
+        description=SensorEntityDescription(
+            key="mesh_client_num",
+            translation_key="mesh_client_num",
+            icon="mdi:account-multiple",
+            state_class=SensorStateClass.MEASUREMENT,
+            entity_category=EntityCategory.DIAGNOSTIC,
+        ),
+    ),
 )
 
 
@@ -873,7 +890,7 @@ def update_wifi_client_sensors(
     """Create a sensor only after its metric appears, so missing fields stay absent."""
     new_entities = []
     for client in _wifi_clients(coordinator):
-        if not mac_allowed(allowed, client.macaddr):
+        if not mac_allowed(allowed, client.macaddr) or not client_discovery_allowed(coordinator, client.macaddr):
             continue
         mac = format_mac(client.macaddr)
         for description in WIFI_CLIENT_SENSOR_TYPES:
@@ -915,12 +932,15 @@ async def async_setup_entry(
     if coordinator.reservations is not None:
         sensors.append(TPLinkRouterReservationsSensor(coordinator))
 
+    if cleanup_controls_enabled(coordinator, entry):
+        sensors.extend(CleanupDiagnosticSensor(coordinator, desc) for desc in CLEANUP_SENSOR_DESCRIPTIONS)
     async_add_entities(sensors, False)
 
     tracked: set[int] = set()
     tracked_mesh: set[tuple[str, str]] = set()
     tracked_repeater: set[str] = set()
     tracked_wifi_clients: set[tuple[str, str]] = set()
+    register_client_cache(coordinator, entry, tracked_wifi_clients)
     wifi_summary_added = False
     # These sensors join devices the tracker platform creates.
     support_tracker = entry.data.get(CONF_SUPPORT_TRACKER, True)

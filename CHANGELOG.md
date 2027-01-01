@@ -4,8 +4,25 @@
 
 ### Added
 
-- Added Archer GE650 v1.0 (firmware 1.3.0 Build 20260331 Rel. 26942(5553)) to supported list.
 - Opt-in "Stay logged in to the router between updates" option. One login is reused by later polls instead of a login and logout on every poll. A lost session is replaced within the same poll. Actions such as reboot, SMS and Wi-Fi switches still start with a new login and are never repeated. Turning "Router data fetching" off, unloading and reloading log out ([#481](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/481)).
+
+## [2.56.0] - 2026-12-30
+
+### Added
+- Added Archer GE650 v1.0 (firmware 1.3.0 Build 20260331 Rel. 26942(5553)) to supported list
+- Optional cleanup of obsolete locally administered client MAC addresses from Home Assistant, with configurable offline delay, simulation, manual/automatic batch execution, persistent exclusions, controlled rediscovery and diagnostic entities. Real deletion requires explicit observed-absence opt-in and fresh router/registry checks. See [Automatic client cleanup](README.md#automatic-client-cleanup) ([#501](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/501)).
+- `tplink_router.get_sms` response-only action for retrieving a selected LTE router's SMS inbox, with optional unread-only filtering and router-scoped message IDs derived from sender, content, and received time. Inbox retrieval can recover messages received while Home Assistant was offline. EX / NX routers return every inbox page; MR routers still return only the first page, and `unread_only` filters that page ([#499](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/499))
+- Added Archer GE650 v1.0 (firmware 1.3.0 Build 20260331 Rel. 26942(5553)) to supported list.
+- Per-node Connected clients diagnostic sensor when a mesh node reports `client_num`. Zero is a valid count. The sensor is skipped when the field is missing (for example Deco) and when device tracking is disabled ([#498](https://github.com/AlexandrErohin/home-assistant-tplink-router/pull/498))
+
+### Fixed
+- Setup re-runs full client detection when the stored `client_class` is missing from the installed `tplinkrouterc6u` registry, then stores the newly detected class. Entries that still name a removed class such as `TplinkMR515Router` no longer fail lookup ([TP-Link-Archer-C6U#335](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/335)).
+- **Provider / Deco / C6U / RE235BE / XDR / C3200:** `get_client()` keeps trying later clients when `supports()` raises a transport error. A failed LuCI `login?form=keys` probe no longer stops detection before `TplinkRE330Router`. Those `supports()` methods now return `False` on the same errors. Seen on RE330 v1.0 when that CGI path answers with a malformed status line ([#314](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/314)).
+- **RE330 / C80:** HTTPS sessions enable legacy TLS renegotiation through the requests adapter. The TLS context is no longer assigned to `Session.verify`, which requests rejects before the handshake ([#314](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/314)).
+- **C6U / SG / AX72 / V1_11 / C5400X / C1200:** `get_mesh_nodes()` / `get_mesh_clients()` fall back to `admin/easymesh_network?form=mesh_sclient_list_all` when `get_mesh_device_list_all` is missing. Archer AXE75 v1.0 firmware 1.5.6 answers the old form with `no such callback`, so the client previously treated the mesh as OneMesh and listed only the main router. The fallback list has satellites only; the controller is added from `mesh_topology`. A successful `get_mesh_device_list_all` still skips the fallback. Confirmed from AXE75 captures ([HA #495](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/495)).
+- **C80 / MR515:** `get_lte_status()` now lives on `TplinkC80Router`, so Archer MR515 keeps LTE sensors when auto-detection selects the C80-family client. C80 / C24 / TL-WR844N raise `NotImplementedError` when the LTE traffic block is absent. `TplinkMR515Router` is removed. ([#335](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/issues/335)).
+- **MR:** a negative return code (`$.ret=-1;` or `{"ret":-1}`) raises `ClientException` with the code. Login previously failed with a bare `AssertionError` that had no message. `logout()` on the MR and MR200 clients raises on a negative code and keeps the session. Seen on Archer MR200 v5 (firmware 1.0.0 0.9.1 v0001.0 Build 220318 Rel.41803n), which answers `/cgi/login` with `-1` while `/cgi/getParm` reports `userSetting=0`. ([#334](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/334)).
+- **EX:** `get_status()` opens `main/wirelessStat.htm` when `DEV2_ADT_WIFI_CLIENT` returns no data, so HX510 v2.0 firmware 0.19.0 again fills Wi-Fi `signal` and `packets_sent` / `packets_received`. Association-table rates are read first. After that page has returned stats once, a later miss is retried; a timeout or HTTP 5xx on the page does not disable the probe. The session is restored to `networkMap.htm` after the stats page. Verified on HX510 v2.0 firmware 0.19.0. ([#332](https://github.com/AlexandrErohin/TP-Link-Archer-C6U/pull/332)).
 
 ## [2.55.0] - 2026-12-28
 

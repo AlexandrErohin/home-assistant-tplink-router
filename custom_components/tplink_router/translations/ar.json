@@ -29,7 +29,11 @@
           "support_serving_cells": "تضمين مستشعرات خلايا LTE المخدِّمة",
           "support_wifi_passwords": "قراءة أسماء شبكات Wi-Fi وكلمات مرورها (الرئيسية، الضيوف، IoT) كل ~5 دقائق",
           "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
-          "tracker_allowlist": "إنشاء أجهزة العملاء فقط لعناوين MAC هذه (مفصولة بفاصلة أو مسافة). اترك الحقل فارغًا لتتبع كل عميل. يجب أن يستخدم الهاتف عنوان MAC ثابتًا على هذه الشبكة، وليس عنوانًا خاصًا أو عشوائيًا."
+          "tracker_allowlist": "إنشاء أجهزة العملاء فقط لعناوين MAC هذه (مفصولة بفاصلة أو مسافة). اترك الحقل فارغًا لتتبع كل عميل. يجب أن يستخدم الهاتف عنوان MAC ثابتًا على هذه الشبكة، وليس عنوانًا خاصًا أو عشوائيًا.",
+          "cleanup_rule1": "تنظيف العملاء غير المتصلين ذوي عناوين MAC المدارة محليًا (Home Assistant فقط)",
+          "cleanup_observed_absence": "السماح بالتنظيف استنادًا إلى الغياب المرصود (اكتمال القائمة والمراجع الديناميكية غير مضمون)",
+          "cleanup_simulation": "وضع المحاكاة",
+          "cleanup_offline_seconds": "مدة عدم الاتصال بالثواني (86400 = 24 ساعة)"
         }
       }
     }
@@ -59,12 +63,30 @@
           "support_serving_cells": "تضمين مستشعرات خلايا LTE المخدِّمة",
           "support_wifi_passwords": "قراءة أسماء شبكات Wi-Fi وكلمات مرورها (الرئيسية، الضيوف، IoT) كل ~5 دقائق",
           "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
-          "tracker_allowlist": "إنشاء أجهزة العملاء فقط لعناوين MAC هذه (مفصولة بفاصلة أو مسافة). اترك الحقل فارغًا لتتبع كل عميل. يجب أن يستخدم الهاتف عنوان MAC ثابتًا على هذه الشبكة، وليس عنوانًا خاصًا أو عشوائيًا."
+          "tracker_allowlist": "إنشاء أجهزة العملاء فقط لعناوين MAC هذه (مفصولة بفاصلة أو مسافة). اترك الحقل فارغًا لتتبع كل عميل. يجب أن يستخدم الهاتف عنوان MAC ثابتًا على هذه الشبكة، وليس عنوانًا خاصًا أو عشوائيًا.",
+          "cleanup_rule1": "تنظيف العملاء غير المتصلين ذوي عناوين MAC المدارة محليًا (Home Assistant فقط)",
+          "cleanup_observed_absence": "السماح بالتنظيف استنادًا إلى الغياب المرصود (اكتمال القائمة والمراجع الديناميكية غير مضمون)",
+          "cleanup_simulation": "وضع المحاكاة",
+          "cleanup_offline_seconds": "مدة عدم الاتصال بالثواني (86400 = 24 ساعة)"
         }
       }
     }
   },
   "services": {
+    "get_sms": {
+      "name": "جلب صندوق SMS",
+      "description": "استرداد رسائل SMS المخزنة على راوتر محدد.",
+      "fields": {
+        "device": {
+          "name": "الراوتر",
+          "description": "اختر راوتر TP-Link"
+        },
+        "unread_only": {
+          "name": "غير المقروءة فقط",
+          "description": "إرجاع الرسائل التي لم تُقرأ على الراوتر فقط."
+        }
+      }
+    },
     "send_sms": {
       "name": "إرسال رسالة SMS",
       "description": "إرسال رسالة SMS",
@@ -353,6 +375,9 @@
       "mesh_internet_status": {
         "name": "حالة الإنترنت"
       },
+      "mesh_client_num": {
+        "name": "العملاء المتصلون"
+      },
       "repeater_2g_rx_rate": {
         "name": "معدل استقبال المكرِّر 2.4GHz"
       },
@@ -411,6 +436,15 @@
             "name": "رمز QR لـ Wi-Fi"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "العملاء الذين تم تنظيفهم"
+      },
+      "cleanup_excluded_clients": {
+        "name": "العملاء المستبعدون"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "العملاء المستبعدون المتصلون حاليًا"
       }
     },
     "binary_sensor": {
@@ -490,12 +524,31 @@
       },
       "vpn_device": {
         "name": "توجيه VPN {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "السماح بإعادة اكتشاف العملاء المحذوفين"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "التنظيف التلقائي للعملاء"
       }
     },
     "button": {
       "reboot": {
         "name": "إعادة التشغيل"
+      },
+      "cleanup_run": {
+        "name": "تنظيف العملاء"
       }
     }
+  },
+  "common": {
+    "cleanup_feedback_title": "TP-Link Router — تنظيف العملاء",
+    "cleanup_feedback_simulation": "محاكاة إزالة {count} جهاز. لم يتم حذف أي جهاز فعليًا.",
+    "cleanup_feedback_simulation_unknown": "محاكاة التنظيف: تعذر تحديد عدد الأجهزة المؤهلة. لم يتم حذف أي جهاز فعليًا.",
+    "cleanup_feedback_removed": "تمت إزالة {count} جهاز من Home Assistant.",
+    "cleanup_feedback_no_removal": "لم تتم إزالة أي جهاز من Home Assistant.",
+    "cleanup_feedback_incomplete": "تعذر إكمال التنظيف. راجع التشخيصات. الحالة: {status}.",
+    "cleanup_feedback_observations": "المتصلون المبلغ عنهم: {online}؛ غير النشطين: {inactive}؛ عناوين MAC المحلية غير النشطة: {local_inactive}.",
+    "cleanup_feedback_indicative": "محاكاة تقديرية لإزالة {count} جهاز. لم تتجاوز {waiting} أجهزة أخرى المهلة المحددة. بافتراض اكتمال قائمة الأجهزة المتصلة وعدم وجود وسائل حماية غير مكتشفة. لم يتم حذف أي جهاز فعليًا."
   }
 }

@@ -29,7 +29,11 @@
           "support_serving_cells": "Includi sensori LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
           "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Pulire i client offline con indirizzi MAC amministrati localmente (solo Home Assistant)",
+          "cleanup_observed_absence": "Consenti la pulizia in base all'assenza osservata (completezza dell'elenco e riferimenti dinamici non garantiti)",
+          "cleanup_simulation": "Modalità simulazione",
+          "cleanup_offline_seconds": "Durata offline in secondi (86400 = 24 ore)"
         }
       }
     }
@@ -59,12 +63,30 @@
           "support_serving_cells": "Includi sensori LTE serving cells",
           "support_wifi_passwords": "Read Wi-Fi network names and passwords (main, guest, IoT) every ~5 minutes",
           "keep_session": "Stay logged in to the router between updates instead of logging in and out each time",
-          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address."
+          "tracker_allowlist": "Only create client devices for these MAC addresses (comma or space separated). Leave empty to track every client. A phone must use a stable MAC on this network, not a private or random address.",
+          "cleanup_rule1": "Pulire i client offline con indirizzi MAC amministrati localmente (solo Home Assistant)",
+          "cleanup_observed_absence": "Consenti la pulizia in base all'assenza osservata (completezza dell'elenco e riferimenti dinamici non garantiti)",
+          "cleanup_simulation": "Modalità simulazione",
+          "cleanup_offline_seconds": "Durata offline in secondi (86400 = 24 ore)"
         }
       }
     }
   },
   "services": {
+    "get_sms": {
+      "name": "Leggi casella SMS",
+      "description": "Recupera i messaggi SMS memorizzati dal router selezionato.",
+      "fields": {
+        "device": {
+          "name": "Router",
+          "description": "Seleziona il router TP-Link"
+        },
+        "unread_only": {
+          "name": "Solo non letti",
+          "description": "Restituisci solo i messaggi non ancora letti sul router."
+        }
+      }
+    },
     "send_sms": {
       "name": "Invia SMS",
       "description": "Invia SMS",
@@ -353,6 +375,9 @@
       "mesh_internet_status": {
         "name": "Stato Internet"
       },
+      "mesh_client_num": {
+        "name": "Client connessi"
+      },
       "repeater_2g_rx_rate": {
         "name": "Velocità RX ripetitore 2.4GHz"
       },
@@ -411,6 +436,15 @@
             "name": "Wi-Fi QR"
           }
         }
+      },
+      "cleanup_cleaned_clients": {
+        "name": "Client ripuliti"
+      },
+      "cleanup_excluded_clients": {
+        "name": "Client esclusi"
+      },
+      "cleanup_excluded_online_clients": {
+        "name": "Client esclusi attualmente online"
       }
     },
     "binary_sensor": {
@@ -490,12 +524,31 @@
       },
       "vpn_device": {
         "name": "Instradamento VPN {name}"
+      },
+      "cleanup_rediscovery_allowed": {
+        "name": "Consenti il rilevamento dei client rimossi"
+      },
+      "cleanup_automatic_enabled": {
+        "name": "Pulizia automatica dei client"
       }
     },
     "button": {
       "reboot": {
         "name": "Riavvia"
+      },
+      "cleanup_run": {
+        "name": "Pulisci client"
       }
     }
+  },
+  "common": {
+    "cleanup_feedback_title": "TP-Link Router — Pulizia dei client",
+    "cleanup_feedback_simulation": "Simulazione della rimozione di {count} dispositivi. Nessuna rimozione effettiva.",
+    "cleanup_feedback_simulation_unknown": "Simulazione della pulizia: impossibile determinare il numero di dispositivi idonei. Nessuna rimozione effettiva.",
+    "cleanup_feedback_removed": "{count} dispositivo/i rimosso/i da Home Assistant.",
+    "cleanup_feedback_no_removal": "Nessun dispositivo rimosso da Home Assistant.",
+    "cleanup_feedback_incomplete": "Impossibile completare la pulizia. Consultare la diagnostica. Stato: {status}.",
+    "cleanup_feedback_observations": "Segnalati online: {online}; inattivi: {inactive}; MAC locali inattivi: {local_inactive}.",
+    "cleanup_feedback_indicative": "Simulazione indicativa della rimozione di {count} dispositivi. Altri {waiting} dispositivi non hanno ancora superato il tempo configurato. Si presume che l’elenco dei client online sia completo e che non vi siano protezioni non rilevate. Nessuna rimozione effettiva."
   }
 }

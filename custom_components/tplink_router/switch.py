@@ -11,6 +11,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DOMAIN, CONF_SUPPORT_TRACKER
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .coordinator import TPLinkRouterCoordinator
+from .cleanup_entities import (
+    CleanupAutomaticSwitch, CleanupRediscoverySwitch, cleanup_controls_enabled,
+)
 from .entity_ids import TPLinkStableObjectIdMixin
 from tplinkrouterc6u import VPN, Connection
 from . import access_control, vpn_client
@@ -312,6 +315,8 @@ async def async_setup_entry(
 
     # Pausing scans is local coordinator state, not a router setting.
     switches.append(TPLinkRouterScanEntity(coordinator))
+    if cleanup_controls_enabled(coordinator, entry):
+        switches.extend((CleanupAutomaticSwitch(coordinator, entry), CleanupRediscoverySwitch(coordinator, entry)))
 
     if coordinator.vpn_server_status is not None:
         for switch in VPN_SERVER_SWITCH_TYPES:
