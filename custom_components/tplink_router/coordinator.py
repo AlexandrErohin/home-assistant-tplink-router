@@ -462,25 +462,31 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         if not self.keep_session or self._shutting_down or self.scan_stopped_at is not None:
             return self._request_once(self.router, callback, logout_failed)
 
-        if self._session_open and replay:
+        try:
+            if self._session_open and replay:
+                try:
+                    return callback()
+                except Exception as error:
+                    self._release_session()
+                    if is_network_error(error):
+                        raise
+                    self.logger.debug("TPLink Router session was lost, logging in again: %s", error)
+            else:
+                self._release_session()
+
+            self.router.authorize()
+            self._session_open = True
+            self._logout_pending = False
             try:
                 return callback()
-            except Exception as error:
+            except Exception:
                 self._release_session()
-                if is_network_error(error):
-                    raise
-                self.logger.debug("TPLink Router session was lost, logging in again: %s", error)
-        else:
-            self._release_session()
-
-        self.router.authorize()
-        self._session_open = True
-        self._logout_pending = False
-        try:
-            return callback()
-        except Exception:
-            self._release_session()
-            raise
+                raise
+        finally:
+            # Home Assistant cancels a slow request when it stops, but this thread runs on and
+            # can log in after async_stop has released the session.
+            if self._shutting_down and self._session_open:
+                self._release_session()
 
     def _release_session(self) -> None:
         """Log out of a kept session, or retry a logout that failed before."""

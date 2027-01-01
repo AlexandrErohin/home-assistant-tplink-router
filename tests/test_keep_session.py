@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+import threading
 from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
@@ -351,6 +352,43 @@ def test_another_login_does_not_hold_back_requests_by_default():
 
     asyncio.run(poll_during_another_login())
     assert router.calls == ["authorize", "get_status", "logout"]
+
+
+@pytest.mark.parametrize("kept", [False, True])
+def test_request_cancelled_by_shutdown_does_not_leave_a_session(kept):
+    router = FakeRouter()
+    started, resume = threading.Event(), threading.Event()
+    # Without a kept session the thread hangs in the login, otherwise in the read.
+    slow_call = "get_status" if kept else "authorize"
+    call = getattr(router, slow_call)
+
+    def hang_once():
+        if not started.is_set():
+            started.set()
+            assert resume.wait(10)
+        return call()
+
+    class ThreadedHass:
+        async def async_add_executor_job(self, fn, *args):
+            return await asyncio.get_running_loop().run_in_executor(None, fn, *args)
+
+    async def scenario():
+        coord = _coordinator(router, hass=ThreadedHass(), async_shutdown=AsyncMock())
+        if kept:
+            await coord._async_update_data()
+        setattr(router, slow_call, hang_once)
+        poll = asyncio.create_task(coord._async_update_data())
+        await asyncio.to_thread(started.wait, 10)
+        poll.cancel()
+        await asyncio.gather(poll, return_exceptions=True)
+        await coord.async_stop()
+        resume.set()
+        await asyncio.get_running_loop().shutdown_default_executor()
+
+    asyncio.run(scenario())
+
+    assert router.calls[-1] == "logout"
+    assert router.alive is False
 
 
 def test_action_queued_behind_unload_does_not_keep_a_session():
