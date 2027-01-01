@@ -5,7 +5,8 @@ import logging
 from functools import partial
 from datetime import timedelta, datetime
 from logging import Logger
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from typing import Any, Type
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from tplinkrouterc6u import (
@@ -37,7 +38,7 @@ from .const import (
     DEFAULT_SCAN_PAUSE,
     DEFAULT_OFFLINE_TIMEOUT,
 )
-from .utils import safe_call, is_retryable_error
+from .utils import safe_call, is_network_error, is_retryable_error
 from .cleanup_observation import (
     CleanupPollState, PollCapture, capture_removal_evidence, fill_skipped_cleanup_protections,
 )
@@ -257,6 +258,13 @@ def collect_status(
 
 
 class TPLinkRouterCoordinator(DataUpdateCoordinator):
+    # Class defaults: tests construct coordinators without calling __init__.
+    keep_session: bool = False
+    _session_open: bool = False
+    # A session whose logout failed. Polls must not reuse it, but the router may still hold it.
+    # A new login clears this: the client then only knows the new session.
+    _logout_pending: bool = False
+
     def __init__(
             self,
             hass: HomeAssistant,
@@ -285,8 +293,10 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             repeater_status: RepeaterStatus | None = None,
             wifi_passwords: dict[str, dict[str, Any]] | None = None,
             wifi_password_unsupported: set[str] | None = None,
+            keep_session: bool = False,
     ) -> None:
         self.router = router
+        self.keep_session = keep_session
         # ConfigEntry.entry_id, not the flow unique_id (LAN MAC). Entity unique_ids
         # and device-registry lookups are scoped to this value.
         self.unique_id = unique_id
@@ -382,6 +392,7 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self._shutting_down = True
         self._invalidate_cleanup_poll()
         await self.async_shutdown()
+        await self.async_release_session()
 
     @staticmethod
     async def get_client(hass: HomeAssistant, host: str, password: str, username: str, logger: Logger,
@@ -416,15 +427,103 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             if self._should_stop_polling() or self.scan_stopped_at is not None:
                 raise RuntimeError("Cleanup refresh interrupted")
             return await self.hass.async_add_executor_job(
-                capture_removal_evidence, self.router, TPLinkRouterCoordinator.request
+                capture_removal_evidence, self.router, self._request_once
             )
+
+    def _request_once(
+        self, router: AbstractRouter, callback: Callable, logout_failed: Callable | None = None
+    ) -> Any:
+        """Log out of a kept session, then use a login of its own. The caller holds ``_lock``."""
+        self._release_session()
+
+        def logged_in() -> Any:
+            self._logout_pending = False
+            return callback()
+
+        def on_logout_failed() -> None:
+            self._logout_pending = self.keep_session
+            if logout_failed is not None:
+                logout_failed()
+
+        return TPLinkRouterCoordinator.request(router, logged_in, on_logout_failed)
+
+    def _request(
+        self, callback: Callable, *, replay: bool = False, logout_failed: Callable | None = None
+    ) -> Any:
+        """Run *callback* logged in to the router. The caller holds ``_lock``.
+
+        With ``keep_session`` the login is reused by later polls. *replay* allows a second
+        call after a new login when the kept session turns out to be dead, so only reads may
+        set it: an action can raise after the router carried it out, and a repeat would send
+        the SMS twice. Actions start with a new login instead.
+        """
+        # While fetching is paused the user is expected to be in the web interface. After
+        # async_stop nothing would log out of a session opened by an action still in the queue.
+        if not self.keep_session or self._shutting_down or self.scan_stopped_at is not None:
+            return self._request_once(self.router, callback, logout_failed)
+
+        try:
+            if self._session_open and replay:
+                try:
+                    return callback()
+                except Exception as error:
+                    self._release_session()
+                    if is_network_error(error):
+                        raise
+                    self.logger.debug("TPLink Router session was lost, logging in again: %s", error)
+            else:
+                self._release_session()
+
+            self.router.authorize()
+            self._session_open = True
+            self._logout_pending = False
+            try:
+                return callback()
+            except Exception:
+                self._release_session()
+                raise
+        finally:
+            # Home Assistant cancels a slow request when it stops, but this thread runs on and
+            # can log in after async_stop has released the session.
+            if self._shutting_down and self._session_open:
+                self._release_session()
+
+    def _release_session(self) -> None:
+        """Log out of a kept session, or retry a logout that failed before."""
+        if not self._session_open and not self._logout_pending:
+            return
+        self._session_open = False
+        try:
+            self.router.logout()
+        except Exception as error:
+            # The router may still hold the session, and a single-session router would refuse
+            # the next login, so every later request tries again before it logs in.
+            self._logout_pending = True
+            self.logger.debug("TPLink Router logout failed, will retry: %s", error)
+        else:
+            self._logout_pending = False
+
+    async def async_release_session(self) -> None:
+        """Log out of a kept session, after the request in progress if there is one."""
+        if not self.keep_session:
+            return
+        async with self._lock:
+            await self.hass.async_add_executor_job(self._release_session)
+
+    @asynccontextmanager
+    async def async_session_released(self) -> AsyncIterator[None]:
+        """Log out of a kept session and hold back requests while another client logs in."""
+        if not self.keep_session:
+            yield
+            return
+        async with self._lock:
+            await self.hass.async_add_executor_job(self._release_session)
+            yield
 
     async def _run_router_request(self, callback: Callable) -> Any:
         async with self._lock:
             self._invalidate_cleanup_poll()
-            return await self.hass.async_add_executor_job(
-                TPLinkRouterCoordinator.request, self.router, callback
-            )
+            return await self.hass.async_add_executor_job(self._request, callback)
 
     async def reboot(self) -> None:
         await self._run_router_request(self.router.reboot)
@@ -596,8 +695,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
                     )
                 return collected
 
-            return TPLinkRouterCoordinator.request(
-                self.router, collect, capture.reset if capture is not None else None
+            return self._request(
+                collect, replay=True, logout_failed=capture.reset if capture is not None else None
             )
 
         for attempt in range(retries):

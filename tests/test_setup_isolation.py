@@ -19,6 +19,7 @@ class FakeHass:
         self.data = {}
         self.config_entries = Mock()
         self.config_entries.async_forward_entry_setups = AsyncMock()
+        self.bus = Mock()
 
     async def async_add_executor_job(self, fn, *args):
         return fn(*args)
@@ -359,6 +360,12 @@ def test_async_setup_entry_keeps_wifi_passwords_when_get_wifi_works():
     get_wifi.assert_called_once()
     assert coordinator.wifi_passwords["host_2g"]["ssid"] == "Home"
     assert coordinator.wifi_passwords["host_2g"]["password"] == "secret"
+
+
+def test_async_setup_entry_passes_keep_session_option():
+    get_wifi = Mock()
+    assert _setup_wifi_probe(_entry(), _WifiProbeClient(get_wifi)).keep_session is False
+    assert _setup_wifi_probe(_entry(keep_session=True), _WifiProbeClient(get_wifi)).keep_session is True
 
 
 def test_async_unload_entry_stops_coordinator_before_platforms():

@@ -370,6 +370,7 @@ You may edit configuration data like:
 17. Allow cleanup based on observed absence (list completeness and dynamic references not guaranteed) — off by default
 18. Simulation mode — on by default
 19. Offline delay in seconds (86400 = 24 hours) — must be positive
+20. Stay logged in to the router between updates (default off) — one login is reused by later polls instead of a login and logout every time. Try it if the router's memory use grows or it becomes unreachable while the integration is polling. Home Assistant then counts as the logged-in user all the time; turn "Router data fetching" off to log it out before you open the web interface
 
 See [Automatic client cleanup](#automatic-client-cleanup) for activation and safety details.
 

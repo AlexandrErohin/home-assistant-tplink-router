@@ -1,5 +1,11 @@
 # Changelog
 
+## [UNRELEASED]
+
+### Added
+
+- Opt-in "Stay logged in to the router between updates" option. One login is reused by later polls instead of a login and logout on every poll. A lost session is replaced within the same poll. Actions such as reboot, SMS and Wi-Fi switches still start with a new login and are never repeated. Turning "Router data fetching" off, submitting Configure, unloading, reloading and stopping Home Assistant log out. A failed logout is tried again before the next login ([#481](https://github.com/AlexandrErohin/home-assistant-tplink-router/issues/481)).
+
 ## [2.56.0] - 2026-12-30
 
 ### Added

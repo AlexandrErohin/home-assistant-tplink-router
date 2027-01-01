@@ -4,10 +4,11 @@ from homeassistant.const import (
     CONF_USERNAME,
     CONF_SCAN_INTERVAL,
     CONF_VERIFY_SSL,
+    EVENT_HOMEASSISTANT_STOP,
     Platform,
 )
 from datetime import datetime
-from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse, callback
+from homeassistant.core import Event, HomeAssistant, ServiceCall, SupportsResponse, callback
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.exceptions import ConfigEntryNotReady, ServiceValidationError
 from homeassistant.helpers.event import async_call_later
@@ -24,6 +25,7 @@ from .const import (
     CONF_SUPPORT_DHCP_RESERVATIONS,
     CONF_SUPPORT_WIFI_PASSWORDS,
     CONF_SUPPORT_SERVING_CELLS,
+    CONF_KEEP_SESSION,
     CONF_SCAN_RETRIES,
     CONF_SCAN_BACKOFF,
     CONF_SCAN_PAUSE,
@@ -357,7 +359,17 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                                           blocked_devices=blocked_devices,
                                           repeater_status=repeater_status,
                                           wifi_passwords=wifi_passwords,
-                                          wifi_password_unsupported=wifi_password_unsupported)
+                                          wifi_password_unsupported=wifi_password_unsupported,
+                                          keep_session=entry.data.get(CONF_KEEP_SESSION, False))
+
+    if coordinator.keep_session:
+        async def async_log_out_on_stop(_event: Event) -> None:
+            await coordinator.async_stop()
+
+        # Home Assistant does not unload entries when it stops.
+        entry.async_on_unload(
+            hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, async_log_out_on_stop)
+        )
 
     if sms_list is not None:
         coordinator._process_sms_list(sms_list)

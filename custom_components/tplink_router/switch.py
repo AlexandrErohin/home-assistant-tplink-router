@@ -451,3 +451,4 @@ class TPLinkRouterScanEntity(
     async def async_turn_off(self, **kwargs: Any) -> None:
         self.coordinator.scan_stopped_at = datetime.now()
         self.async_write_ha_state()
+        await self.coordinator.async_release_session()

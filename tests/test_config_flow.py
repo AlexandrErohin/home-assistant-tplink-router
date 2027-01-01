@@ -22,6 +22,7 @@ from custom_components.tplink_router.const import (
     CONF_SUPPORT_DHCP_RESERVATIONS,
     CONF_SUPPORT_MESH_CLIENTS,
     CONF_SUPPORT_SERVING_CELLS,
+    CONF_KEEP_SESSION,
     CONF_SUPPORT_TRACKER,
     CONF_SUPPORT_VPN,
     CONF_TRACKER_ALLOWLIST,
@@ -184,6 +185,19 @@ def test_options_flow_reads_mesh_clients_default_from_entry_data():
     source = inspect.getsource(OptionsFlow.async_step_init)
     assert "data.get(CONF_SUPPORT_MESH_CLIENTS" in source
     assert "self.data_initial.get(CONF_SUPPORT_MESH_CLIENTS" not in source
+
+
+def test_keep_session_is_off_by_default_and_keeps_the_submitted_value():
+    flow = _flow()
+    flow.data_initial = _user_input()
+    schema = asyncio.run(flow.async_step_custom())["data_schema"]
+    assert schema({})[CONF_KEEP_SESSION] is False
+
+    flow.data_initial[CONF_KEEP_SESSION] = True
+    schema = asyncio.run(flow.async_step_custom())["data_schema"]
+    assert schema({})[CONF_KEEP_SESSION] is True
+
+    assert "data.get(CONF_KEEP_SESSION, False)" in inspect.getsource(OptionsFlow.async_step_init)
 
 
 def test_custom_step_schema_serializes_tracker_allowlist_as_string():
