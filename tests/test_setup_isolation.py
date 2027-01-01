@@ -19,6 +19,7 @@ class FakeHass:
         self.data = {}
         self.config_entries = Mock()
         self.config_entries.async_forward_entry_setups = AsyncMock()
+        self.bus = Mock()
 
     async def async_add_executor_job(self, fn, *args):
         return fn(*args)

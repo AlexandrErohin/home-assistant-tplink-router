@@ -5,7 +5,8 @@ import logging
 from functools import partial
 from datetime import timedelta, datetime
 from logging import Logger
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from typing import Any, Type
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from tplinkrouterc6u import (
@@ -260,7 +261,8 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
     # Class defaults: tests construct coordinators without calling __init__.
     keep_session: bool = False
     _session_open: bool = False
-    # A kept session whose logout failed. Polls must not reuse it, but the router may still hold it.
+    # A session whose logout failed. Polls must not reuse it, but the router may still hold it.
+    # A new login clears this: the client then only knows the new session.
     _logout_pending: bool = False
 
     def __init__(
@@ -432,8 +434,18 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         self, router: AbstractRouter, callback: Callable, logout_failed: Callable | None = None
     ) -> Any:
         """Log out of a kept session, then use a login of its own. The caller holds ``_lock``."""
-        self._close_session()
-        return TPLinkRouterCoordinator.request(router, callback, logout_failed)
+        self._release_session()
+
+        def logged_in() -> Any:
+            self._logout_pending = False
+            return callback()
+
+        def on_logout_failed() -> None:
+            self._logout_pending = self.keep_session
+            if logout_failed is not None:
+                logout_failed()
+
+        return TPLinkRouterCoordinator.request(router, logged_in, on_logout_failed)
 
     def _request(
         self, callback: Callable, *, replay: bool = False, logout_failed: Callable | None = None
@@ -454,12 +466,12 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             try:
                 return callback()
             except Exception as error:
-                self._close_session()
+                self._release_session()
                 if is_network_error(error):
                     raise
                 self.logger.debug("TPLink Router session was lost, logging in again: %s", error)
         else:
-            self._close_session()
+            self._release_session()
 
         self.router.authorize()
         self._session_open = True
@@ -467,28 +479,23 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
         try:
             return callback()
         except Exception:
-            self._close_session()
+            self._release_session()
             raise
 
-    def _close_session(self) -> None:
-        if not self._session_open:
+    def _release_session(self) -> None:
+        """Log out of a kept session, or retry a logout that failed before."""
+        if not self._session_open and not self._logout_pending:
             return
         self._session_open = False
-        self._logout()
-
-    def _logout(self) -> None:
         try:
             self.router.logout()
-        except Exception:
-            # The session may already be gone; the next request logs in again.
+        except Exception as error:
+            # The router may still hold the session, and a single-session router would refuse
+            # the next login, so every later request tries again before it logs in.
             self._logout_pending = True
+            self.logger.debug("TPLink Router logout failed, will retry: %s", error)
         else:
             self._logout_pending = False
-
-    def _release_session(self) -> None:
-        if self._session_open or self._logout_pending:
-            self._session_open = False
-            self._logout()
 
     async def async_release_session(self) -> None:
         """Log out of a kept session, after the request in progress if there is one."""
@@ -496,6 +503,16 @@ class TPLinkRouterCoordinator(DataUpdateCoordinator):
             return
         async with self._lock:
             await self.hass.async_add_executor_job(self._release_session)
+
+    @asynccontextmanager
+    async def async_session_released(self) -> AsyncIterator[None]:
+        """Log out of a kept session and hold back requests while another client logs in."""
+        if not self.keep_session:
+            yield
+            return
+        async with self._lock:
+            await self.hass.async_add_executor_job(self._release_session)
+            yield
 
     async def _run_router_request(self, callback: Callable) -> Any:
         async with self._lock:

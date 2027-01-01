@@ -1,8 +1,9 @@
 import logging
 import voluptuous as vol
+from contextlib import AbstractAsyncContextManager, nullcontext
 from typing import Any
 from homeassistant import config_entries
-from homeassistant.core import callback
+from homeassistant.core import HomeAssistant, callback
 import homeassistant.helpers.config_validation as cv
 from homeassistant.data_entry_flow import AbortFlow, FlowResult
 from .const import (
@@ -81,6 +82,14 @@ def _parse_tracker_allowlist_field(user_input: dict[str, Any]) -> None:
     user_input[CONF_TRACKER_ALLOWLIST] = parse_tracker_allowlist(
         user_input.get(CONF_TRACKER_ALLOWLIST)
     )
+
+
+def _session_released(
+    hass: HomeAssistant, entry: config_entries.ConfigEntry
+) -> AbstractAsyncContextManager[None]:
+    """Free the router for another login, if the entry is loaded."""
+    coordinator = hass.data.get(DOMAIN, {}).get(entry.entry_id)
+    return coordinator.async_session_released() if coordinator is not None else nullcontext()
 
 
 def _user_schema(data: dict[str, Any] | None = None) -> vol.Schema:
@@ -243,17 +252,20 @@ class OptionsFlow(config_entries.OptionsFlowWithConfigEntry):
                 errors[CONF_TRACKER_ALLOWLIST] = "invalid_mac"
             else:
                 try:
-                    router = await TPLinkRouterCoordinator.get_client(
-                        hass=self.hass,
-                        host=user_input[CONF_HOST],
-                        password=user_input[CONF_PASSWORD],
-                        username=user_input[CONF_USERNAME],
-                        logger=_LOGGER,
-                        verify_ssl=user_input[CONF_VERIFY_SSL],
-                    )
-                    await self.hass.async_add_executor_job(
-                        TPLinkRouterCoordinator.request, router, router.get_status
-                    )
+                    # Detection logs in with a client of its own, which a router that allows
+                    # one user refuses while the coordinator keeps its session.
+                    async with _session_released(self.hass, self.config_entry):
+                        router = await TPLinkRouterCoordinator.get_client(
+                            hass=self.hass,
+                            host=user_input[CONF_HOST],
+                            password=user_input[CONF_PASSWORD],
+                            username=user_input[CONF_USERNAME],
+                            logger=_LOGGER,
+                            verify_ssl=user_input[CONF_VERIFY_SSL],
+                        )
+                        await self.hass.async_add_executor_job(
+                            TPLinkRouterCoordinator.request, router, router.get_status
+                        )
                     user_input[CONF_CLIENT_CLASS] = router.__class__.__name__
                     user_input = preserve_cleanup_switches(user_input, self.config_entry.data)
                     user_input.pop(CONF_CLEANUP_RULE2, None)
